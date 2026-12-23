@@ -728,6 +728,17 @@
   <button class="btn hidden" id="jjDoneBtn">Done! Enter Website 🎄</button>
 </div>
 
+<!-- 0q. TELL ME TRUTH -->
+<div class="section hidden" id="s0q">
+  <h2>🧐 Tell Me Truth...</h2>
+  <p style="font-size:1.1rem;font-weight:bold;color:#ff6b9d;">Did you skip jumping jacks?</p>
+  <div style="margin-top:16px;">
+    <button class="btn green" id="jjYesBtn">Yes 😇</button>
+    <button class="btn" id="jjNoBtn">No 😏</button>
+  </div>
+  <p id="jjTruthMsg" style="margin-top:14px;font-weight:bold;color:#ff6b9d;min-height:30px;"></p>
+</div>
+ 
 <div class="section hidden" id="s1">
   <h2>🎅 Gangster Santa</h2>
   <div class="santa-stage" id="santa">🎅🔫</div>
@@ -1171,7 +1182,7 @@ jjStartBtn.addEventListener("click", doTenJacks);
 jjNextBtn.addEventListener("click", doTenJacks);
 jjDoneBtn.addEventListener("click", () => {
   jjDoneBtn.classList.add("hidden");
-  showSection("s1");
+  showSection("s0q");
 });
 
 /* 1. SANTA */
@@ -2113,6 +2124,29 @@ function updateJJ() {
     }, 200);
   } catch(e) {}
 })();
+ /* ===== 0q. TRUTH CHECK (after jumping jacks) ===== */
+
+// YES → continue to Santa
+document.getElementById("jjYesBtn").addEventListener("click", () => {
+  document.getElementById("jjTruthMsg").textContent = "Honesty is the best policy 😇 Let's go!";
+  setTimeout(() => showSection("s1"), 1000);
+});
+
+// NO → repeat jumping jacks
+document.getElementById("jjNoBtn").addEventListener("click", () => {
+  document.getElementById("jjTruthMsg").textContent = "Liar! Back to jumping jacks 😏💪";
+  setTimeout(() => {
+    jjCount = 0;
+    jjBusy = false;
+    updateJJ();
+    jjMsg.textContent = "Press start when you're ready! 💪";
+    jjStartBtn.classList.remove("hidden");
+    jjNextBtn.classList.add("hidden");
+    jjDoneBtn.classList.add("hidden");
+    document.getElementById("s0q").classList.add("hidden");
+    showSection("s0");
+  }, 1200);
+});
 </script>
 
 </body>
