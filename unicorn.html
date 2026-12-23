@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Unicorn Passport 🦄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { min-height:100%; overflow-x:hidden; touch-action:manipulation; }
+  body {
+    font-family:'Quicksand', 'Segoe UI', 'Poppins', sans-serif;
+    background:linear-gradient(180deg,#f5e8ff 0%,#ffe5ec 50%,#e0f4ff 100%);
+    color:#4a3f55; text-align:center; padding:18px 12px 80px;
+    position:relative; overflow-y:auto;
+  }
+  .snow {
+    position:fixed; top:-10px; color:#fff; pointer-events:none;
+    font-size:1rem; opacity:.85; animation:fall linear infinite; z-index:1;
+  }
+  @keyframes fall { to { transform:translateY(110vh) rotate(360deg); } }
+  .heart-trail {
+    position:fixed; pointer-events:none; font-size:1.1rem;
+    animation:heartUp 1s ease-out forwards; z-index:9999;
+  }
+  @keyframes heartUp {
+    0% { transform:translate(-50%,-50%) scale(1); opacity:1; }
+    100% { transform:translate(-50%,-120%) scale(1.8); opacity:0; }
+  }
+  .top-bar {
+    max-width:480px; margin:0 auto 10px; display:flex;
+    justify-content:space-between; align-items:center;
+  }
+  .back-btn {
+    background:linear-gradient(135deg,#ff9ec4,#ff6b9d); color:#fff;
+    border:3px solid #fff; border-radius:30px; padding:8px 16px;
+    font-family:inherit; font-weight:bold; font-size:0.88rem;
+    cursor:pointer; box-shadow:0 4px 0 rgba(255,107,157,0.4);
+  }
+  .back-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(255,107,157,0.4); }
+  .stamp-count {
+    background:#fff; border:2px solid #c8a8e8; border-radius:30px;
+    padding:8px 14px; font-weight:bold; font-size:0.85rem; color:#9b6dd1;
+    box-shadow:0 3px 10px rgba(200,168,232,0.3);
+  }
+  .section {
+    position:relative; z-index:2;
+    background:rgba(255,255,255,0.9);
+    border:3px solid #e8d4f5; border-radius:26px;
+    padding:20px 16px; margin:16px auto; max-width:480px;
+    box-shadow:0 10px 30px rgba(200,168,232,0.35), 0 0 0 6px rgba(255,255,255,0.4);
+    backdrop-filter:blur(6px);
+  }
+  h2 { font-size:1.3rem; margin-bottom:10px; color:#9b6dd1; text-shadow:1px 1px 0 #fff; }
+  p { font-size:0.96rem; line-height:1.5; color:#5a4a6a; }
+  .btn {
+    font-family:inherit; font-weight:700; font-size:1rem;
+    padding:12px 24px; border:3px solid #fff; border-radius:40px;
+    cursor:pointer; margin:7px 5px; transition:transform .1s, box-shadow .1s;
+    color:#fff; background:linear-gradient(135deg,#c8a8e8,#9b6dd1);
+    box-shadow:0 5px 0 rgba(155,109,209,0.4), 0 6px 12px rgba(0,0,0,0.08);
+  }
+  .btn:active { transform:translateY(4px); box-shadow:0 1px 0 rgba(155,109,209,0.4); }
+  .btn.pink { background:linear-gradient(135deg,#ff9ec4,#ff6b9d); box-shadow:0 5px 0 rgba(255,107,157,0.4); }
+  .btn.green { background:linear-gradient(135deg,#b8e994,#7ed6a5); color:#2d5a3d; box-shadow:0 5px 0 rgba(126,214,165,0.5); }
+  .btn.yellow { background:linear-gradient(135deg,#ffe29a,#ffc94d); color:#5a4a6a; box-shadow:0 5px 0 rgba(255,201,77,0.5); }
+  .hidden { display:none !important; }
+  .fade-in { animation:fadeIn .5s; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:translateY(0)} }
+
+  /* PASSPORT */
+  .passport {
+    background:linear-gradient(135deg,#fff8e1,#ffe0b2,#ffd6e0);
+    border:5px double #c8a8e8; border-radius:20px;
+    padding:18px 16px; margin:12px auto; max-width:380px;
+    box-shadow:0 10px 25px rgba(200,168,232,0.4); position:relative;
+  }
+  .passport::before {
+    content:""; position:absolute; inset:8px;
+    border:2px dashed #c8a8e8; border-radius:14px; pointer-events:none;
+  }
+  .passport h3 {
+    color:#9b6dd1; font-size:1.1rem; letter-spacing:2px; margin-bottom:8px;
+  }
+  .passport .pp-title {
+    font-size:0.75rem; color:#8a7a9a; letter-spacing:1.5px;
+    text-transform:uppercase; margin-bottom:10px;
+  }
+  .passport .pp-owner {
+    font-size:1.5rem; font-weight:bold; color:#9b6dd1;
+    margin:6px 0; text-decoration:underline;
+    text-decoration-color:#c8a8e8; text-decoration-style:wavy;
+  }
+  .passport .pp-emoji {
+    font-size:3rem; margin:10px 0;
+    filter:drop-shadow(0 4px 8px rgba(155,109,209,0.4));
+  }
+  .passport .pp-info {
+    background:rgba(255,255,255,0.7); border-radius:12px;
+    padding:12px 14px; margin:12px 0; text-align:left;
+    font-size:0.85rem; color:#5a4a6a; line-height:1.55;
+    border-left:4px solid #c8a8e8;
+    white-space:pre-line;
+  }
+  .passport .pp-info strong { color:#9b6dd1; }
+
+  /* STAMPS */
+  .stamps {
+    background:rgba(255,255,255,0.6); border-radius:14px;
+    padding:14px; margin:12px 0;
+    display:grid; grid-template-columns:repeat(3,1fr); gap:8px;
+  }
+  .stamp {
+    background:#fff; border:2px dashed #c8a8e8; border-radius:10px;
+    padding:10px 4px; font-size:0.72rem; font-weight:bold;
+    color:#8a7a9a; text-align:center;
+    min-height:60px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    line-height:1.2;
+  }
+  .stamp .st-emoji { font-size:1.3rem; margin-bottom:3px; }
+  .stamp.unlocked {
+    background:linear-gradient(135deg,#f5e8ff,#e8d4f5);
+    border-color:#9b6dd1; border-style:solid;
+    color:#9b6dd1;
+    animation:stampPop .5s;
+  }
+  @keyframes stampPop {
+    0% { transform:scale(0.3) rotate(-20deg); opacity:0; }
+    70% { transform:scale(1.15) rotate(8deg); opacity:1; }
+    100% { transform:scale(1) rotate(0deg); opacity:1; }
+  }
+  .stamp .st-name {
+    font-size:0.65rem; color:#5a4a6a;
+  }
+  .stamp.unlocked .st-name { color:#9b6dd1; }
+
+  /* DESTINATION CARDS */
+  .dest-grid {
+    display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:12px 0;
+  }
+  .dest-card {
+    background:linear-gradient(135deg,#fff,#fff5f8);
+    border:3px solid #c8a8e8; border-radius:16px;
+    padding:12px 8px; cursor:pointer;
+    box-shadow:0 4px 0 #c8a8e8; transition:transform .1s;
+    text-align:center;
+    position:relative;
+  }
+  .dest-card:active { transform:translateY(3px); box-shadow:0 1px 0 #c8a8e8; }
+  .dest-card .dest-emoji { font-size:2.2rem; display:block; margin-bottom:4px; }
+  .dest-card .dest-name { font-weight:bold; font-size:0.82rem; color:#5a4a6a; }
+  .dest-card .dest-locked {
+    position:absolute; top:-6px; right:-6px;
+    background:#ff4d4d; color:#fff; border:2px solid #fff;
+    border-radius:50%; width:24px; height:24px;
+    font-size:0.8rem; display:flex;
+    align-items:center; justify-content:center;
+  }
+  .dest-card.unlocked {
+    border-color:#7ed6a5; background:linear-gradient(135deg,#e8fbe8,#d4f5d4);
+    box-shadow:0 4px 0 #7ed6a5;
+  }
+  .dest-card.unlocked .dest-locked { display:none; }
+
+  /* STORY BOX */
+  .story-box {
+    background:rgba(255,255,255,0.7);
+    border-radius:14px; padding:14px 16px; margin:12px 0;
+    text-align:left; font-size:0.88rem;
+    color:#5a4a6a; line-height:1.6;
+    white-space:pre-line;
+    border-left:4px solid #c8a8e8;
+  }
+  .story-box strong { color:#9b6dd1; }
+
+  /* STAMP REVEAL */
+  .stamp-reveal {
+    position:fixed; inset:0; z-index:2000;
+    background:rgba(155,109,209,0.9);
+    display:none; align-items:center; justify-content:center;
+    padding:20px; backdrop-filter:blur(4px);
+    animation:fadeIn .4s;
+  }
+  .stamp-reveal.show { display:flex; }
+  .stamp-reveal-card {
+    background:#fff; border:6px solid #c8a8e8;
+    border-radius:20px; padding:24px;
+    max-width:300px; text-align:center;
+    box-shadow:0 20px 60px rgba(0,0,0,0.4);
+    animation:stampRevealPop .6s;
+  }
+  @keyframes stampRevealPop {
+    0% { transform:scale(0.3) rotate(-30deg); opacity:0; }
+    60% { transform:scale(1.1) rotate(10deg); opacity:1; }
+    100% { transform:scale(1) rotate(0deg); opacity:1; }
+  }
+  .stamp-reveal-card .st-big { font-size:4rem; margin-bottom:8px; }
+  .stamp-reveal-card h3 { color:#9b6dd1; font-size:1.15rem; margin-bottom:8px; }
+  .stamp-reveal-card p { font-size:0.88rem; color:#5a4a6a; line-height:1.5; }
+  .stamp-reveal-card button {
+    margin-top:14px; background:linear-gradient(135deg,#c8a8e8,#9b6dd1);
+    color:#fff; border:3px solid #fff; border-radius:30px;
+    padding:10px 24px; font-family:inherit; font-weight:bold;
+    font-size:0.95rem; cursor:pointer;
+    box-shadow:0 4px 0 rgba(155,109,209,0.4);
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button class="back-btn" onclick="location.href='index.html'">⬅ Back</button>
+  <div class="stamp-count">🦄 <span id="stampCount">0</span>/6 stamps</div>
+</div>
+
+<!-- STEP 1: INTRO -->
+<div class="section" id="stepIntro">
+  <h2>🦄 Unicorn Passport</h2>
+  <div class="passport">
+    <h3>OFFICIAL UNICORN PASSPORT</h3>
+    <div class="pp-title">Department of Magical Travel</div>
+    <div class="pp-emoji">🦄</div>
+    <div class="pp-owner" id="ownerName">Haley</div>
+    <div class="pp-info"><strong>Passport Number:</strong> UNI-2026-001
+<strong>Issued to:</strong> Haley, Drama Queen
+<strong>Issued by:</strong> North Pole Magical Travel Department
+<strong>Status:</strong> Valid for all unicorn journeys
+<strong>Favorite color:</strong> Sparkly pink (of course)
+<strong>Special power:</strong> Winning arguments dramatically
+
+This passport grants you the right to travel to magical places, meet magical creatures, and collect magical stamps. The only rule: you must be your dramatic, wonderful self at all times.
+
+Let the journey begin. 🦄✨</div>
+  </div>
+  <p style="font-weight:bold;color:#9b6dd1;margin:10px 0;">Your passport is ready. Time to collect your 6 magical stamps! 🎟</p>
+  <button class="btn green" id="startJourneyBtn">Start Journey 🚀</button>
+</div>
+
+<!-- STEP 2: DESTINATION SELECT -->
+<div class="section hidden" id="stepDestinations">
+  <h2>🗺 Choose Your Next Destination</h2>
+  <p>Tap a destination to travel there and collect its stamp. Complete all 6 to fill your passport!</p>
+  <div class="dest-grid" id="destGrid"></div>
+  <p id="destProgress" style="font-weight:bold;color:#9b6dd1;margin-top:10px;">0 / 6 destinations visited</p>
+</div>
+
+<!-- STEP 3: DESTINATION STORY -->
+<div class="section hidden" id="stepDest">
+  <h2 id="destTitle">Destination</h2>
+  <div class="story-box" id="destStory"></div>
+  <button class="btn yellow" id="collectStampBtn">Collect Stamp 🎟</button>
+  <button class="btn" id="destBackBtn">⬅ Back to Map</button>
+</div>
+
+<!-- STEP 4: COMPLETE -->
+<div class="section hidden" id="stepComplete">
+  <h2>🎉 Passport Complete!</h2>
+  <div class="passport">
+    <h3>CERTIFIED UNICORN EXPLORER</h3>
+    <div class="pp-title">All 6 stamps collected</div>
+    <div class="pp-emoji">🦄</div>
+    <div class="pp-owner">Haley</div>
+    <div class="pp-info"><strong>Journey completed successfully!</strong>
+
+You've traveled to all 6 magical destinations. You've collected all 6 stamps. You've officially earned the title of:
+
+"Certified Unicorn Explorer"
+
+But let's be honest. You were already magical before this journey started. This passport just confirms what everyone already knew.
+
+You are a unicorn. You are magical. You are Haley.
+
+And no passport in the world could ever really capture how special you are. 💕</div>
+  </div>
+  <button class="btn green" id="restartBtn">Travel Again 🔄</button>
+  <button class="btn" onclick="location.href='index.html'">Back to Home 🏠</button>
+</div>
+
+<!-- STAMP REVEAL MODAL -->
+<div class="stamp-reveal" id="stampReveal">
+  <div class="stamp-reveal-card">
+    <div class="st-big" id="revealEmoji">🦄</div>
+    <h3 id="revealName">Stamp Name</h3>
+    <p id="revealDesc">Description</p>
+    <button onclick="closeStampReveal()">Continue ✨</button>
+  </div>
+</div>
+
+<script>
+// ===== DESTINATIONS =====
+const destinations = [
+  {
+    id: 0,
+    emoji: "🌈",
+    name: "Rainbow Bridge",
+    stampEmoji: "🌈",
+    stampName: "Rainbow Bridge",
+    story: `You arrive at the legendary Rainbow Bridge — a bridge made entirely of rainbows, floating above the clouds.
+
+Each step you take produces a small sparkle. Each sparkle makes you smile.
+
+A unicorn stands at the edge of the bridge. She looks at you and says:
+
+"Welcome, Haley. This bridge leads to the land of pure happiness. You may cross only if you are truly yourself."
+
+You pause. You think. Then you say: "I'm a drama queen who loves cookies and makes everyone laugh."
+
+The unicorn smiles. "That's exactly what we're looking for."
+
+She hands you a stamp.
+
+Your first stamp. The journey has begun. 🌈🦄`
+  },
+  {
+    id: 1,
+    emoji: "☁️",
+    name: "Cloud Kingdom",
+    stampEmoji: "☁️",
+    stampName: "Cloud Kingdom",
+    story: `You float up to the Cloud Kingdom — a kingdom made entirely of soft, warm clouds.
+
+The clouds are so soft that you immediately want to take a nap. But there's no time for that. You have stamps to collect.
+
+A cloud creature appears. He looks at you with curiosity and asks:
+
+"What is the most powerful magic in the world?"
+
+You think about this. Is it love? Is it friendship? Is it the power of laughter?
+
+Then you answer: "Being yourself. Even when it's hard. Even when it's dramatic."
+
+The cloud creature nods. "Correct. You are truly magical."
+
+He gives you a stamp. The clouds sparkle around you.
+
+Another stamp collected. ☁️✨`
+  },
+  {
+    id: 2,
+    emoji: "🌙",
+    name: "Moonlit Meadow",
+    stampEmoji: "🌙",
+    stampName: "Moonlit Meadow",
+    story: `You arrive at the Moonlit Meadow — a magical meadow under a giant, glowing moon.
+
+The grass is silver. The flowers are soft pink. The air smells like vanilla and peace.
+
+A small fox appears. She looks at you and says:
+
+"I've been waiting for you, Haley. Every unicorn explorer passes through here at some point. But not all of them stay long enough to learn the lesson."
+
+"What lesson?" you ask.
+
+"That it's okay to rest. That you don't have to be dramatic all the time. Sometimes, the most magical thing you can do is just be quiet. And let the moon do the talking."
+
+You sit down. You look at the moon. You take a deep breath.
+
+Then you smile.
+
+The fox hands you a stamp. "Safe travels, Haley."
+
+You feel calmer than you have in weeks. 🌙✨`
+  },
+  {
+    id: 3,
+    emoji: "🏰",
+    name: "Castle of Sparkles",
+    stampEmoji: "🏰",
+    stampName: "Castle of Sparkles",
+    story: `You enter the Castle of Sparkles — a castle made entirely of glittering crystals.
+
+Every room shimmers. Every hallway hums with magic. Every mirror reflects your best self.
+
+You walk through the grand hall. You pass by magical portraits. You arrive at the throne room.
+
+On the throne sits a unicorn queen. She is the most magnificent unicorn you have ever seen.
+
+She looks at you and says:
+
+"You've come a long way, Haley. But there is one more test. Look at the mirror beside you. Tell me — what do you see?"
+
+You look. You see yourself. Not a perfect version. Not a dramatic version. Just... yourself.
+
+"I see me," you say. "And I'm enough."
+
+The unicorn queen nods. "That is the most powerful magic of all."
+
+She hands you a stamp. The castle sparkles even brighter.
+
+You are officially magical. 🏰✨`
+  },
+  {
+    id: 4,
+    emoji: "🌊",
+    name: "Magical Ocean",
+    stampEmoji: "🌊",
+    stampName: "Magical Ocean",
+    story: `You arrive at the Magical Ocean — an ocean whose water glows with a thousand colors.
+
+The waves are soft. The beach is covered in glittering seashells. The air smells like salt and adventure.
+
+A dolphin appears. She looks at you and says:
+
+"Do you want to swim? Or do you want to fly?"
+
+Both sound incredible. Both sound magical. You look at the ocean. You look at the sky.
+
+Then you say: "Why choose? I want to do both."
+
+The dolphin laughs. "That's the spirit of a true unicorn explorer. She never chooses. She does both."
+
+You dive into the ocean. You swim. You float. You fly out of the water and into the sky.
+
+You are free. You are magical. You are Haley.
+
+The dolphin hands you a stamp. 🌊✨`
+  },
+  {
+    id: 5,
+    emoji: "🌟",
+    name: "Star Palace",
+    stampEmoji: "🌟",
+    stampName: "Star Palace",
+    story: `The final destination. The Star Palace.
+
+You step inside. The ceiling is open to the sky. A thousand stars shine above you. Each one has a name.
+
+You look up. You see stars named "Darla," "Chubzz," "Naman," "Santa." And in the center — one bright star named "Haley."
+
+A unicorn appears. This one is different. She is made entirely of light.
+
+She speaks: "You've traveled far. You've collected all your stamps. You've seen magical places. But the most magical place — is the one where you belong."
+
+"Where is that?" you ask.
+
+"Home," she says. "With the people you love. With the people who love you. With the people who make you laugh. With the people who make you cry. With the people who make you... you."
+
+You understand. You smile. You take the final stamp.
+
+"Welcome home, Haley. You are a Certified Unicorn Explorer. And you always will be." 🌟🦄`
+  }
+];
+
+// ===== STATE =====
+let visited = new Set();
+let currentDest = null;
+let stampCollected = false;
+
+// ===== RENDER GRID =====
+const destGrid = document.getElementById("destGrid");
+function renderGrid() {
+  destGrid.innerHTML = "";
+  destinations.forEach((d, i) => {
+    const card = document.createElement("div");
+    card.className = "dest-card" + (visited.has(i) ? " unlocked" : "");
+    card.innerHTML = `
+      <span class="dest-emoji">${d.emoji}</span>
+      <div class="dest-name">${d.name}</div>
+      ${visited.has(i) ? "" : '<span class="dest-locked">🔒</span>'}
+    `;
+    card.addEventListener("click", () => openDestination(i));
+    destGrid.appendChild(card);
+  });
+  document.getElementById("destProgress").textContent = `${visited.size} / ${destinations.length} destinations visited`;
+  document.getElementById("stampCount").textContent = visited.size;
+  if (visited.size === destinations.length) {
+    setTimeout(() => {
+      document.getElementById("stepDestinations").classList.add("hidden");
+      document.getElementById("stepComplete").classList.remove("hidden");
+      document.getElementById("stepComplete").classList.add("fade-in");
+      document.getElementById("stepComplete").scrollIntoView({behavior:"smooth", block:"center"});
+    }, 800);
+  }
+}
+
+function openDestination(idx) {
+  if (visited.has(idx)) {
+    // Already visited — just show again
+    currentDest = destinations[idx];
+    document.getElementById("destTitle").textContent = currentDest.emoji + " " + currentDest.name;
+    document.getElementById("destStory").textContent = currentDest.story;
+    document.getElementById("collectStampBtn").textContent = "Already Collected ✅";
+    document.getElementById("collectStampBtn").disabled = true;
+    document.getElementById("stepDestinations").classList.add("hidden");
+    document.getElementById("stepDest").classList.remove("hidden");
+    document.getElementById("stepDest").classList.add("fade-in");
+    document.getElementById("stepDest").scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
+  currentDest = destinations[idx];
+  stampCollected = false;
+  document.getElementById("destTitle").textContent = currentDest.emoji + " " + currentDest.name;
+  document.getElementById("destStory").textContent = currentDest.story;
+  document.getElementById("collectStampBtn").textContent = "Collect Stamp 🎟";
+  document.getElementById("collectStampBtn").disabled = false;
+  document.getElementById("stepDestinations").classList.add("hidden");
+  document.getElementById("stepDest").classList.remove("hidden");
+  document.getElementById("stepDest").classList.add("fade-in");
+  document.getElementById("stepDest").scrollIntoView({behavior:"smooth", block:"center"});
+  if (navigator.vibrate) navigator.vibrate(50);
+}
+
+document.getElementById("collectStampBtn").addEventListener("click", () => {
+  if (stampCollected || !currentDest) return;
+  stampCollected = true;
+  visited.add(currentDest.id);
+  if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+  // Show stamp reveal modal
+  document.getElementById("revealEmoji").textContent = currentDest.stampEmoji;
+  document.getElementById("revealName").textContent = currentDest.stampName + " Stamp";
+  document.getElementById("revealDesc").textContent = "Collected! Your passport is now " + visited.size + "/6 complete.";
+  document.getElementById("stampReveal").classList.add("show");
+  setTimeout(() => {
+    document.getElementById("collectStampBtn").textContent = "Already Collected ✅";
+    document.getElementById("collectStampBtn").disabled = true;
+  }, 500);
+});
+
+function closeStampReveal() {
+  document.getElementById("stampReveal").classList.remove("show");
+  // If all collected, show complete
+  if (visited.size === destinations.length) {
+    setTimeout(() => {
+      document.getElementById("stepDest").classList.add("hidden");
+      document.getElementById("stepComplete").classList.remove("hidden");
+      document.getElementById("stepComplete").classList.add("fade-in");
+      document.getElementById("stepComplete").scrollIntoView({behavior:"smooth", block:"center"});
+    }, 400);
+  } else {
+    // Back to grid
+    document.getElementById("stepDest").classList.add("hidden");
+    document.getElementById("stepDestinations").classList.remove("hidden");
+    renderGrid();
+  }
+}
+
+document.getElementById("destBackBtn").addEventListener("click", () => {
+  document.getElementById("stepDest").classList.add("hidden");
+  document.getElementById("stepDestinations").classList.remove("hidden");
+  renderGrid();
+});
+
+document.getElementById("startJourneyBtn").addEventListener("click", () => {
+  document.getElementById("stepIntro").classList.add("hidden");
+  document.getElementById("stepDestinations").classList.remove("hidden");
+  document.getElementById("stepDestinations").classList.add("fade-in");
+  renderGrid();
+  document.getElementById("stepDestinations").scrollIntoView({behavior:"smooth", block:"center"});
+});
+
+document.getElementById("restartBtn").addEventListener("click", () => {
+  visited.clear();
+  stampCollected = false;
+  currentDest = null;
+  document.getElementById("stepComplete").classList.add("hidden");
+  document.getElementById("stepIntro").classList.remove("hidden");
+  document.getElementById("stepIntro").classList.add("fade-in");
+  document.getElementById("stampCount").textContent = "0";
+  window.scrollTo({top: 0, behavior: "smooth"});
+});
+
+// Snow
+for (let i = 0; i < 25; i++) {
+  const s = document.createElement("div");
+  s.className = "snow";
+  s.textContent = ["❄","❅","❆","•","✦"][Math.floor(Math.random()*5)];
+  s.style.left = Math.random()*100 + "vw";
+  s.style.animationDuration = (Math.random()*8+6) + "s";
+  s.style.animationDelay = Math.random()*5 + "s";
+  s.style.fontSize = (Math.random()*0.7+0.45) + "rem";
+  document.body.appendChild(s);
+}
+
+// Heart trail
+document.addEventListener("pointerdown", (e) => {
+  const h = document.createElement("div");
+  h.className = "heart-trail";
+  h.textContent = ["✨","💫","⭐","🌟","💕","🦄"][Math.floor(Math.random()*6)];
+  h.style.left = e.clientX + "px";
+  h.style.top = e.clientY + "px";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 900);
+});
+</script>
+
+</body>
+</html>
