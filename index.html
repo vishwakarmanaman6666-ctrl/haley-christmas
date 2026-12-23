@@ -604,10 +604,13 @@
     border:3px solid #ffb6c1;
     box-shadow:0 8px 20px rgba(255,107,157,0.3);
     background:#000;
+    display:flex; align-items:center; justify-content:center;
   }
   .jj-video {
     display:block; width:100%; height:auto;
-    max-height:260px; object-fit:cover;
+    max-height:420px;
+    object-fit:contain;      /* 👈 FULL VIDEO, NO CROP */
+    background:#000;
   }
   .jj-msg {
     min-height:48px; font-weight:bold; color:#ff6b9d;
@@ -668,7 +671,7 @@
     </div>
     <div class="tutorial-btns">
       <button class="tutorial-btn" onclick="tutorialExplore()">Okay, I'll explore 🎁</button>
-      <button class="tutorial-btn yellow" onclick="tutorialLater()">I'll but later 😊</button>
+      <button class="tutorial-btn yellow" onclick="tutorialLater()">I'll check later 😊</button>
     </div>
   </div>
 </div>
@@ -1087,13 +1090,13 @@ function showSection(id) {
 
 /* ===== 0. JUMPING JACKS ===== */
 const jjMessages = {
-  10: "10 done! Bas shuru hua hai 😏",
-  20: "20 ho gaye — thak gayi? 🥵",
+  10: "10 done! Just getting started 😏",
+  20: "20 down — tired already? 🥵",
   30: "30! Drama queen energy 🎭",
   40: "40! Almost half, keep going 💪",
-  50: "50 ho gaye, thak gayi? 😏",
-  60: "60! Ab toh aadat ho gayi 😂",
-  70: "70! 30 aur baaki 🏃‍♀️",
+  50: "50 done, tired already? 😏",
+  60: "60! You're getting the hang of it 😂",
+  70: "70! 30 more to go 🏃‍♀️",
   80: "80! Almost there, drama queen 🎭",
   90: "90! Just 10 more, you got this 🔥",
   100: "100! Done! 🎉 Certified athlete 💪"
@@ -1107,6 +1110,20 @@ const jjMsg = document.getElementById("jjMsg");
 const jjStartBtn = document.getElementById("jjStartBtn");
 const jjNextBtn = document.getElementById("jjNextBtn");
 const jjDoneBtn = document.getElementById("jjDoneBtn");
+
+/* Video: hamesha chalta rahe, kabhi ruke nahi */
+jjVideo.addEventListener("ended", () => {
+  jjVideo.currentTime = 0;
+  jjVideo.play().catch(()=>{});
+});
+jjVideo.addEventListener("pause", () => {
+  // agar user ne pause nahi kiya (sirf tab), force play
+  if (!jjVideo.dataset.userPaused) {
+    jjVideo.play().catch(()=>{});
+  }
+});
+// ensure play on load
+jjVideo.play().catch(()=>{});
 
 function updateJJ() {
   jjCounter.textContent = `${jjCount} / 100`;
@@ -1234,7 +1251,7 @@ giftBox.addEventListener("click", () => {
   }
 });
 
-/* 4. RUNAWAY NO — hamesha bhagta hai */
+/* 4. RUNAWAY NO — hamesha bhagta hai, click nahi hota */
 const noBtn = document.getElementById("noBtn");
 const noMsg = document.getElementById("noMsg");
 const qBox = document.getElementById("qBox");
@@ -1246,7 +1263,8 @@ const noMessages = [
   "Such ego? Come on, press YES! 🥺",
   "Just press YES already! 😂"
 ];
-function dodgeNoBtn() {
+function dodgeNoBtn(e) {
+  if (e) e.preventDefault();
   noMsg.textContent = noMessages[Math.floor(Math.random()*noMessages.length)];
   const rect = qBox.getBoundingClientRect();
   const btnW = noBtn.offsetWidth, btnH = noBtn.offsetHeight;
@@ -1255,18 +1273,18 @@ function dodgeNoBtn() {
   noBtn.style.left = Math.random()*maxX + "px";
   noBtn.style.top = Math.random()*maxY + "px";
 }
-noBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); dodgeNoBtn(); });
+noBtn.addEventListener("pointerdown", dodgeNoBtn);
 noBtn.addEventListener("pointerenter", dodgeNoBtn);
 noBtn.addEventListener("mouseover", dodgeNoBtn);
-noBtn.addEventListener("touchstart", (e) => { e.preventDefault(); dodgeNoBtn(); }, {passive:false});
-noBtn.addEventListener("click", (e) => { e.preventDefault(); dodgeNoBtn(); });
+noBtn.addEventListener("touchstart", dodgeNoBtn, {passive:false});
+noBtn.addEventListener("click", dodgeNoBtn);
 yesBtn.addEventListener("click", () => {
   noMsg.textContent = "Awww! I knew it! 😍";
   noBtn.classList.add("hidden");
   setTimeout(() => showSection("s5"), 1200);
 });
 
-/* 5. COMPLIMENT */
+/* 5. COMPLIMENT — 2 fail + 20 compliments */
 const compBtn = document.getElementById("compBtn");
 const compText = document.getElementById("compText");
 let compTries = 0;
@@ -1277,20 +1295,40 @@ const compFails = [
 const compSweet = [
   `Your smile can fix anyone's bad day, ${HER_NAME} 😊`,
   "You're the kind of friend everyone wishes they had 💖",
-  "You're effortlessly funny, caring, and irreplaceable ✨"
+  "You're effortlessly funny, caring, and irreplaceable ✨",
+  "Your laugh is honestly contagious 😂",
+  "You make even boring days feel fun 🎉",
+  "You're smarter than you give yourself credit for 🧠",
+  "Your heart is pure gold 💛",
+  "You're the drama queen, but the best kind 🎭",
+  "Talking to you makes everything better 💬",
+  "You're beautiful inside and out 💕",
+  "You're the friend who always shows up 🌟",
+  "Your energy lights up the whole room ☀️",
+  "You're stronger than you think 💪",
+  "You're the most loyal person I know 🛡️",
+  "You make people feel safe and happy 🏡",
+  "You're the kind of person people remember forever 🌠",
+  "You're a walking ray of sunshine 🌞",
+  "You're irreplaceable, Haley 💎",
+  "You're a blessing in my life 🙏",
+  "You're my favorite person to talk to 💝"
 ];
 compBtn.addEventListener("click", () => {
   compTries++;
   if (compTries <= 2) {
     compText.textContent = compFails[compTries-1];
   } else {
-    compText.textContent = compSweet[Math.floor(Math.random()*compSweet.length)];
+    const idx = (compTries - 3) % compSweet.length;
+    compText.textContent = compSweet[idx];
     compBtn.textContent = "See more ✨";
-    setTimeout(() => showSection("s6"), 1800);
+    if (compTries === 3) {
+      setTimeout(() => showSection("s6"), 1800);
+    }
   }
 });
 
-/* 6. DO NOT PRESS — 20 POPUPS */
+/* 6. DO NOT PRESS — 20 POPUPS, MANUAL CLOSE ONLY */
 const dangerBtn = document.getElementById("dangerBtn");
 const popupLayer = document.getElementById("popupLayer");
 const popupMessages = [
@@ -1332,7 +1370,7 @@ function createPopup(msg) {
   p.innerHTML = `${msg}<br><button>Close ✖</button>`;
   p.querySelector("button").addEventListener("click", () => p.remove());
   popupLayer.appendChild(p);
-  setTimeout(() => p.remove(), 4000);
+  // ❌ NO auto-remove — user manually closes
 }
 
 /* 7. SCRATCH */
@@ -1755,7 +1793,7 @@ for (let i = 0; i < 8; i++) {
   d.style.animationDelay = (Math.random()*3) + "s";
   dropArea.appendChild(d);
 }
-document.getElementById("breakNextBtn").addEventListener("click", () => showSection("s16"));
+document.getElementById("breakNextBtn").addEventListener("click", () => showSection("16")); /* s16 */
 document.getElementById("reelNextBtn").addEventListener("click", () => showSection("s17"));
 document.getElementById("reel2NextBtn").addEventListener("click", () => showSection("s18"));
 document.getElementById("songNextBtn").addEventListener("click", () => showSection("s19"));
@@ -1826,7 +1864,7 @@ document.getElementById("shakeBtn").addEventListener("click", () => {
 });
 document.getElementById("nuisanceNextBtn").addEventListener("click", () => showSection("s20"));
 
-/* 20. MCQ EXAM — side by side, wrong always runs */
+/* 20. MCQ EXAM — FIXED POSITION, RUNS ONLY ON CLICK */
 const mcqData = [
   { q: "Who won the wrestling match?", correct: "Naman" },
   { q: "Who is stronger?", correct: "Naman" },
@@ -1848,7 +1886,7 @@ function loadMcq() {
   const opts = document.getElementById("mcqOptions");
   opts.innerHTML = ""; opts.style.minHeight = "130px";
   const wrong = q.correct === "Naman" ? "Haley" : "Naman";
-  // Left: Haley, Right: Naman (always)
+  // Fixed side-by-side: Haley LEFT, Naman RIGHT
   const leftLabel = "Haley";
   const rightLabel = "Naman";
   const labels = [leftLabel, rightLabel];
@@ -1856,25 +1894,23 @@ function loadMcq() {
     const btn = document.createElement("button");
     btn.className = "mcq-opt"; btn.textContent = label;
     if (label === wrong) {
-      btn.classList.add("runner");
-      btn.style.left = "50%"; btn.style.top = "50%";
-      btn.style.transform = "translate(-50%,-50%)";
+      // wrong button: starts at its fixed place, only dodges on CLICK
+      let dodged = false;
       const dodge = (e) => {
         if (e) e.preventDefault();
         const rect = opts.getBoundingClientRect();
         const maxX = Math.max(0, rect.width - btn.offsetWidth - 5);
         const maxY = Math.max(0, rect.height - btn.offsetHeight - 5);
+        btn.classList.add("runner");
         btn.style.left = Math.random() * maxX + "px";
         btn.style.top = Math.random() * maxY + "px";
         btn.style.transform = "none";
+        dodged = true;
         document.getElementById("mcqFeedback").textContent = "Wrong option runs away! Try the other one 😏";
         document.getElementById("mcqFeedback").style.color = "#ff6b9d";
       };
-      btn.addEventListener("pointerdown", dodge);
-      btn.addEventListener("pointerenter", dodge);
-      btn.addEventListener("mouseover", dodge);
-      btn.addEventListener("touchstart", dodge, {passive:false});
       btn.addEventListener("click", dodge);
+      btn.addEventListener("pointerdown", (e) => { e.preventDefault(); });
     } else {
       btn.addEventListener("click", () => {
         mcqScore++;
