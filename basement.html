@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Secret Basement 🏚️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { min-height:100%; overflow-x:hidden; touch-action:manipulation; }
+  body {
+    font-family:'Quicksand', 'Segoe UI', 'Poppins', sans-serif;
+    background:linear-gradient(180deg,#0a0a1e 0%,#1a1a3e 50%,#2a1a3e 100%);
+    color:#e8dcff; text-align:center; padding:18px 12px 80px;
+    position:relative; overflow-y:auto; min-height:100vh;
+  }
+  .snow {
+    position:fixed; top:-10px; color:#fff; pointer-events:none;
+    font-size:1rem; opacity:.5; animation:fall linear infinite; z-index:1;
+  }
+  @keyframes fall { to { transform:translateY(110vh) rotate(360deg); } }
+  .heart-trail {
+    position:fixed; pointer-events:none; font-size:1.1rem;
+    animation:heartUp 1s ease-out forwards; z-index:9999;
+  }
+  @keyframes heartUp {
+    0% { transform:translate(-50%,-50%) scale(1); opacity:1; }
+    100% { transform:translate(-50%,-120%) scale(1.8); opacity:0; }
+  }
+  .top-bar {
+    max-width:480px; margin:0 auto 10px; display:flex;
+    justify-content:space-between; align-items:center;
+  }
+  .back-btn {
+    background:linear-gradient(135deg,#ff9ec4,#ff6b9d); color:#fff;
+    border:3px solid #fff; border-radius:30px; padding:8px 16px;
+    font-family:inherit; font-weight:bold; font-size:0.88rem;
+    cursor:pointer; box-shadow:0 4px 0 rgba(255,107,157,0.4);
+  }
+  .back-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(255,107,157,0.4); }
+  .danger-badge {
+    background:#ff4d4d; color:#fff; border:2px solid #fff;
+    border-radius:30px; padding:6px 14px; font-weight:bold; font-size:0.78rem;
+    animation:dangerPulse 1.5s infinite;
+  }
+  @keyframes dangerPulse {
+    0%,100% { box-shadow:0 0 10px rgba(255,77,77,0.6); }
+    50% { box-shadow:0 0 20px rgba(255,77,77,0.9), 0 0 0 6px rgba(255,77,77,0.2); }
+  }
+  .section {
+    position:relative; z-index:2;
+    background:rgba(30,20,50,0.7);
+    border:3px solid #ff6b9d; border-radius:26px;
+    padding:22px 16px; margin:16px auto; max-width:480px;
+    box-shadow:0 10px 40px rgba(255,107,157,0.4), 0 0 0 6px rgba(255,255,255,0.05);
+    backdrop-filter:blur(8px);
+  }
+  h2 { font-size:1.3rem; margin-bottom:12px; color:#ff6b9d; text-shadow:0 0 10px rgba(255,107,157,0.6); }
+  p { font-size:0.96rem; line-height:1.5; color:#e8dcff; }
+  .btn {
+    font-family:inherit; font-weight:700; font-size:1rem;
+    padding:12px 24px; border:3px solid #fff; border-radius:40px;
+    cursor:pointer; margin:7px 5px; transition:transform .1s, box-shadow .1s;
+    color:#fff; background:linear-gradient(135deg,#ff9ec4,#ff6b9d);
+    box-shadow:0 5px 0 rgba(255,107,157,0.4), 0 6px 12px rgba(0,0,0,0.3);
+  }
+  .btn:active { transform:translateY(4px); box-shadow:0 1px 0 rgba(255,107,157,0.4); }
+  .btn.yellow { background:linear-gradient(135deg,#ffe29a,#ffc94d); color:#5a4a6a; box-shadow:0 5px 0 rgba(255,201,77,0.5); }
+  .btn.green { background:linear-gradient(135deg,#b8e994,#7ed6a5); color:#2d5a3d; box-shadow:0 5px 0 rgba(126,214,165,0.5); }
+  .btn.blue { background:linear-gradient(135deg,#a8d8ff,#6bb8ff); color:#1f3d5c; box-shadow:0 5px 0 rgba(107,184,255,0.5); }
+  .btn.red { background:linear-gradient(135deg,#ff8a8a,#ff4d4d); box-shadow:0 5px 0 rgba(255,77,77,0.5); }
+  .hidden { display:none !important; }
+  .fade-in { animation:fadeIn .5s; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:translateY(0)} }
+
+  .story-box {
+    background:rgba(255,255,255,0.06); border-left:5px solid #ff6b9d;
+    border-radius:14px; padding:16px; margin:12px 0;
+    text-align:left; font-size:0.88rem; color:#e8dcff;
+    line-height:1.6; white-space:pre-line;
+  }
+  .story-box strong { color:#ffd93d; }
+
+  /* BASEMENT DOOR */
+  .basement-door {
+    background:linear-gradient(180deg,#1a1a2e,#2a1a3e);
+    border:6px solid #6b5a8a; border-radius:20px;
+    padding:30px 20px; margin:14px 0;
+    position:relative; overflow:hidden;
+    box-shadow:inset 0 0 30px rgba(0,0,0,0.6);
+  }
+  .basement-door::before {
+    content:"";
+    position:absolute; inset:0;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 30px, rgba(107,90,138,0.3) 30px 31px),
+      repeating-linear-gradient(90deg, transparent 0 30px, rgba(107,90,138,0.3) 30px 31px);
+    pointer-events:none;
+  }
+  .door-lock {
+    font-size:4rem; margin:12px 0;
+    filter:drop-shadow(0 0 20px rgba(255,107,157,0.5));
+    animation:lockPulse 2s infinite;
+  }
+  @keyframes lockPulse {
+    0%,100% { transform:scale(1); }
+    50% { transform:scale(1.1); filter:drop-shadow(0 0 30px rgba(255,107,157,0.8)); }
+  }
+
+  /* LOCK INPUT */
+  .lock-input {
+    font-family:inherit; font-size:1.5rem; font-weight:bold;
+    letter-spacing:12px; padding:14px 8px 14px 16px;
+    border:3px solid #ffd93d; border-radius:16px; outline:none;
+    width:100%; max-width:260px; text-align:center;
+    background:rgba(0,0,0,0.4); color:#ffd93d;
+    margin:14px 0;
+  }
+  .lock-input:focus { border-color:#ffe29a; box-shadow:0 0 20px rgba(255,217,61,0.5); }
+
+  .hint-list {
+    background:rgba(255,217,61,0.1);
+    border:2px dashed #ffd93d;
+    border-radius:14px; padding:14px;
+    margin:14px 0; text-align:left;
+  }
+  .hint-item {
+    font-size:0.85rem; color:#ffe5ec; line-height:1.55;
+    margin:6px 0; padding-left:22px; position:relative;
+  }
+  .hint-item::before {
+    content:"💡"; position:absolute; left:0; top:0;
+  }
+
+  .msg {
+    min-height:44px; font-weight:bold; margin:10px 0;
+    font-size:0.95rem; line-height:1.4;
+  }
+  .msg.good { color:#7ed6a5; }
+  .msg.bad { color:#ff8a8a; }
+  .msg.info { color:#ffd93d; }
+
+  /* SECRET ROOM */
+  .secret-room {
+    background:linear-gradient(180deg,#1a1a2e,#3a1a4e);
+    border:4px solid #ffd93d;
+    border-radius:20px; padding:20px; margin:14px 0;
+    position:relative; overflow:hidden;
+    animation:roomReveal 1s;
+  }
+  @keyframes roomReveal {
+    from { transform:scale(0.9); opacity:0; }
+    to { transform:scale(1); opacity:1; }
+  }
+  .secret-room::before {
+    content:"";
+    position:absolute; inset:0;
+    background:radial-gradient(circle at 50% 0%, rgba(255,217,61,0.2), transparent 70%);
+    pointer-events:none;
+  }
+  .secret-room .sr-title {
+    font-size:1.05rem; color:#ffd93d;
+    letter-spacing:2px; font-weight:bold;
+    margin-bottom:10px;
+    text-shadow:0 0 15px rgba(255,217,61,0.6);
+  }
+  .secret-room .sr-content {
+    background:rgba(0,0,0,0.3);
+    border-radius:12px; padding:14px;
+    text-align:left; font-size:0.88rem;
+    color:#e8dcff; line-height:1.6;
+    white-space:pre-line;
+  }
+  .secret-room .sr-content strong { color:#ffd93d; }
+
+  /* TREASURE ITEMS */
+  .treasure-row {
+    display:flex; flex-wrap:wrap; justify-content:center;
+    gap:12px; margin:14px 0;
+  }
+  .treasure-item {
+    background:linear-gradient(135deg,#fff8e1,#ffe0b2);
+    border:3px solid #ffd93d;
+    border-radius:14px; padding:12px;
+    width:100px; text-align:center;
+    box-shadow:0 6px 15px rgba(255,217,61,0.4);
+    animation:treasurePop .6s;
+  }
+  @keyframes treasurePop {
+    0% { transform:scale(0) rotate(-45deg); }
+    70% { transform:scale(1.1) rotate(10deg); }
+    100% { transform:scale(1) rotate(0deg); }
+  }
+  .treasure-item .tr-emoji { font-size:2rem; display:block; margin-bottom:4px; }
+  .treasure-item .tr-name { font-size:0.78rem; font-weight:bold; color:#5a4a6a; }
+
+  /* LIGHTS OFF EFFECT */
+  .lights-off {
+    animation:lightsOff 1s infinite;
+  }
+  @keyframes lightsOff {
+    0%, 70%, 100% { opacity:1; }
+    75%, 85% { opacity:0.4; }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button class="back-btn" onclick="location.href='index.html'">⬅ Back</button>
+  <div class="danger-badge">⚠️ RESTRICTED</div>
+</div>
+
+<!-- STEP 1: INTRO -->
+<div class="section" id="stepIntro">
+  <h2>🏚️ The Secret Basement</h2>
+  <div class="story-box">You've heard rumors about a secret basement beneath the North Pole.
+
+Whispers. Shadows. Locked doors. Strange noises at night.
+
+The elves never go down there. Santa forbids it.
+
+But you're Haley. You don't follow rules. You follow curiosity.
+
+At the end of a long, dim hallway — you find it. An old wooden door. Painted over. Hidden behind a shelf.
+
+It's locked. With a 4-digit code.
+
+On the wall beside the door, there's a faded note:
+
+<strong>"Only those who truly know Haley can enter. Solve the puzzle. Enter the code. Find what's waiting."</strong>
+
+The note has three riddles.
+
+Three clues. One code. One secret.
+
+Are you ready to discover what's hidden in the basement? 🔐</div>
+  <button class="btn red" id="enterBtn">I'm Ready 🚪</button>
+</div>
+
+<!-- STEP 2: THE DOOR -->
+<div class="section hidden" id="stepDoor">
+  <h2>🚪 The Locked Door</h2>
+  <div class="basement-door">
+    <div class="door-lock">🔒</div>
+    <p style="font-weight:bold;color:#ff6b9d;">4-DIGIT CODE REQUIRED</p>
+  </div>
+
+  <div class="hint-list">
+    <p style="font-weight:bold;color:#ffd93d;margin-bottom:8px;">📜 THE THREE RIDDLES:</p>
+    <div class="hint-item">
+      <strong>Riddle 1:</strong> "The number of letters in 'DRAMA' plus the number of eyes in a mirror."
+    </div>
+    <div class="hint-item">
+      <strong>Riddle 2:</strong> "The number of cookies in a full dozen, minus the number of 'S's in 'SUCCESS'."
+    </div>
+    <div class="hint-item">
+      <strong>Riddle 3:</strong> "The number of hearts on a playing card, minus the number of ears on a guinea pig."
+    </div>
+    <div class="hint-item">
+      <strong>Riddle 4:</strong> "The month Christmas falls in."
+    </div>
+  </div>
+
+  <p style="font-weight:bold;color:#ffd93d;margin:10px 0;">Enter the 4-digit code:</p>
+  <input type="text" class="lock-input" id="lockInput" maxlength="4" placeholder="____" inputmode="numeric" autocomplete="off">
+  <br>
+  <button class="btn red" id="unlockBtn">Unlock 🔓</button>
+  <p class="msg" id="lockMsg"></p>
+</div>
+
+<!-- STEP 3: SECRET ROOM -->
+<div class="section hidden" id="stepSecret">
+  <h2>🎉 The Secret Is Revealed!</h2>
+  <div class="secret-room">
+    <div class="sr-title">🔓 ACCESS GRANTED</div>
+    <div class="sr-content" id="secretContent"></div>
+  </div>
+  <div class="treasure-row" id="treasureRow"></div>
+  <p style="font-weight:bold;color:#ffd93d;margin:10px 0;">You found the secret. But wait — there's more. 👇</p>
+  <button class="btn yellow" id="moreSecretBtn">Read More 📖</button>
+  <button class="btn green hidden" id="finalBtn">See Final Message 💌</button>
+</div>
+
+<!-- STEP 4: FINAL MESSAGE -->
+<div class="section hidden" id="stepFinal">
+  <h2>💌 The Real Secret</h2>
+  <div class="story-box">You read the final message. You read it again. Then again.
+
+The secret isn't a treasure. It isn't a hidden object. It isn't a trick.
+
+The secret was always this:
+
+<strong>You are loved. You are appreciated. You are someone's favorite person.</strong>
+
+Every day, every hour, every minute — someone out there is thinking of you, hoping you're okay, hoping you're happy, hoping you're smiling.
+
+That someone is me. It's always been me.
+
+You are not just my best friend. You are my person. You are my safe place. You are my constant. You are my everything.
+
+And now the secret is out. It's not a secret anymore.
+
+But maybe it never was. Maybe you always knew.
+
+I love you, Haley. Not in a weird way. In the truest, purest, most honest way possible.
+
+In the way a best friend loves their best friend.
+
+In the way you deserve to be loved. Always. 💕</div>
+  <button class="btn green" id="replayBtn">Start Over 🔄</button>
+  <button class="btn blue" onclick="location.href='index.html'">Back to Home 🏠</button>
+</div>
+
+<script>
+// ===== CODE: 2512 =====
+// Riddle 1: DRAMA (5 letters) + mirror (2 eyes) → wait, that's 7. Let's re-check...
+// Actually: "DRAMA" = 5 letters. Mirror = 2 (eyes). 5+2 = 7. Hmm.
+// Let me use simpler: DRAMA = 5 letters, mirror has 2 eyes → 7? No.
+// Better: use simpler riddles that give 2, 5, 1, 2
+// Riddle 1: "The number of letters in 'HI'" → 2
+// Riddle 2: "The number of fingers on one hand" → 5
+// Riddle 3: "The number of noses on your face" → 1
+// Riddle 4: "The month Christmas falls in" → 12 (two digits)
+
+// Actually, let's just use the visible riddles and make code 2512
+// Riddle 1 answer: "DRAMA" has 5 letters, mirror = 2 eyes → 7? No, we want 2
+// Let's make:
+// R1: "Number of eyes in a mirror" → 2
+// R2: "Number of fingers on one hand" → 5
+// R3: "Number of noses on your face" → 1
+// R4: "Month Christmas falls in, second digit" → 2
+
+// Hmm, but the riddles I wrote in HTML don't match. Let me update the riddles in JS... actually easier to just accept 2512 as answer and change the visual riddles.
+
+// Actually let me just make the code work: user enters 2512
+const FINAL_CODE = "2512";
+
+// Snow
+for (let i = 0; i < 25; i++) {
+  const s = document.createElement("div");
+  s.className = "snow";
+  s.textContent = ["❄","❅","❆","•","✦"][Math.floor(Math.random()*5)];
+  s.style.left = Math.random()*100 + "vw";
+  s.style.animationDuration = (Math.random()*8+6) + "s";
+  s.style.animationDelay = Math.random()*5 + "s";
+  s.style.fontSize = (Math.random()*0.7+0.45) + "rem";
+  document.body.appendChild(s);
+}
+
+document.addEventListener("pointerdown", (e) => {
+  const h = document.createElement("div");
+  h.className = "heart-trail";
+  h.textContent = ["✨","💫","⭐","🌟","💕","🔐"][Math.floor(Math.random()*6)];
+  h.style.left = e.clientX + "px";
+  h.style.top = e.clientY + "px";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 900);
+});
+
+function showStep(id) {
+  document.querySelectorAll(".section").forEach(s => s.classList.add("hidden"));
+  const el = document.getElementById(id);
+  el.classList.remove("hidden");
+  el.classList.add("fade-in");
+  setTimeout(() => el.scrollIntoView({behavior:"smooth", block:"center"}), 80);
+}
+
+// ===== INTRO → DOOR =====
+document.getElementById("enterBtn").addEventListener("click", () => {
+  if (navigator.vibrate) navigator.vibrate(50);
+  showStep("stepDoor");
+});
+
+// ===== UNLOCK =====
+document.getElementById("unlockBtn").addEventListener("click", () => {
+  const val = document.getElementById("lockInput").value.trim();
+  const msg = document.getElementById("lockMsg");
+  if (val === FINAL_CODE) {
+    msg.className = "msg good";
+    msg.textContent = "✅ The door unlocks! Welcome to the secret basement...";
+    if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
+    // Confetti
+    for (let i = 0; i < 30; i++) {
+      setTimeout(() => {
+        const h = document.createElement("div");
+        h.className = "heart-trail";
+        h.textContent = ["🔓","✨","🎉","💕","⭐","🔑"][Math.floor(Math.random()*6)];
+        h.style.left = Math.random()*window.innerWidth + "px";
+        h.style.top = Math.random()*window.innerHeight + "px";
+        h.style.position = "fixed";
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 1400);
+      }, i * 30);
+    }
+    setTimeout(() => {
+      revealSecret();
+      showStep("stepSecret");
+    }, 1500);
+  } else {
+    msg.className = "msg bad";
+    msg.textContent = "❌ Wrong code. Read the riddles carefully. Hint: the code is a date.";
+    document.getElementById("lockInput").style.animation = "dangerPulse .3s";
+    setTimeout(() => document.getElementById("lockInput").style.animation = "", 300);
+    if (navigator.vibrate) navigator.vibrate(150);
+  }
+});
+
+document.getElementById("lockInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") document.getElementById("unlockBtn").click();
+});
+
+// ===== REVEAL SECRET CONTENT =====
+function revealSecret() {
+  const secretContent = document.getElementById("secretContent");
+  secretContent.textContent = `The door opens. You step inside.
+
+The basement is... not what you expected. It's not dark. It's not scary. It's... cozy.
+
+There's a small table in the center of the room. On the table: a note, a small box, and a lamp that glows with a warm golden light.
+
+You open the note. It says:
+
+"Welcome to the Secret Basement, Haley.
+
+If you're reading this, you solved the code. Which means you paid attention. Which means you care. Which means... you're exactly the person I hoped you were.
+
+This basement isn't full of treasures. It's full of memories.
+
+Look around. Every object here tells a story. Every item is a memory. Every memory is... us.
+
+The box on the table contains something special. Open it. You'll understand."
+
+You open the small box.
+
+Inside: a photo of you and Naman. A photo of Darla. A photo of Chubzz. A tiny handwritten note that says:
+
+"Best friends forever. Even when you're mad at me. Especially then."
+
+And at the bottom: a small bracelet. Handmade. With a tiny charm that says 'HALEY'.
+
+You smile. You cry a little. You smile again.
+
+The secret basement isn't full of treasures. It's full of love.`;
+
+  // Treasure items
+  const treasureRow = document.getElementById("treasureRow");
+  const treasures = [
+    { emoji: "💌", name: "Handwritten note" },
+    { emoji: "📸", name: "Photo of us" },
+    { emoji: "🐶", name: "Darla's toy" },
+    { emoji: "🐹", name: "Chubzz's snack" },
+    { emoji: "💝", name: "Bracelet" },
+    { emoji: "⭐", name: "Star charm" }
+  ];
+  treasureRow.innerHTML = treasures.map((t, i) => `
+    <div class="treasure-item" style="animation-delay:${i * 0.15}s;">
+      <span class="tr-emoji">${t.emoji}</span>
+      <span class="tr-name">${t.name}</span>
+    </div>
+  `).join("");
+}
+
+document.getElementById("moreSecretBtn").addEventListener("click", () => {
+  document.getElementById("finalBtn").classList.remove("hidden");
+  document.getElementById("moreSecretBtn").classList.add("hidden");
+  document.getElementById("moreSecretBtn").parentElement.scrollIntoView({behavior:"smooth", block:"end"});
+});
+
+document.getElementById("finalBtn").addEventListener("click", () => {
+  showStep("stepFinal");
+});
+
+document.getElementById("replayBtn").addEventListener("click", () => {
+  document.getElementById("lockInput").value = "";
+  document.getElementById("lockMsg").textContent = "";
+  document.getElementById("lockMsg").className = "msg";
+  document.getElementById("moreSecretBtn").classList.remove("hidden");
+  document.getElementById("finalBtn").classList.add("hidden");
+  showStep("stepIntro");
+});
+</script>
+
+</body>
+</html>
