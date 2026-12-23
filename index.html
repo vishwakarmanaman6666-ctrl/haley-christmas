@@ -582,6 +582,35 @@
     from{opacity:0; transform:translateY(15px)}
     to{opacity:1; transform:translateY(0)}
   }
+
+  /* ===== JUMPING JACKS ===== */
+  .jj-counter {
+    font-size:1.9rem; font-weight:bold; color:#ff6b9d;
+    margin:10px 0; text-shadow:1px 1px 0 #fff;
+  }
+  .jj-bar-wrap {
+    height:18px; background:#ffe5ec; border-radius:20px;
+    border:2px solid #ffb6c1; overflow:hidden; margin:10px 0;
+    box-shadow:inset 0 2px 6px rgba(0,0,0,0.06);
+  }
+  .jj-bar-fill {
+    height:100%; width:0%; border-radius:20px;
+    background:linear-gradient(90deg,#ff9ec4,#ffd93d,#b8e994);
+    transition:width 0.35s ease;
+  }
+  .jj-anim {
+    font-size:3.8rem; margin:12px 0;
+    animation:jjBounce 0.35s infinite alternate;
+    filter:drop-shadow(0 6px 10px rgba(255,107,157,0.3));
+  }
+  @keyframes jjBounce {
+    from { transform:scale(1) rotate(-8deg); }
+    to   { transform:scale(1.15) rotate(8deg); }
+  }
+  .jj-msg {
+    min-height:48px; font-weight:bold; color:#ff6b9d;
+    margin:10px 0; font-size:1rem; line-height:1.4;
+  }
 </style>
 </head>
 <body>
@@ -653,6 +682,26 @@
   <input type="text" id="lockInput" placeholder="Type here..." autocomplete="off">
   <button class="btn" id="lockBtn" style="margin-top:14px;background:linear-gradient(135deg,#c0392b,#ff4d4d);box-shadow:0 5px 0 rgba(192,57,43,0.5);">Enter 🔓</button>
   <div id="lockError"></div>
+</div>
+
+<!-- 0. JUMPING JACKS -->
+<div class="section hidden" id="s0">
+  <h2>🏃 100 Jumping Jacks Challenge</h2>
+  <p id="jjIntro">Before you enter... prove your dedication! 😏<br>Complete 100 jumping jacks to unlock the fun.</p>
+
+  <div class="jj-counter" id="jjCounter">0 / 100</div>
+
+  <div class="jj-bar-wrap">
+    <div class="jj-bar-fill" id="jjBarFill"></div>
+  </div>
+
+  <div class="jj-anim" id="jjAnim">🧍‍♀️</div>
+
+  <div class="jj-msg" id="jjMsg">Press start when you're ready! 💪</div>
+
+  <button class="btn green" id="jjStartBtn">Start 10 Jumping Jacks 🏃</button>
+  <button class="btn yellow hidden" id="jjNextBtn">Next 10 ➡</button>
+  <button class="btn hidden" id="jjDoneBtn">Done! Enter Website 🎄</button>
 </div>
 
 <div class="section hidden" id="s1">
@@ -910,6 +959,10 @@ const MY_WHATSAPP = "917972970689";
 const FRIENDSHIP_START = "2026-06-09T07:14:00+05:30";
 const SECRET_PASS = "haley is the real son";
 
+/* SAFE STORAGE */
+function safeGet(k) { try { return localStorage.getItem(k); } catch(e) { return null; } }
+function safeSet(k, v) { try { localStorage.setItem(k, v); } catch(e) {} }
+
 function openDrawer() {
   document.getElementById("drawerBackdrop").classList.add("show");
   document.getElementById("drawer").classList.add("show");
@@ -923,13 +976,13 @@ function showTutorial() {
   document.getElementById("menuBtn").classList.add("pulse");
 }
 function tutorialExplore() {
-  try { localStorage.setItem("haley_tutorial_seen", "true"); } catch(e) {}
+  safeSet("haley_tutorial_seen", "true");
   document.getElementById("tutorialOverlay").classList.remove("show");
   document.getElementById("menuBtn").classList.remove("pulse");
   openDrawer();
 }
 function tutorialLater() {
-  try { localStorage.setItem("haley_tutorial_seen", "true"); } catch(e) {}
+  safeSet("haley_tutorial_seen", "true");
   document.getElementById("tutorialOverlay").classList.remove("show");
   document.getElementById("menuBtn").classList.remove("pulse");
   showSection("s1");
@@ -965,16 +1018,13 @@ const dpTaunts = [
 function tryUnlock() {
   const val = lockInput.value.toLowerCase().replace(/\s+/g, " ").trim();
   if (val === SECRET_PASS) {
-    try { localStorage.setItem("haley_unlocked", "true"); } catch(e) {}
+    safeSet("haley_unlocked", "true");
     lockScreen.style.transition = "opacity .6s";
     lockScreen.style.opacity = "0";
     setTimeout(() => {
       lockScreen.style.display = "none";
-      if (localStorage.getItem("haley_tutorial_seen") === "true") {
-        showSection("s1");
-      } else {
-        showTutorial();
-      }
+      // 🔥 password ke baad JUMPING JACKS page (s0)
+      showSection("s0");
       for (let i = 0; i < 30; i++) {
         const h = document.createElement("div");
         h.className = "heart-trail";
@@ -997,10 +1047,9 @@ lockBtn.addEventListener("click", tryUnlock);
 lockInput.addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
 
 setTimeout(() => {
-  if (localStorage.getItem("haley_unlocked") === "true") {
+  if (safeGet("haley_unlocked") === "true") {
     lockScreen.style.display = "none";
-    if (localStorage.getItem("haley_tutorial_seen") === "true") showSection("s1");
-    else showTutorial();
+    showSection("s0");
   }
 }, 100);
 
@@ -1032,6 +1081,67 @@ function showSection(id) {
   el.classList.add("fade-in");
   setTimeout(() => el.scrollIntoView({behavior:"smooth", block:"center"}), 100);
 }
+
+/* ===== 0. JUMPING JACKS ===== */
+const jjMessages = {
+  10: "10 done! Bas shuru hua hai 😏",
+  20: "20 ho gaye — thak gayi? 🥵",
+  30: "30! Drama queen energy 🎭",
+  40: "40! Almost half, keep going 💪",
+  50: "50 ho gaye, thak gayi? 😏",
+  60: "60! Ab toh aadat ho gayi 😂",
+  70: "70! 30 aur baaki 🏃‍♀️",
+  80: "80! Almost there, drama queen 🎭",
+  90: "90! Just 10 more, you got this 🔥",
+  100: "100! Done! 🎉 Certified athlete 💪"
+};
+let jjCount = 0;
+let jjBusy = false;
+const jjCounter = document.getElementById("jjCounter");
+const jjBarFill = document.getElementById("jjBarFill");
+const jjAnim = document.getElementById("jjAnim");
+const jjMsg = document.getElementById("jjMsg");
+const jjStartBtn = document.getElementById("jjStartBtn");
+const jjNextBtn = document.getElementById("jjNextBtn");
+const jjDoneBtn = document.getElementById("jjDoneBtn");
+
+function updateJJ() {
+  jjCounter.textContent = `${jjCount} / 100`;
+  jjBarFill.style.width = (jjCount / 100 * 100) + "%";
+}
+function doTenJacks() {
+  if (jjBusy) return;
+  jjBusy = true;
+  jjStartBtn.classList.add("hidden");
+  jjNextBtn.classList.add("hidden");
+  let step = 0;
+  const interval = setInterval(() => {
+    step++;
+    jjCount++;
+    updateJJ();
+    jjAnim.style.animationDuration = "0.2s";
+    if (step === 10) {
+      clearInterval(interval);
+      jjBusy = false;
+      jjAnim.style.animationDuration = "0.35s";
+      const msg = jjMessages[jjCount];
+      if (msg) jjMsg.textContent = msg;
+      if (jjCount >= 100) {
+        jjDoneBtn.classList.remove("hidden");
+        if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
+      } else {
+        jjNextBtn.classList.remove("hidden");
+        jjNextBtn.textContent = `Next 10 (${jjCount}/100) ➡`;
+      }
+    }
+  }, 180);
+}
+jjStartBtn.addEventListener("click", doTenJacks);
+jjNextBtn.addEventListener("click", doTenJacks);
+jjDoneBtn.addEventListener("click", () => {
+  jjDoneBtn.classList.add("hidden");
+  showSection("s1");
+});
 
 /* 1. SANTA */
 const santa = document.getElementById("santa");
@@ -1122,7 +1232,7 @@ giftBox.addEventListener("click", () => {
   }
 });
 
-/* 4. RUNAWAY NO — NO SWAP, NO BHAGTA HAI, YES SEEDHA AAGE */
+/* 4. RUNAWAY NO */
 const noBtn = document.getElementById("noBtn");
 const noMsg = document.getElementById("noMsg");
 const qBox = document.getElementById("qBox");
@@ -1139,18 +1249,14 @@ noBtn.addEventListener("pointerdown", (e) => {
   noMsg.textContent = noMessages[Math.floor(Math.random()*noMessages.length)];
   const rect = qBox.getBoundingClientRect();
   const btnW = noBtn.offsetWidth, btnH = noBtn.offsetHeight;
-  const maxX = rect.width - btnW - 5;
-  const maxY = rect.height - btnH - 5;
+  const maxX = Math.max(0, rect.width - btnW - 5);
+  const maxY = Math.max(0, rect.height - btnH - 5);
   noBtn.style.left = Math.random()*maxX + "px";
   noBtn.style.top = Math.random()*maxY + "px";
 });
 yesBtn.addEventListener("click", () => {
   noMsg.textContent = "Awww! I knew it! 😍";
   noBtn.classList.add("hidden");
-  setTimeout(() => showSection("s5"), 1200);
-});
-noBtn.addEventListener("click", () => {
-  noMsg.textContent = "Awww! I knew it! 😍";
   setTimeout(() => showSection("s5"), 1200);
 });
 
@@ -1178,7 +1284,7 @@ compBtn.addEventListener("click", () => {
   }
 });
 
-/* 6. DO NOT PRESS — 20 POPUPS, BIG & GOOFY */
+/* 6. DO NOT PRESS — 20 POPUPS */
 const dangerBtn = document.getElementById("dangerBtn");
 const popupLayer = document.getElementById("popupLayer");
 const popupMessages = [
@@ -1220,6 +1326,7 @@ function createPopup(msg) {
   p.innerHTML = `${msg}<br><button>Close ✖</button>`;
   p.querySelector("button").addEventListener("click", () => p.remove());
   popupLayer.appendChild(p);
+  setTimeout(() => p.remove(), 4000);
 }
 
 /* 7. SCRATCH */
@@ -1283,7 +1390,7 @@ canvas.addEventListener("touchstart", (e) => { isDrawing = true; scratch(e); }, 
 canvas.addEventListener("touchmove", (e) => { if (isDrawing) scratch(e); }, {passive:false});
 canvas.addEventListener("touchend", () => isDrawing = false);
 
-/* 8. ENVELOPES — HEART TOUCHING, 10-15 LINES */
+/* 8. ENVELOPES */
 const envData = {
   mad: {
     title: "Open when you're mad at me 😤",
@@ -1298,18 +1405,14 @@ const envData = {
     text: `Merry Christmas, Haley. 🎅✨ I want you to know that having you in my life is honestly the best gift I could ever ask for. You bring so much light, laughter, and chaos into my world, and I wouldn't trade it for anything. Every memory we've made — the fights, the laughs, the dramatic moments — they mean everything to me. As this year ends, I just want you to know: I hope you get everything your heart desires. I hope you keep smiling, keep being goofy, and keep being you. Because you, Haley Pease, are one of a kind. And I'm so lucky to call you my friend. 💖`
   }
 };
+let openedEnvs = new Set();
 document.querySelectorAll(".envelope").forEach(env => {
   env.addEventListener("click", () => {
     const key = env.dataset.env;
     const content = document.getElementById("envContent");
     content.innerHTML = `<strong>${envData[key].title}</strong>${envData[key].text}`;
     content.classList.add("show");
-  });
-});
-let openedEnvs = new Set();
-document.querySelectorAll(".envelope").forEach(env => {
-  env.addEventListener("click", () => {
-    openedEnvs.add(env.dataset.env);
+    openedEnvs.add(key);
     if (openedEnvs.size >= 3) setTimeout(() => showSection("s9"), 2000);
   });
 });
@@ -1479,7 +1582,7 @@ cancelDeliveryBtn.addEventListener("click", () => {
 });
 deliveryNextBtn.addEventListener("click", () => showSection("s14"));
 
-/* 14. TIC TAC TOE — CHEATING DETECTED ON HALEY WIN, SKIP BUTTON */
+/* 14. TIC TAC TOE */
 const tttCells = document.querySelectorAll(".ttt-cell");
 const tttRoundText = document.getElementById("tttRoundText");
 const tttStatus = document.getElementById("tttStatus");
@@ -1543,9 +1646,13 @@ function tttEndRound(result) {
     }
   } else if (result.winner === "draw") {
     tttStatus.textContent = "It's a draw! 🤝";
-    tttNextRoundBtn.style.display = "inline-block";
-    tttNextRoundBtn.textContent = "Next Round ➡";
-    tttNextRoundBtn.onclick = () => tttReset(tttRound + 1);
+    if (tttRound === 3) {
+      setTimeout(() => showSection("s15"), 1200);
+    } else {
+      tttNextRoundBtn.style.display = "inline-block";
+      tttNextRoundBtn.textContent = "Next Round ➡";
+      tttNextRoundBtn.onclick = () => tttReset(tttRound + 1);
+    }
   }
 }
 function tttBotMove() {
@@ -1618,7 +1725,7 @@ document.getElementById("reelNextBtn").addEventListener("click", () => showSecti
 document.getElementById("reel2NextBtn").addEventListener("click", () => showSection("s18"));
 document.getElementById("songNextBtn").addEventListener("click", () => showSection("s19"));
 
-/* 19. ADORABLE NUISANCE — 30 HEART TOUCHING */
+/* 19. ADORABLE NUISANCE */
 let tapCount = 0;
 const tapMessages = [
   "Seriously? Again? 😏",
@@ -1684,7 +1791,7 @@ document.getElementById("shakeBtn").addEventListener("click", () => {
 });
 document.getElementById("nuisanceNextBtn").addEventListener("click", () => showSection("s20"));
 
-/* 20. MCQ EXAM — SIDE BY SIDE */
+/* 20. MCQ EXAM */
 const mcqData = [
   { q: "Who won the wrestling match?", correct: "Naman" },
   { q: "Who is stronger?", correct: "Naman" },
@@ -1717,8 +1824,8 @@ function loadMcq() {
       btn.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         const rect = opts.getBoundingClientRect();
-        const maxX = rect.width - btn.offsetWidth - 5;
-        const maxY = rect.height - btn.offsetHeight - 5;
+        const maxX = Math.max(0, rect.width - btn.offsetWidth - 5);
+        const maxY = Math.max(0, rect.height - btn.offsetHeight - 5);
         btn.style.left = Math.random() * maxX + "px";
         btn.style.top = Math.random() * maxY + "px";
         btn.style.transform = "none";
