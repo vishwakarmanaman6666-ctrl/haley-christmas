@@ -534,6 +534,13 @@
     flex-wrap:nowrap;
     flex-direction:row;
   }
+     .mcq-slot {
+    flex: 0 0 130px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
   .mcq-opt {
     font-family:inherit;
     font-weight:bold;
@@ -1895,17 +1902,21 @@ function loadMcq() {
   document.getElementById("mcqFeedback").textContent = "";
   const opts = document.getElementById("mcqOptions");
   opts.innerHTML = ""; opts.style.minHeight = "130px";
+
   const wrong = q.correct === "Naman" ? "Haley" : "Naman";
-  // Fixed side-by-side: Haley LEFT, Naman RIGHT
-  const leftLabel = "Haley";
-  const rightLabel = "Naman";
-  const labels = [leftLabel, rightLabel];
+  const labels = ["Haley", "Naman"]; // Left: Haley, Right: Naman (fixed)
+
   labels.forEach(label => {
+    // 🔒 fixed slot — isse correct button hilta nahi
+    const slot = document.createElement("div");
+    slot.className = "mcq-slot";
+
     const btn = document.createElement("button");
-    btn.className = "mcq-opt"; btn.textContent = label;
+    btn.className = "mcq-opt";
+    btn.textContent = label;
+
     if (label === wrong) {
-      // wrong button: starts at its fixed place, only dodges on CLICK
-      let dodged = false;
+      // wrong button sirf CLICK pe bhagega
       const dodge = (e) => {
         if (e) e.preventDefault();
         const rect = opts.getBoundingClientRect();
@@ -1915,7 +1926,6 @@ function loadMcq() {
         btn.style.left = Math.random() * maxX + "px";
         btn.style.top = Math.random() * maxY + "px";
         btn.style.transform = "none";
-        dodged = true;
         document.getElementById("mcqFeedback").textContent = "Wrong option runs away! Try the other one 😏";
         document.getElementById("mcqFeedback").style.color = "#ff6b9d";
       };
@@ -1929,7 +1939,9 @@ function loadMcq() {
         setTimeout(nextMcq, 600);
       });
     }
-    opts.appendChild(btn);
+
+    slot.appendChild(btn);
+    opts.appendChild(slot);
   });
 }
 function nextMcq() {
