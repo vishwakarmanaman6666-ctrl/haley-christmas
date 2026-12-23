@@ -113,7 +113,7 @@
     color:#fff; border:3px solid #fff; border-radius:40px;
     padding:12px 26px; font-family:inherit; font-weight:bold; font-size:1rem;
     box-shadow:0 5px 0 rgba(255,107,157,0.4);
-    transition:left .12s, top .12s; z-index:50;
+    transition:left .08s, top .08s; z-index:50;
   }
   .no-msg {
     min-height:44px; color:#ff6b9d; font-weight:bold;
@@ -226,7 +226,7 @@
     min-height:80px; display:flex; align-items:center;
     justify-content:center; text-shadow:2px 2px 0 #fff;
   }
-  .boom { font-size:2.6rem; animation:boomShake .5s; }
+  .boom { font-size:2.2rem; animation:boomShake .5s; }
   @keyframes boomShake {
     0%,100%{transform:translate(0,0)} 20%{transform:translate(-10px,5px) rotate(-5deg)}
     40%{transform:translate(10px,-5px) rotate(5deg)}
@@ -528,11 +528,11 @@
     position:relative;
     min-height:130px;
     display:flex;
-    gap:14px;
-    justify-content:center;
+    gap:20px;
+    justify-content:space-between;
     align-items:center;
-    flex-wrap:nowrap;
     flex-direction:row;
+    padding:0 20px;
   }
   .mcq-opt {
     font-family:inherit;
@@ -548,6 +548,8 @@
     transition:left .12s, top .12s, transform .1s;
     z-index:10;
     white-space:nowrap;
+    min-width:110px;
+    text-align:center;
   }
   .mcq-opt.runner {
     position:absolute;
@@ -598,14 +600,13 @@
     background:linear-gradient(90deg,#ff9ec4,#ffd93d,#b8e994);
     transition:width 0.35s ease;
   }
-  .jj-anim {
-    font-size:3.8rem; margin:12px 0;
-    animation:jjBounce 0.35s infinite alternate;
-    filter:drop-shadow(0 6px 10px rgba(255,107,157,0.3));
-  }
-  @keyframes jjBounce {
-    from { transform:scale(1) rotate(-8deg); }
-    to   { transform:scale(1.15) rotate(8deg); }
+  .jj-video {
+    width:100%; max-width:280px; height:200px;
+    object-fit:cover; border-radius:18px;
+    border:3px solid #ffb6c1;
+    margin:12px auto; display:block;
+    box-shadow:0 8px 20px rgba(255,107,157,0.25);
+    background:#fff5f8;
   }
   .jj-msg {
     min-height:48px; font-weight:bold; color:#ff6b9d;
@@ -695,7 +696,7 @@
     <div class="jj-bar-fill" id="jjBarFill"></div>
   </div>
 
-  <div class="jj-anim" id="jjAnim">🧍‍♀️</div>
+  <video class="jj-video" id="jjVideo" src="jj.mp4" muted loop playsinline></video>
 
   <div class="jj-msg" id="jjMsg">Press start when you're ready! 💪</div>
 
@@ -1023,7 +1024,6 @@ function tryUnlock() {
     lockScreen.style.opacity = "0";
     setTimeout(() => {
       lockScreen.style.display = "none";
-      // 🔥 password ke baad JUMPING JACKS page (s0)
       showSection("s0");
       for (let i = 0; i < 30; i++) {
         const h = document.createElement("div");
@@ -1099,7 +1099,7 @@ let jjCount = 0;
 let jjBusy = false;
 const jjCounter = document.getElementById("jjCounter");
 const jjBarFill = document.getElementById("jjBarFill");
-const jjAnim = document.getElementById("jjAnim");
+const jjVideo = document.getElementById("jjVideo");
 const jjMsg = document.getElementById("jjMsg");
 const jjStartBtn = document.getElementById("jjStartBtn");
 const jjNextBtn = document.getElementById("jjNextBtn");
@@ -1114,16 +1114,16 @@ function doTenJacks() {
   jjBusy = true;
   jjStartBtn.classList.add("hidden");
   jjNextBtn.classList.add("hidden");
+  jjVideo.play();
   let step = 0;
   const interval = setInterval(() => {
     step++;
     jjCount++;
     updateJJ();
-    jjAnim.style.animationDuration = "0.2s";
     if (step === 10) {
       clearInterval(interval);
       jjBusy = false;
-      jjAnim.style.animationDuration = "0.35s";
+      jjVideo.pause();
       const msg = jjMessages[jjCount];
       if (msg) jjMsg.textContent = msg;
       if (jjCount >= 100) {
@@ -1232,7 +1232,7 @@ giftBox.addEventListener("click", () => {
   }
 });
 
-/* 4. RUNAWAY NO */
+/* 4. RUNAWAY NO — hamesha bhagta rahe */
 const noBtn = document.getElementById("noBtn");
 const noMsg = document.getElementById("noMsg");
 const qBox = document.getElementById("qBox");
@@ -1244,8 +1244,7 @@ const noMessages = [
   "Such ego? Come on, press YES! 🥺",
   "Just press YES already! 😂"
 ];
-noBtn.addEventListener("pointerdown", (e) => {
-  e.preventDefault();
+function runAway() {
   noMsg.textContent = noMessages[Math.floor(Math.random()*noMessages.length)];
   const rect = qBox.getBoundingClientRect();
   const btnW = noBtn.offsetWidth, btnH = noBtn.offsetHeight;
@@ -1253,7 +1252,11 @@ noBtn.addEventListener("pointerdown", (e) => {
   const maxY = Math.max(0, rect.height - btnH - 5);
   noBtn.style.left = Math.random()*maxX + "px";
   noBtn.style.top = Math.random()*maxY + "px";
-});
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+noBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); runAway(); });
+noBtn.addEventListener("mouseenter", runAway);
+noBtn.addEventListener("touchstart", (e) => { e.preventDefault(); runAway(); }, {passive:false});
 yesBtn.addEventListener("click", () => {
   noMsg.textContent = "Awww! I knew it! 😍";
   noBtn.classList.add("hidden");
@@ -1508,32 +1511,46 @@ voiceBtn.addEventListener("click", async () => {
   }
 });
 
-/* 11. TRAP */
+/* 11. TRAP — 30 popups + 3 sec baad "Don't worry" */
 const trapBtn = document.getElementById("trapBtn");
 const countdown = document.getElementById("countdown");
 let trapTriggered = false;
+const trapPopups = [
+  "💥 BOOM!", "🔥 Fire!", "💣 Blast!", "🚨 Alert!", "⚡ Zap!",
+  "💥 Crash!", "🔥 Burn!", "💣 Explode!", "🚨 Danger!", "⚡ Shock!",
+  "💥 Bang!", "🔥 Flame!", "💣 Kaboom!", "🚨 Warning!", "⚡ Thunder!",
+  "💥 Smash!", "🔥 Blaze!", "💣 Detonate!", "🚨 Red Alert!", "⚡ Lightning!",
+  "💥 Pow!", "🔥 Inferno!", "💣 Blast Off!", "🚨 Emergency!", "⚡ Voltage!",
+  "💥 Wham!", "🔥 Wildfire!", "💣 Boom Boom!", "🚨 Code Red!", "⚡ High Voltage!"
+];
 trapBtn.addEventListener("click", () => {
   if (trapTriggered) return;
   trapTriggered = true;
   trapBtn.classList.add("hidden");
-  let count = 5;
-  countdown.textContent = count;
-  if (navigator.vibrate) navigator.vibrate(100);
-  const interval = setInterval(() => {
-    count--;
-    if (count > 0) {
-      countdown.textContent = count;
-      if (navigator.vibrate) navigator.vibrate(80);
-    } else {
-      clearInterval(interval);
-      countdown.innerHTML = '<span class="boom">💥 BOOM! 💥</span>';
-      if (navigator.vibrate) navigator.vibrate([200,100,200,100,400]);
-      setTimeout(() => {
-        countdown.textContent = "😅 Just kidding! It's safe.";
-        setTimeout(() => showSection("s12"), 1500);
-      }, 1200);
-    }
-  }, 1000);
+
+  trapPopups.forEach((msg, i) => {
+    setTimeout(() => {
+      const p = document.createElement("div");
+      p.className = "mini-popup";
+      p.style.left = (Math.random() * 70 + 5) + "vw";
+      p.style.top = (Math.random() * 70 + 5) + "vh";
+      p.style.background = "linear-gradient(135deg,#ff8a8a,#ff4d4d)";
+      p.style.color = "#fff";
+      p.style.borderColor = "#fff";
+      p.style.fontSize = "1.1rem";
+      p.innerHTML = msg;
+      document.body.appendChild(p);
+      if (navigator.vibrate) navigator.vibrate(40);
+      setTimeout(() => p.remove(), 3000);
+    }, i * 150);
+  });
+
+  setTimeout(() => {
+    countdown.innerHTML = '<span class="boom">😅 Don\'t worry, it\'s safe!</span>';
+    countdown.style.fontSize = "1.4rem";
+    if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+    setTimeout(() => showSection("s12"), 2000);
+  }, 7500);
 });
 
 /* 12. CERTIFICATE */
@@ -1791,7 +1808,7 @@ document.getElementById("shakeBtn").addEventListener("click", () => {
 });
 document.getElementById("nuisanceNextBtn").addEventListener("click", () => showSection("s20"));
 
-/* 20. MCQ EXAM */
+/* 20. MCQ EXAM — Haley LEFT, Naman RIGHT */
 const mcqData = [
   { q: "Who won the wrestling match?", correct: "Naman" },
   { q: "Who is stronger?", correct: "Naman" },
@@ -1813,22 +1830,20 @@ function loadMcq() {
   const opts = document.getElementById("mcqOptions");
   opts.innerHTML = ""; opts.style.minHeight = "130px";
   const wrong = q.correct === "Naman" ? "Haley" : "Naman";
-  const order = Math.random() < 0.5 ? [q.correct, wrong] : [wrong, q.correct];
+  const order = ["Haley", "Naman"];
   order.forEach(label => {
     const btn = document.createElement("button");
     btn.className = "mcq-opt"; btn.textContent = label;
     if (label === wrong) {
       btn.classList.add("runner");
-      btn.style.left = "50%"; btn.style.top = "50%";
-      btn.style.transform = "translate(-50%,-50%)";
       btn.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         const rect = opts.getBoundingClientRect();
         const maxX = Math.max(0, rect.width - btn.offsetWidth - 5);
         const maxY = Math.max(0, rect.height - btn.offsetHeight - 5);
+        btn.style.position = "absolute";
         btn.style.left = Math.random() * maxX + "px";
         btn.style.top = Math.random() * maxY + "px";
-        btn.style.transform = "none";
         document.getElementById("mcqFeedback").textContent = "Wrong option runs away! Try the other one 😏";
         document.getElementById("mcqFeedback").style.color = "#ff6b9d";
       });
