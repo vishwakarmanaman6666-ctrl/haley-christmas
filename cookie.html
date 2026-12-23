@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Haley's Cookie Factory 🍪</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { min-height:100%; overflow-x:hidden; touch-action:manipulation; }
+  body {
+    font-family:'Quicksand', 'Segoe UI', 'Poppins', sans-serif;
+    background:linear-gradient(180deg,#fde2e4 0%,#fff5e6 40%,#ffe5ec 100%);
+    color:#4a3f55; text-align:center; padding:18px 12px 80px;
+    position:relative; overflow-y:auto;
+  }
+  .snow {
+    position:fixed; top:-10px; color:#fff; pointer-events:none;
+    font-size:1rem; opacity:.85; animation:fall linear infinite; z-index:1;
+    text-shadow:0 0 6px rgba(255,255,255,0.8);
+  }
+  @keyframes fall { to { transform:translateY(110vh) rotate(360deg); } }
+  .heart-trail {
+    position:fixed; pointer-events:none; font-size:1.1rem;
+    animation:heartUp 1s ease-out forwards; z-index:9999;
+  }
+  @keyframes heartUp {
+    0% { transform:translate(-50%,-50%) scale(1); opacity:1; }
+    100% { transform:translate(-50%,-120%) scale(1.8); opacity:0; }
+  }
+  .top-bar {
+    max-width:480px; margin:0 auto 10px; display:flex;
+    justify-content:space-between; align-items:center;
+  }
+  .back-btn {
+    background:linear-gradient(135deg,#ff9ec4,#ff6b9d); color:#fff;
+    border:3px solid #fff; border-radius:30px; padding:8px 16px;
+    font-family:inherit; font-weight:bold; font-size:0.88rem;
+    cursor:pointer; box-shadow:0 4px 0 rgba(255,107,157,0.4);
+  }
+  .back-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(255,107,157,0.4); }
+  .cookie-count {
+    background:#fff; border:2px solid #ffb6c1; border-radius:30px;
+    padding:8px 14px; font-weight:bold; font-size:0.85rem; color:#ff6b9d;
+    box-shadow:0 3px 10px rgba(255,107,157,0.2);
+  }
+  .section {
+    position:relative; z-index:2;
+    background:rgba(255,255,255,0.88);
+    border:3px solid #ffd6e0; border-radius:26px;
+    padding:20px 16px; margin:16px auto; max-width:480px;
+    box-shadow:0 10px 30px rgba(255,182,193,0.35), 0 0 0 6px rgba(255,255,255,0.4);
+    backdrop-filter:blur(6px);
+  }
+  h2 { font-size:1.3rem; margin-bottom:10px; color:#ff6b9d; text-shadow:1px 1px 0 #fff; }
+  p { font-size:0.96rem; line-height:1.5; color:#5a4a6a; }
+  .btn {
+    font-family:inherit; font-weight:700; font-size:1rem;
+    padding:12px 24px; border:3px solid #fff; border-radius:40px;
+    cursor:pointer; margin:7px 5px; transition:transform .1s, box-shadow .1s;
+    color:#fff; background:linear-gradient(135deg,#ff9ec4,#ff6b9d);
+    box-shadow:0 5px 0 rgba(255,107,157,0.4), 0 6px 12px rgba(0,0,0,0.08);
+  }
+  .btn:active { transform:translateY(4px); box-shadow:0 1px 0 rgba(255,107,157,0.4); }
+  .btn.yellow { background:linear-gradient(135deg,#ffe29a,#ffc94d); color:#5a4a6a; box-shadow:0 5px 0 rgba(255,201,77,0.5); }
+  .btn.green { background:linear-gradient(135deg,#b8e994,#7ed6a5); color:#2d5a3d; box-shadow:0 5px 0 rgba(126,214,165,0.5); }
+  .btn.blue { background:linear-gradient(135deg,#a8d8ff,#6bb8ff); color:#1f3d5c; box-shadow:0 5px 0 rgba(107,184,255,0.5); }
+  .btn.grey { background:linear-gradient(135deg,#d8d0e0,#b8aac8); color:#fff; box-shadow:0 5px 0 rgba(184,170,200,0.5); }
+  .btn.red { background:linear-gradient(135deg,#ff8a8a,#ff4d4d); box-shadow:0 5px 0 rgba(255,77,77,0.5); }
+  .hidden { display:none !important; }
+  .fade-in { animation:fadeIn .5s; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:translateY(0)} }
+
+  /* CONVEYOR / OVEN */
+  .factory-stage {
+    background:linear-gradient(180deg,#fff8f0,#ffe8d6);
+    border:3px dashed #e0b08a; border-radius:20px;
+    padding:16px; margin:12px 0; position:relative; overflow:hidden;
+  }
+  .big-cookie {
+    font-size:4.8rem; display:inline-block;
+    transition:transform .25s;
+    filter:drop-shadow(0 8px 12px rgba(180,100,40,0.25));
+  }
+  .big-cookie.bounce { animation:cookieBounce .5s infinite alternate; }
+  @keyframes cookieBounce { from{transform:scale(1) rotate(-4deg)} to{transform:scale(1.08) rotate(4deg)} }
+  .conveyor {
+    height:14px; background:repeating-linear-gradient(90deg,#d8a878 0 18px,#c48c58 18px 36px);
+    border-radius:10px; margin-top:10px; border:2px solid #b47844;
+  }
+  .flavor-grid {
+    display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:12px 0;
+  }
+  .flavor-btn {
+    background:linear-gradient(135deg,#fff,#fff5f8);
+    border:3px solid #ffb6c1; border-radius:16px;
+    padding:14px 10px; cursor:pointer; font-family:inherit;
+    font-weight:bold; color:#5a4a6a; font-size:0.88rem;
+    box-shadow:0 4px 0 #ffb6c1; transition:transform .1s;
+  }
+  .flavor-btn .f-emoji { display:block; font-size:2rem; margin-bottom:4px; }
+  .flavor-btn:active { transform:translateY(3px); box-shadow:0 1px 0 #ffb6c1; }
+  .flavor-btn.selected { border-color:#7ed6a5; background:linear-gradient(135deg,#e8fbe8,#d4f5d4); box-shadow:0 4px 0 #7ed6a5; }
+
+  /* INGREDIENTS */
+  .ing-grid {
+    display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin:12px 0;
+  }
+  .ing-btn {
+    background:linear-gradient(135deg,#fff,#fff5f8);
+    border:3px solid #ffb6c1; border-radius:16px;
+    padding:12px 14px; cursor:pointer; font-family:inherit;
+    font-weight:bold; color:#5a4a6a; font-size:0.85rem;
+    box-shadow:0 4px 0 #ffb6c1; transition:transform .1s;
+    position:relative;
+  }
+  .ing-btn:active { transform:translateY(3px); box-shadow:0 1px 0 #ffb6c1; }
+  .ing-btn .ing-emoji { font-size:1.6rem; display:block; }
+  .ing-btn.added { background:linear-gradient(135deg,#e8fbe8,#d4f5d4); border-color:#7ed6a5; box-shadow:0 4px 0 #7ed6a5; }
+  .ing-btn.added::after {
+    content:"✓"; position:absolute; top:-8px; right:-8px;
+    background:#7ed6a5; color:#fff; width:22px; height:22px;
+    border-radius:50%; font-size:0.75rem; display:flex;
+    align-items:center; justify-content:center; border:2px solid #fff;
+  }
+  .ing-msg { min-height:44px; font-weight:bold; color:#ff6b9d; font-size:0.95rem; margin:10px 0; }
+
+  /* BAKE BAR */
+  .bake-bar-wrap {
+    height:26px; background:#ffe5ec; border-radius:20px;
+    border:3px solid #ffb6c1; overflow:hidden; margin:14px 0;
+    position:relative; box-shadow:inset 0 2px 6px rgba(0,0,0,0.08);
+  }
+  .bake-bar-fill {
+    height:100%; width:0%;
+    background:linear-gradient(90deg,#ffd93d,#ff9ec4,#ff4d4d);
+    transition:width .08s linear;
+  }
+  .bake-sweet-spot {
+    position:absolute; top:0; bottom:0; left:65%; width:23%;
+    background:rgba(126,214,165,0.45); border-left:2px dashed #2d5a3d; border-right:2px dashed #2d5a3d;
+    pointer-events:none;
+  }
+  .bake-msg { min-height:44px; font-weight:bold; color:#ff6b9d; margin:10px 0; font-size:0.95rem; }
+
+  /* DECORATE */
+  .emoji-row { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin:12px 0; }
+  .emoji-opt {
+    font-size:2rem; background:linear-gradient(135deg,#fff,#fff5f8);
+    border:3px solid #ffb6c1; border-radius:14px;
+    width:58px; height:58px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 4px 0 #ffb6c1; transition:transform .1s;
+  }
+  .emoji-opt:active { transform:translateY(3px); box-shadow:0 1px 0 #ffb6c1; }
+  .emoji-opt.selected { border-color:#7ed6a5; background:#d4f5d4; box-shadow:0 4px 0 #7ed6a5; }
+  .name-input {
+    font-family:inherit; font-size:1rem; padding:12px 14px;
+    border:3px solid #ffb6c1; border-radius:16px; outline:none;
+    width:100%; max-width:300px; text-align:center; color:#5a4a6a;
+    background:#fff5f8; margin:8px 0;
+  }
+  .name-input:focus { border-color:#ff6b9d; }
+
+  /* REVEAL CARD */
+  .cookie-card {
+    background:linear-gradient(135deg,#fff8e1,#ffe0b2,#ffd6e0);
+    border:5px double #ffb6c1; border-radius:22px;
+    padding:20px 16px; margin:12px auto; max-width:350px;
+    box-shadow:0 10px 25px rgba(255,107,157,0.35); position:relative;
+  }
+  .cookie-card h3 { color:#ff6b9d; font-size:1.05rem; letter-spacing:1px; margin-bottom:8px; }
+  .cookie-card .cookie-big-emoji { font-size:4rem; margin:6px 0; }
+  .cookie-card .cookie-title { font-size:1.25rem; font-weight:bold; color:#5a4a6a; margin:8px 0; }
+  .cookie-card .cookie-stats { font-size:0.88rem; color:#8a7a9a; margin-top:8px; line-height:1.5; }
+
+  /* POPUPS */
+  .mini-popup {
+    position:fixed; background:linear-gradient(135deg,#fff,#fff5f8);
+    color:#5a4a6a; border:3px solid #ffb6c1; border-radius:16px;
+    padding:12px 14px; font-size:0.88rem; font-weight:bold;
+    box-shadow:0 8px 20px rgba(255,107,157,0.35);
+    animation:popIn .3s; max-width:180px; line-height:1.35; z-index:900;
+  }
+  @keyframes popIn { from{transform:scale(0.3); opacity:0} to{transform:scale(1); opacity:1} }
+  .mini-popup button {
+    margin-top:6px; background:linear-gradient(135deg,#ff9ec4,#ff6b9d);
+    color:#fff; border:none; border-radius:20px; padding:4px 10px;
+    font-family:inherit; font-weight:bold; font-size:0.75rem; cursor:pointer;
+  }
+
+  /* TRAP */
+  .trap-btn {
+    background:linear-gradient(135deg,#ff8a8a,#ff4d4d) !important;
+    font-size:1.05rem !important; animation:pulse 1s infinite;
+    box-shadow:0 5px 0 rgba(255,77,77,0.5) !important;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button class="back-btn" onclick="location.href='index.html'">⬅ Back</button>
+  <div class="cookie-count">🍪 Baked: <span id="cookieCountDisplay">0</span></div>
+</div>
+
+<!-- STEP 1: START -->
+<div class="section" id="stepStart">
+  <h2>🍪 Haley's Cookie Factory</h2>
+  <p>Welcome, boss! Ready to bake something legendary? 😏</p>
+  <div class="factory-stage">
+    <div class="big-cookie" id="startCookie">🍪</div>
+    <div class="conveyor"></div>
+  </div>
+  <button class="btn green" id="startMachineBtn">Start Cookie Machine 🏭</button>
+</div>
+
+<!-- STEP 2: FLAVOR -->
+<div class="section hidden" id="stepFlavor">
+  <h2>🎨 Choose Your Flavor</h2>
+  <p>Pick the vibe for today's cookie.</p>
+  <div class="flavor-grid" id="flavorGrid">
+    <button class="flavor-btn" data-flavor="Classic Chocolate Chip">
+      <span class="f-emoji">🍫</span>Classic Chocolate Chip
+    </button>
+    <button class="flavor-btn" data-flavor="Red Velvet Drama Queen">
+      <span class="f-emoji">🎭</span>Red Velvet Drama Queen
+    </button>
+    <button class="flavor-btn" data-flavor="Unicorn Rainbow">
+      <span class="f-emoji">🦄</span>Unicorn Rainbow
+    </button>
+    <button class="flavor-btn" data-flavor="Spicy Attitude">
+      <span class="f-emoji">🔥</span>Spicy Attitude
+    </button>
+  </div>
+  <button class="btn yellow hidden" id="flavorNextBtn">Next: Add Ingredients ➡</button>
+</div>
+
+<!-- STEP 3: INGREDIENTS -->
+<div class="section hidden" id="stepIngredients">
+  <h2>🧪 Add Ingredients</h2>
+  <p id="ingHint">Tap to add ingredients. Add at least 3!</p>
+  <div class="ing-grid" id="ingGrid">
+    <button class="ing-btn" data-ing="Chocolate Chips"><span class="ing-emoji">🍫</span>Chocolate Chips</button>
+    <button class="ing-btn" data-ing="Sprinkles"><span class="ing-emoji">🌈</span>Sprinkles</button>
+    <button class="ing-btn" data-ing="Marshmallows"><span class="ing-emoji">☁️</span>Marshmallows</button>
+    <button class="ing-btn" data-ing="A Pinch of Drama"><span class="ing-emoji">🎭</span>A Pinch of Drama</button>
+  </div>
+  <div class="ing-msg" id="ingMsg">Waiting for ingredients... 👀</div>
+  <button class="btn yellow hidden" id="ingNextBtn">Next: Bake It! 🔥</button>
+</div>
+
+<!-- STEP 4: BAKE CHALLENGE -->
+<div class="section hidden" id="stepBake">
+  <h2>🔥 Bake Challenge</h2>
+  <p>Tap <strong>TAKE OUT!</strong> when the bar hits the green zone!</p>
+  <div class="bake-bar-wrap">
+    <div class="bake-bar-fill" id="bakeBarFill"></div>
+    <div class="bake-sweet-spot"></div>
+  </div>
+  <div class="bake-msg" id="bakeMsg">Press Start to preheat the oven 🧑‍🍳</div>
+  <button class="btn green" id="bakeStartBtn">Start Baking 🔥</button>
+  <button class="btn red hidden" id="bakeTakeOutBtn">TAKE OUT! 🥄</button>
+</div>
+
+<!-- STEP 5: DECORATE -->
+<div class="section hidden" id="stepDecorate">
+  <h2>✨ Decorate Your Cookie</h2>
+  <p>Pick a face and give it a name!</p>
+  <div class="emoji-row" id="emojiRow">
+    <div class="emoji-opt" data-emoji="😏">😏</div>
+    <div class="emoji-opt" data-emoji="👑">👑</div>
+    <div class="emoji-opt" data-emoji="💀">💀</div>
+    <div class="emoji-opt" data-emoji="🦄">🦄</div>
+    <div class="emoji-opt" data-emoji="🥺">🥺</div>
+    <div class="emoji-opt" data-emoji="🎭">🎭</div>
+  </div>
+  <input class="name-input" id="cookieNameInput" placeholder="Cookie name (optional)..." maxlength="24">
+  <br>
+  <button class="btn green" id="decorateDoneBtn">Finish Cookie ✨</button>
+</div>
+
+<!-- STEP 6: REVEAL & TASTE TEST -->
+<div class="section hidden" id="stepReveal">
+  <h2>🎉 Cookie Complete!</h2>
+  <div class="cookie-card" id="cookieCard">
+    <h3>CERTIFIED COOKIE</h3>
+    <div class="cookie-big-emoji" id="cardEmoji">🍪</div>
+    <div class="cookie-title" id="cardName">Haley's Special</div>
+    <div id="cardFlavor" style="font-size:0.9rem;color:#ff6b9d;font-weight:bold;"></div>
+    <div class="cookie-stats" id="cardStats"></div>
+  </div>
+  <p style="font-weight:bold;color:#ff6b9d;">Who gets to taste it first? 😏</p>
+  <button class="btn blue" id="feedNamanBtn">Feed to Naman 😏</button>
+  <button class="btn green" id="feedDarlaBtn">Feed to Darla 🐶</button>
+  <p id="tasteMsg" style="margin-top:10px;font-weight:bold;color:#ff6b9d;min-height:28px;"></p>
+  <button class="btn yellow hidden" id="bakeAnotherBtn">Bake Another Cookie 🔄</button>
+  <button class="btn red hidden" id="secretTrapBtn">One More Thing... 🔴</button>
+</div>
+
+<!-- STEP 7: RED BUTTON TRAP -->
+<div class="section hidden" id="stepTrap">
+  <h2>🚨 Do NOT Press the Red Button</h2>
+  <p>I dare you. You won't. 😏</p>
+  <button class="btn trap-btn" id="redOvenBtn">DO NOT PRESS 🔴</button>
+  <p id="trapMsg" style="margin-top:10px;font-weight:bold;color:#ff4d4d;min-height:28px;"></p>
+</div>
+
+<script>
+// ===== STATE =====
+let selectedFlavor = "";
+let selectedIngredients = [];
+let selectedEmoji = "🍪";
+let cookieName = "";
+let bakeSuccess = false;
+let cookieCount = 0;
+let trapPressed = false;
+
+try {
+  cookieCount = parseInt(sessionStorage.getItem("haley_cookie_count") || "0");
+} catch(e) {}
+document.getElementById("cookieCountDisplay").textContent = cookieCount;
+
+// Snow
+for (let i = 0; i < 25; i++) {
+  const s = document.createElement("div");
+  s.className = "snow";
+  s.textContent = ["❄","❅","❆","•","✦"][Math.floor(Math.random()*5)];
+  s.style.left = Math.random()*100 + "vw";
+  s.style.animationDuration = (Math.random()*8+6) + "s";
+  s.style.animationDelay = Math.random()*5 + "s";
+  s.style.fontSize = (Math.random()*0.7+0.45) + "rem";
+  document.body.appendChild(s);
+}
+
+// Heart trail on tap
+document.addEventListener("pointerdown", (e) => {
+  const h = document.createElement("div");
+  h.className = "heart-trail";
+  h.textContent = ["✨","💫","⭐","🌟","💕","🍪"][Math.floor(Math.random()*6)];
+  h.style.left = e.clientX + "px";
+  h.style.top = e.clientY + "px";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 900);
+});
+
+function showStep(id) {
+  document.querySelectorAll(".section").forEach(s => s.classList.add("hidden"));
+  const el = document.getElementById(id);
+  el.classList.remove("hidden");
+  el.classList.add("fade-in");
+  setTimeout(() => el.scrollIntoView({behavior:"smooth", block:"center"}), 80);
+}
+
+// ===== STEP 1: START =====
+document.getElementById("startMachineBtn").addEventListener("click", () => {
+  const c = document.getElementById("startCookie");
+  c.classList.add("bounce");
+  if (navigator.vibrate) navigator.vibrate(50);
+  setTimeout(() => {
+    c.classList.remove("bounce");
+    showStep("stepFlavor");
+  }, 900);
+});
+
+// ===== STEP 2: FLAVOR =====
+document.querySelectorAll(".flavor-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".flavor-btn").forEach(b => b.classList.remove("selected"));
+    btn.classList.add("selected");
+    selectedFlavor = btn.dataset.flavor;
+    document.getElementById("flavorNextBtn").classList.remove("hidden");
+  });
+});
+document.getElementById("flavorNextBtn").addEventListener("click", () => {
+  showStep("stepIngredients");
+});
+
+// ===== STEP 3: INGREDIENTS =====
+const ingMessages = [
+  "Nice choice! 😏",
+  "Adding flavor... 🎨",
+  "The oven is getting excited 🔥",
+  "Drama level rising 🎭",
+  "Looks delicious already 😋",
+  "Chef Haley is on fire! 👩‍🍳"
+];
+document.querySelectorAll(".ing-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const ing = btn.dataset.ing;
+    if (btn.classList.contains("added")) {
+      // Remove
+      btn.classList.remove("added");
+      selectedIngredients = selectedIngredients.filter(x => x !== ing);
+    } else {
+      btn.classList.add("added");
+      selectedIngredients.push(ing);
+      if (navigator.vibrate) navigator.vibrate(40);
+    }
+    const msg = document.getElementById("ingMsg");
+    if (selectedIngredients.length === 0) {
+      msg.textContent = "Waiting for ingredients... 👀";
+    } else if (selectedIngredients.length < 3) {
+      msg.textContent = `${selectedIngredients.length}/3 added — keep going! ${ingMessages[Math.floor(Math.random()*ingMessages.length)]}`;
+    } else {
+      msg.textContent = `${selectedIngredients.length} ingredients added! Ready to bake 🔥`;
+      document.getElementById("ingNextBtn").classList.remove("hidden");
+    }
+  });
+});
+document.getElementById("ingNextBtn").addEventListener("click", () => {
+  if (selectedIngredients.length < 3) return;
+  showStep("stepBake");
+});
+
+// ===== STEP 4: BAKE CHALLENGE =====
+let bakeProgress = 0;
+let bakeRunning = false;
+let bakeRAF = null;
+
+function startBake() {
+  if (bakeRunning) return;
+  bakeRunning = true;
+  bakeProgress = 0;
+  document.getElementById("bakeBarFill").style.width = "0%";
+  document.getElementById("bakeStartBtn").classList.add("hidden");
+  document.getElementById("bakeTakeOutBtn").classList.remove("hidden");
+  document.getElementById("bakeMsg").textContent = "Baking... don't let it burn! 🔥";
+
+  const duration = 3500;
+  const startTime = performance.now();
+
+  function tick(now) {
+    const t = Math.min((now - startTime) / duration, 1);
+    bakeProgress = t * 100;
+    document.getElementById("bakeBarFill").style.width = bakeProgress + "%";
+
+    if (t >= 1) {
+      // Burnt
+      bakeRunning = false;
+      document.getElementById("bakeTakeOutBtn").classList.add("hidden");
+      document.getElementById("bakeMsg").textContent = "🔥 Burnt! Naman ate the evidence 😂 Try again!";
+      const sb = document.getElementById("bakeStartBtn");
+      sb.textContent = "Retry Baking 🔥";
+      sb.classList.remove("hidden");
+      if (navigator.vibrate) navigator.vibrate([100,50,100]);
+      return;
+    }
+    bakeRAF = requestAnimationFrame(tick);
+  }
+  bakeRAF = requestAnimationFrame(tick);
+}
+
+document.getElementById("bakeStartBtn").addEventListener("click", startBake);
+document.getElementById("bakeTakeOutBtn").addEventListener("click", () => {
+  if (!bakeRunning) return;
+  bakeRunning = false;
+  cancelAnimationFrame(bakeRAF);
+  document.getElementById("bakeTakeOutBtn").classList.add("hidden");
+
+  if (bakeProgress >= 65 && bakeProgress <= 88) {
+    bakeSuccess = true;
+    document.getElementById("bakeMsg").textContent = "✅ Perfect! Golden and delicious! 🍪";
+    if (navigator.vibrate) navigator.vibrate([80,40,80]);
+    setTimeout(() => showStep("stepDecorate"), 1000);
+  } else {
+    document.getElementById("bakeMsg").textContent =
+      bakeProgress < 65 ? "⏱ Too early! It's still raw 😅 Try again!" :
+                          "🔥 Too late! Burnt 😂 Try again!";
+    const sb = document.getElementById("bakeStartBtn");
+    sb.textContent = "Retry Baking 🔥";
+    sb.classList.remove("hidden");
+    if (navigator.vibrate) navigator.vibrate(100);
+  }
+});
+
+// ===== STEP 5: DECORATE =====
+document.querySelectorAll(".emoji-opt").forEach(opt => {
+  opt.addEventListener("click", () => {
+    document.querySelectorAll(".emoji-opt").forEach(o => o.classList.remove("selected"));
+    opt.classList.add("selected");
+    selectedEmoji = opt.dataset.emoji;
+  });
+});
+document.getElementById("decorateDoneBtn").addEventListener("click", () => {
+  cookieName = document.getElementById("cookieNameInput").value.trim();
+  buildCookieCard();
+  showStep("stepReveal");
+});
+
+// ===== STEP 6: REVEAL CARD =====
+function buildCookieCard() {
+  const name = cookieName || `${selectedFlavor} Special`;
+  document.getElementById("cardEmoji").textContent = selectedEmoji;
+  document.getElementById("cardName").textContent = name;
+  document.getElementById("cardFlavor").textContent = "Flavor: " + selectedFlavor;
+
+  const ingList = selectedIngredients.join(", ");
+  let attitude = 30;
+  if (selectedFlavor.includes("Drama")) attitude += 40;
+  if (selectedFlavor.includes("Spicy")) attitude += 35;
+  if (selectedIngredients.includes("A Pinch of Drama")) attitude += 25;
+  attitude = Math.min(attitude, 100);
+  const sugar = 100 - attitude;
+
+  document.getElementById("cardStats").innerHTML =
+    `Ingredients: ${ingList}<br>` +
+    `Attitude: ${attitude}% &nbsp;•&nbsp; Sugar: ${sugar}%<br>` +
+    `Certified by: Haley's Cookie Factory 🏭`;
+
+  // Count cookie
+  cookieCount++;
+  document.getElementById("cookieCountDisplay").textContent = cookieCount;
+  try { sessionStorage.setItem("haley_cookie_count", String(cookieCount)); } catch(e) {}
+
+  // Confetti
+  for (let i = 0; i < 25; i++) {
+    const h = document.createElement("div");
+    h.className = "heart-trail";
+    h.textContent = ["🍪","✨","🎉","💕","⭐","🎊"][Math.floor(Math.random()*6)];
+    h.style.left = Math.random()*window.innerWidth + "px";
+    h.style.top = Math.random()*window.innerHeight + "px";
+    h.style.position = "fixed";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 1200);
+  }
+}
+
+// Taste test
+document.getElementById("feedNamanBtn").addEventListener("click", () => {
+  document.getElementById("tasteMsg").textContent =
+    "Naman: \"Waah! Par credit toh mujhe milna chahiye 😤\"";
+  document.getElementById("bakeAnotherBtn").classList.remove("hidden");
+  document.getElementById("secretTrapBtn").classList.remove("hidden");
+  if (navigator.vibrate) navigator.vibrate(50);
+});
+document.getElementById("feedDarlaBtn").addEventListener("click", () => {
+  document.getElementById("tasteMsg").textContent =
+    "Darla: \"Woof! Best cookie ever 🐶💕\"";
+  document.getElementById("bakeAnotherBtn").classList.remove("hidden");
+  document.getElementById("secretTrapBtn").classList.remove("hidden");
+  if (navigator.vibrate) navigator.vibrate(50);
+});
+
+// Bake Another — reset everything
+document.getElementById("bakeAnotherBtn").addEventListener("click", () => {
+  selectedFlavor = "";
+  selectedIngredients = [];
+  selectedEmoji = "🍪";
+  cookieName = "";
+  bakeSuccess = false;
+  bakeProgress = 0;
+
+  document.querySelectorAll(".flavor-btn").forEach(b => b.classList.remove("selected"));
+  document.querySelectorAll(".ing-btn").forEach(b => b.classList.remove("added"));
+  document.querySelectorAll(".emoji-opt").forEach(o => o.classList.remove("selected"));
+  document.getElementById("cookieNameInput").value = "";
+  document.getElementById("flavorNextBtn").classList.add("hidden");
+  document.getElementById("ingNextBtn").classList.add("hidden");
+  document.getElementById("ingMsg").textContent = "Waiting for ingredients... 👀";
+  document.getElementById("bakeBarFill").style.width = "0%";
+  document.getElementById("bakeStartBtn").textContent = "Start Baking 🔥";
+  document.getElementById("bakeStartBtn").classList.remove("hidden");
+  document.getElementById("bakeTakeOutBtn").classList.add("hidden");
+  document.getElementById("bakeMsg").textContent = "Press Start to preheat the oven 🧑‍🍳";
+  document.getElementById("tasteMsg").textContent = "";
+  document.getElementById("bakeAnotherBtn").classList.add("hidden");
+  document.getElementById("secretTrapBtn").classList.add("hidden");
+  document.getElementById("startCookie").classList.remove("bounce");
+
+  showStep("stepStart");
+});
+
+// Secret trap button
+document.getElementById("secretTrapBtn").addEventListener("click", () => {
+  showStep("stepTrap");
+});
+
+// ===== STEP 7: RED BUTTON TRAP =====
+const trapMessages = [
+  "BOOM! 💥", "Cookie overload! 🍪", "You pressed it! 😱",
+  "I warned you! 😤", "Oven exploded! 🔥", "Darla is hiding 🐶",
+  "Chubzz is crying 🐹", "Haley, what did you do?! 😂", "Run! 🏃",
+  "It's a trap! 🪤", "The cookies are alive! 🍪👀", "Naman is laughing 😏",
+  "Alert! Alert! 🚨", "Save the cookies! 🆘", "This is fine 🔥"
+];
+
+function createTrapPopup(msg, idx) {
+  const p = document.createElement("div");
+  p.className = "mini-popup";
+  p.style.left = (Math.random()*70 + 3) + "vw";
+  p.style.top = (Math.random()*70 + 3) + "vh";
+  p.style.zIndex = 900 + idx;
+  p.innerHTML = msg + `<br><button>Close ✖</button>`;
+  p.querySelector("button").addEventListener("click", () => p.remove());
+  document.body.appendChild(p);
+}
+
+document.getElementById("redOvenBtn").addEventListener("click", () => {
+  if (trapPressed) return;
+  trapPressed = true;
+  document.getElementById("redOvenBtn").classList.add("hidden");
+  document.getElementById("trapMsg").textContent = "💥 BOOM! 💥";
+  if (navigator.vibrate) navigator.vibrate([200,100,200,100,400]);
+
+  trapMessages.forEach((msg, i) => {
+    setTimeout(() => createTrapPopup(msg, i), i * 80);
+  });
+
+  setTimeout(() => {
+    document.getElementById("trapMsg").textContent = "😅 Don't worry, it's safe! Just kidding!";
+    setTimeout(() => {
+      trapPressed = false;
+      document.getElementById("redOvenBtn").classList.remove("hidden");
+      document.getElementById("trapMsg").textContent = "";
+      showStep("stepReveal");
+    }, 2000);
+  }, 2500);
+});
+</script>
+
+</body>
+</html>
