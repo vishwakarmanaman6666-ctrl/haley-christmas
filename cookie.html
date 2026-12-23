@@ -296,7 +296,8 @@
   <p style="font-weight:bold;color:#ff6b9d;">Who gets to taste it first? 😏</p>
   <button class="btn blue" id="feedNamanBtn">Feed to Naman 😏</button>
   <button class="btn green" id="feedDarlaBtn">Feed to Darla 🐶</button>
-  <p id="tasteMsg" style="margin-top:10px;font-weight:bold;color:#ff6b9d;min-height:28px;"></p>
+  <button class="btn yellow" id="feedChubzzBtn">Feed to Chubzz 🐹</button>
+  <p id="tasteMsg" style="margin-top:10px;font-weight:bold;color:#ff6b9d;min-height:48px;font-size:0.95rem;"></p>
   <button class="btn yellow hidden" id="bakeAnotherBtn">Bake Another Cookie 🔄</button>
   <button class="btn red hidden" id="secretTrapBtn">One More Thing... 🔴</button>
 </div>
@@ -392,7 +393,6 @@ document.querySelectorAll(".ing-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     const ing = btn.dataset.ing;
     if (btn.classList.contains("added")) {
-      // Remove
       btn.classList.remove("added");
       selectedIngredients = selectedIngredients.filter(x => x !== ing);
     } else {
@@ -439,7 +439,6 @@ function startBake() {
     document.getElementById("bakeBarFill").style.width = bakeProgress + "%";
 
     if (t >= 1) {
-      // Burnt
       bakeRunning = false;
       document.getElementById("bakeTakeOutBtn").classList.add("hidden");
       document.getElementById("bakeMsg").textContent = "🔥 Burnt! Naman ate the evidence 😂 Try again!";
@@ -511,12 +510,10 @@ function buildCookieCard() {
     `Attitude: ${attitude}% &nbsp;•&nbsp; Sugar: ${sugar}%<br>` +
     `Certified by: Haley's Cookie Factory 🏭`;
 
-  // Count cookie
   cookieCount++;
   document.getElementById("cookieCountDisplay").textContent = cookieCount;
   try { sessionStorage.setItem("haley_cookie_count", String(cookieCount)); } catch(e) {}
 
-  // Confetti
   for (let i = 0; i < 25; i++) {
     const h = document.createElement("div");
     h.className = "heart-trail";
@@ -529,20 +526,90 @@ function buildCookieCard() {
   }
 }
 
-// Taste test
-document.getElementById("feedNamanBtn").addEventListener("click", () => {
-  document.getElementById("tasteMsg").textContent =
-    "Naman: \"Waah! Par credit toh mujhe milna chahiye 😤\"";
+// ===== Taste test — 15 dialogues each, all English =====
+const dialogueSets = {
+  naman: [
+    "Wow! But I deserve the credit 😤",
+    "Not bad... okay fine, it's amazing 🤤",
+    "I could bake better. But this is acceptable 😏",
+    "Did you put love in this? Because I can taste it 💕",
+    "10/10, would steal again 😂",
+    "Chef Haley strikes again! 👨‍🍳",
+    "This is illegal. Too good! 🚨",
+    "I'm not crying, you're crying 😭",
+    "Recipe, please. For research purposes 🕵️",
+    "Okay okay, you win this round 🏆",
+    "My taste buds are doing a happy dance 💃",
+    "Best cookie I've ever had. Don't tell anyone 🤫",
+    "10/10, but I'm still the better chef 😌",
+    "Is this what heaven tastes like? 🌟",
+    "Send this to MasterChef immediately 📺"
+  ],
+  darla: [
+    "Woof! Best cookie ever 🐶💕",
+    "Tail wagging at 1000 mph! 🐕💨",
+    "More! More! MORE! 🐶🍪",
+    "This is better than my favorite bone 🦴",
+    "I'll trade you my squeaky toy for another 🎾",
+    "You're the best human ever! 🐕❤️",
+    "Woof woof! (Translation: Amazing!) 🐶",
+    "I'm never leaving your side again 🐕",
+    "Can we make these every day? Please? 🥺",
+    "Belly rubs AND cookies? Best day ever! 🐾",
+    "This deserves a happy zoomie! 🏃‍♂️💨",
+    "Best chef, best human, best everything! 🐶✨",
+    "I'd give this 5 paws out of 5 🐾🐾🐾🐾🐾",
+    "Is there more? I smell more 👃🍪",
+    "Bark! (That's dog for 'more please') 🐕"
+  ],
+  chubzz: [
+    "Wheek wheek! Feed me more! 🐹",
+    "This is better than lettuce! 🥬",
+    "Chubzz approved! ✅🐹",
+    "Small creature, big love for these cookies 💕",
+    "Squeak! (Translation: 10/10) 🐹",
+    "I'll do a little spin for another 🐹💫",
+    "Hay is for horses, cookies are for Chubzz 🐹",
+    "My tiny paws can't get enough 🐾",
+    "Chubzz says: You're hired! 🐹👨‍🍳",
+    "Nom nom nom nom nom 🐹",
+    "This is peak guinea pig cuisine 🐹👑",
+    "I'm a happy little potato 🥔🐹",
+    "Squeak squeak! (That's 'more please' in guinea pig) 🐹",
+    "You've earned the guinea pig seal of approval 🐹✅",
+    "Wheeeeeek! Best human ever! 🐹💝"
+  ]
+};
+
+// Shuffle bag — saare 15 dikhne tak repeat nahi hoga
+function createShuffleBag(arr) {
+  let bag = [];
+  return function next() {
+    if (bag.length === 0) {
+      bag = [...arr].sort(() => Math.random() - 0.5);
+    }
+    return bag.pop();
+  };
+}
+const nextNaman = createShuffleBag(dialogueSets.naman);
+const nextDarla = createShuffleBag(dialogueSets.darla);
+const nextChubzz = createShuffleBag(dialogueSets.chubzz);
+
+function showTaste(name, dialogue, emoji) {
+  document.getElementById("tasteMsg").textContent = `${emoji} ${name}: "${dialogue}"`;
   document.getElementById("bakeAnotherBtn").classList.remove("hidden");
   document.getElementById("secretTrapBtn").classList.remove("hidden");
   if (navigator.vibrate) navigator.vibrate(50);
+}
+
+document.getElementById("feedNamanBtn").addEventListener("click", () => {
+  showTaste("Naman", nextNaman(), "😏");
 });
 document.getElementById("feedDarlaBtn").addEventListener("click", () => {
-  document.getElementById("tasteMsg").textContent =
-    "Darla: \"Woof! Best cookie ever 🐶💕\"";
-  document.getElementById("bakeAnotherBtn").classList.remove("hidden");
-  document.getElementById("secretTrapBtn").classList.remove("hidden");
-  if (navigator.vibrate) navigator.vibrate(50);
+  showTaste("Darla", nextDarla(), "🐶");
+});
+document.getElementById("feedChubzzBtn").addEventListener("click", () => {
+  showTaste("Chubzz", nextChubzz(), "🐹");
 });
 
 // Bake Another — reset everything
