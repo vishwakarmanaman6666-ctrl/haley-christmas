@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Talk with Darla 🐶</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { min-height:100%; overflow-x:hidden; touch-action:manipulation; }
+  body {
+    font-family:'Comic Sans MS', 'Segoe UI', cursive, sans-serif;
+    background:linear-gradient(180deg,#fde2e4 0%,#e2f0cb 35%,#c8e7ff 70%,#ffe5ec 100%);
+    color:#4a3f55; text-align:center; padding:16px 12px 80px;
+    position:relative; overflow-y:auto;
+  }
+  h1 { font-size:1.6rem; color:#ff6b9d; text-shadow:2px 2px 0 #fff; margin-bottom:6px; }
+  .sub { font-size:0.9rem; color:#8a7a9a; margin-bottom:14px; }
+  .back-btn {
+    position:fixed; top:12px; left:12px;
+    background:linear-gradient(135deg,#ff9ec4,#ff6b9d); color:#fff;
+    border:3px solid #fff; border-radius:30px; padding:6px 14px;
+    font-family:inherit; font-weight:bold; font-size:0.8rem;
+    cursor:pointer; box-shadow:0 4px 0 rgba(255,107,157,0.4); z-index:100;
+  }
+  .back-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(255,107,157,0.4); }
+  .darla-stage {
+    max-width:420px; margin:0 auto;
+    background:rgba(255,255,255,0.6);
+    border:3px solid #ffd6e0; border-radius:26px;
+    padding:20px 16px;
+    box-shadow:0 10px 30px rgba(255,182,193,0.35);
+    position:relative;
+  }
+  .darla-mood {
+    display:inline-block;
+    background:#fff; border:2px solid #ffb6c1;
+    border-radius:20px; padding:4px 14px;
+    font-size:0.8rem; font-weight:bold; color:#ff6b9d;
+    margin-bottom:10px;
+  }
+  .darla-avatar {
+    font-size:5rem; margin:10px 0;
+    transition:transform .3s;
+    display:inline-block;
+    filter:drop-shadow(0 6px 10px rgba(255,107,157,0.3));
+    animation:idleBob 2s ease-in-out infinite;
+  }
+  @keyframes idleBob {
+    0%,100% { transform:translateY(0); }
+    50% { transform:translateY(-4px); }
+  }
+  .darla-avatar.bark {
+    animation:darlaBark .5s;
+  }
+  @keyframes darlaBark {
+    0%,100% { transform:translateY(0) rotate(0); }
+    20% { transform:translateY(-12px) rotate(-8deg) scale(1.08); }
+    40% { transform:translateY(0) rotate(8deg) scale(1.05); }
+    60% { transform:translateY(-8px) rotate(-5deg) scale(1.06); }
+    80% { transform:translateY(0) rotate(4deg) scale(1.02); }
+  }
+  .bubble-wrap { min-height:120px; display:flex; align-items:center; justify-content:center; margin:10px 0; }
+  .speech-bubble {
+    background:#fff;
+    border:3px solid #ffb6c1;
+    border-radius:24px;
+    padding:14px 22px;
+    font-size:1.15rem;
+    font-weight:bold;
+    color:#5a4a6a;
+    position:relative;
+    max-width:320px;
+    box-shadow:0 6px 16px rgba(255,107,157,0.25);
+    line-height:1.4;
+    animation:bubblePop .3s;
+  }
+  @keyframes bubblePop {
+    from { transform:scale(0.6); opacity:0; }
+    to { transform:scale(1); opacity:1; }
+  }
+  .speech-bubble::after {
+    content:"";
+    position:absolute;
+    bottom:-16px; left:50%; transform:translateX(-50%);
+    border:8px solid transparent;
+    border-top-color:#ffb6c1;
+  }
+  .speech-bubble::before {
+    content:"";
+    position:absolute;
+    bottom:-11px; left:50%; transform:translateX(-50%);
+    border:8px solid transparent;
+    border-top-color:#fff;
+    z-index:1;
+  }
+  .darla-buttons { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:14px; }
+  .d-btn {
+    font-family:inherit; font-weight:bold; font-size:0.95rem;
+    padding:11px 22px; border:3px solid #fff; border-radius:40px;
+    cursor:pointer; color:#fff;
+    background:linear-gradient(135deg,#ff9ec4,#ff6b9d);
+    box-shadow:0 5px 0 rgba(255,107,157,0.4);
+    transition:transform .1s;
+  }
+  .d-btn:active { transform:translateY(4px); box-shadow:0 1px 0 rgba(255,107,157,0.4); }
+  .d-btn.yellow {
+    background:linear-gradient(135deg,#ffe29a,#ffc94d); color:#5a4a6a;
+    box-shadow:0 5px 0 rgba(255,201,77,0.5);
+  }
+  .translation-box {
+    background:linear-gradient(135deg,#fff5f8,#ffe4ec);
+    border:3px dashed #ffb6c1;
+    border-radius:18px;
+    padding:14px;
+    margin-top:16px;
+    font-size:0.98rem;
+    font-weight:bold;
+    color:#5a4a6a;
+    min-height:60px;
+    line-height:1.5;
+    animation:bubblePop .3s;
+  }
+  .heart-trail {
+    position:fixed; pointer-events:none; font-size:1.1rem;
+    animation:heartUp 1s ease-out forwards; z-index:9999;
+  }
+  @keyframes heartUp {
+    0% { transform:translate(-50%,-50%) scale(1); opacity:1; }
+    100% { transform:translate(-50%,-120%) scale(1.8); opacity:0; }
+  }
+</style>
+</head>
+<body>
+
+<button class="back-btn" onclick="location.href='index.html'">⬅ Back to Hub</button>
+
+<h1>🐶 Talk with Darla</h1>
+<p class="sub">She speaks in barks... and her mood is always a surprise. Tap Bark and Translate!</p>
+
+<div class="darla-stage">
+  <div class="darla-mood" id="darlaMood">Mood: ???</div>
+  <div class="darla-avatar" id="darlaAvatar">🐶</div>
+
+  <div class="bubble-wrap">
+    <div class="speech-bubble" id="speechBubble">Woof! 🐾</div>
+  </div>
+
+  <div class="darla-buttons">
+    <button class="d-btn" id="barkBtn">🗣️ Bark!</button>
+    <button class="d-btn yellow" id="translateBtn">💬 Translate</button>
+  </div>
+
+  <div class="translation-box" id="translationBox">Tap Bark and then Translate to understand Darla 😊</div>
+</div>
+
+<script>
+/* 8 MOODS × 15 DIALOGUES = 120 */
+const DARLA_DATA = {
+  happy: {
+    emoji: "😄",
+    barks: ["Woof woof! 🐾", "Arf arf! 🦴", "Yip yip! 🎉", "Bark bark! ✨", "Woof woof woof! 💕"],
+    dialogues: [
+      "Haley is my favorite human in the entire universe!",
+      "I saw Haley today and my tail almost fell off from wagging.",
+      "Haley gave me belly rubs. Best day ever!",
+      "When Haley smiles, my whole world lights up.",
+      "I love Haley so much, I'd share my favorite toy with her.",
+      "Haley is the best person to exist. Period.",
+      "If Haley was a treat, she'd be the most delicious one.",
+      "My favorite sound is Haley's laugh. Second favorite is my own bark.",
+      "Haley makes every day feel like Christmas morning.",
+      "I would follow Haley anywhere. Even to the vet.",
+      "Haley is my sunshine on a cloudy day.",
+      "I bark happy barks when Haley comes home.",
+      "Haley's hugs are the best hugs in the world.",
+      "I'm the luckiest dog because Haley is my human.",
+      "Haley is not just my human — she's my best friend."
+    ]
+  },
+  sad: {
+    emoji: "😢",
+    barks: ["Woof... 🥺", "Arf... 😔", "Whimper... 💔", "Bark... 😞", "Yip... 😢"],
+    dialogues: [
+      "Haley yelled at me today. I'm a little sad.",
+      "I miss Haley. She's been busy all day.",
+      "Haley didn't give me my usual belly rubs. Is she okay?",
+      "I think Haley is mad at me. I don't know why.",
+      "I waited by the door for Haley. She hasn't come back yet.",
+      "Haley didn't notice my new trick. Maybe tomorrow.",
+      "I made a mess and Haley was upset. I'm sorry, Haley.",
+      "Haley seemed sad today. I wish I could talk and tell her it'll be okay.",
+      "I got in trouble. But I only wanted Haley's attention.",
+      "Haley forgot my snack time. Just once. But still.",
+      "I barked too loud and Haley shushed me. I'll be quieter.",
+      "Haley is busy with her phone. I want attention too.",
+      "I tried to cheer Haley up but she didn't see me.",
+      "Haley didn't say goodbye before leaving. I'm waiting.",
+      "I don't like it when Haley is upset. I'd do anything to fix it."
+    ]
+  },
+  sleepy: {
+    emoji: "😴",
+    barks: ["Yawn... 🥱", "Woof... zzz... 💤", "Arf... *snore* 🛌", "Bark... sleepy... 😴", "Yip... zzz 💤"],
+    dialogues: [
+      "Haley, can we nap together? I'll be the little spoon.",
+      "I'm so sleepy. But I'll wake up for Haley.",
+      "Haley's lap is the best pillow in the world.",
+      "I dreamt about Haley. She was giving me all the snacks.",
+      "Just five more minutes of nap time... then Haley time.",
+      "I fell asleep waiting for Haley. Worth it.",
+      "Haley's voice is the best lullaby.",
+      "I'm dreaming about chasing Haley. She's fast in my dreams.",
+      "Nap time is better when Haley is nearby.",
+      "I'll protect Haley even in my sleep. *snore*",
+      "Haley, don't wake me up. Unless you have treats.",
+      "I'm not sleeping. I'm resting my eyes. For Haley's sake.",
+      "I'm so tired. But I'll still wag my tail for Haley.",
+      "I hope I dream about Haley again tonight.",
+      "One more nap, then I'll give Haley all my cuddles."
+    ]
+  },
+  hungry: {
+    emoji: "🍖",
+    barks: ["Woof! (Hungry) 🍖", "Arf arf! (Feed me) 🦴", "Bark! (Snack time) 🍗", "Yip! (Treat please) 🥩", "Woof! (Food) 🍖"],
+    dialogues: [
+      "Haley, it's snack time. I'm starving. It's been 3 minutes.",
+      "Is that treat for me? It better be.",
+      "I smell something delicious. Haley, is that for me?",
+      "I'm hungry. Haley, I'm giving you the puppy eyes.",
+      "I'll trade one lick for one treat. Deal?",
+      "Haley, I've been a good dog. Where's my reward?",
+      "I heard the treat bag open. Haley, I'm right here.",
+      "Snack time is my favorite time. After Haley time.",
+      "I'm drooling. That's not gross, that's love for food.",
+      "Haley, I'll do a trick for a treat. Just say the word.",
+      "Is it dinner time? I think it's dinner time. Let's check.",
+      "I would share my food with Haley. But just a little.",
+      "Haley, I promise I ate my breakfast. May I have more?",
+      "My bowl is empty. Haley, my bowl is empty. HALEY. EMPTY.",
+      "I'm not begging. I'm just observing the treat jar. Closely."
+    ]
+  },
+  dramatic: {
+    emoji: "🎭",
+    barks: ["Woof! (Drama) 🎭", "Arf! (Tragedy) 😱", "Bark! (Betrayal) 😤", "Yip! (Oscar worthy) 🏆", "Woof! (Acting) 🎬"],
+    dialogues: [
+      "Haley left me for 5 minutes. I thought she was never coming back.",
+      "I have been betrayed. Haley gave the other dog attention.",
+      "This is the worst day of my life. Haley didn't say good morning.",
+      "I'm not dramatic. I'm just expressive.",
+      "Haley, I'll never recover from that time you said 'no' to my second treat.",
+      "I'm having a crisis. Haley, look at me. I need attention.",
+      "You call this a snack? This is barely a hint of a snack.",
+      "I'm not begging. I'm performing. There's a difference.",
+      "Haley, I've been loyal. Where is my Oscar?",
+      "I have been patient. I have been kind. I have been starving.",
+      "This is injustice. Haley, I demand a formal apology. And a treat.",
+      "I would never eat your food. Except maybe just a tiny bite. Not fair.",
+      "I'm not ignoring Haley. I'm giving her the silent treatment.",
+      "My suffering is unmatched. But I'm happy to discuss over treats.",
+      "Haley, I'm not being dramatic. The world is ending. I can feel it."
+    ]
+  },
+  affectionate: {
+    emoji: "💕",
+    barks: ["Woof woof! 💕", "Arf arf! 🥰", "Bark! 💖", "Yip! 🥹", "Woof! ❤️"],
+    dialogues: [
+      "Haley, you are the best human in the whole wide world.",
+      "I love you more than I love treats. That's saying a lot.",
+      "I want to be near Haley all the time. All. The. Time.",
+      "Haley's voice makes me happy. Every single time.",
+      "I wish I could hug Haley with words. But I'll use my paws.",
+      "Haley, I'm not just your dog — I'm your number one fan.",
+      "I love it when Haley scratches behind my ears.",
+      "Haley is the best cuddle partner. No contest.",
+      "I want to stay by Haley's side forever.",
+      "Haley, you're my favorite person. Don't tell anyone else.",
+      "I love Haley so much, my heart feels too full.",
+      "Haley is my safe place. Home is wherever she is.",
+      "I would follow Haley anywhere. Even to the moon.",
+      "Haley, I'm not just a dog. I'm your dog. That's the best part.",
+      "I love Haley. That's it. That's the whole sentence."
+    ]
+  },
+  protective: {
+    emoji: "🛡️",
+    barks: ["Grrr! 🛡️", "Woof! (Alert) 👀", "Bark! (Warning) ⚠️", "Arf! (Defense) 💪", "Grr! (Protect) 🛑"],
+    dialogues: [
+      "Haley, don't worry. I'll protect you from anything.",
+      "I bark at strangers because I'm protecting Haley.",
+      "No one messes with Haley while I'm around.",
+      "I may be small, but I'll fight a bear for Haley.",
+      "Haley is safe with me. Always.",
+      "I'm on watch duty. Nobody comes near Haley without permission.",
+      "That knock on the door? I handled it. You're welcome, Haley.",
+      "I would fight anything for Haley. Even the vacuum cleaner.",
+      "Haley, I'll keep you safe. It's my job and my honor.",
+      "Anyone who messes with Haley answers to me.",
+      "I don't trust the mailman. I'm keeping Haley safe.",
+      "I'm the guard dog. Haley is under my protection.",
+      "Haley, I'll bark at any danger. Even imaginary ones.",
+      "You're safe, Haley. I'm right here. Always.",
+      "I might bark at the wind. But that's because I care."
+    ]
+  },
+  christmas: {
+    emoji: "🎄",
+    barks: ["Woof! (Christmas) 🎄", "Arf! (Santa) 🎅", "Bark! (Snow) ❄️", "Yip! (Presents) 🎁", "Woof! (Christmas) ✨"],
+    dialogues: [
+      "Haley, is it Christmas yet? I'm ready for the snow.",
+      "I love Christmas with Haley. It's my favorite time of year.",
+      "I want to help Haley decorate the tree. I'll just watch.",
+      "Santa better bring Haley the best gift. She deserves it.",
+      "Christmas with Haley is the best. Every year.",
+      "I wish I could wrap gifts. But my paws are too cute for that.",
+      "Haley, can we make Christmas cookies? I'll taste test.",
+      "Snow is cold. But Haley's hugs are warm. Best combination.",
+      "I saw Santa in my dreams. He said Haley is on the nice list.",
+      "I hope Haley gets everything on her wish list.",
+      "I'd pull the sleigh for Haley. If it was a sled. And I was bigger. But still.",
+      "Christmas lights + Haley = the best combination.",
+      "I'm dreaming of a Christmas with Haley and treats.",
+      "Haley, you're my favorite gift every year.",
+      "Merry Christmas, Haley! I already wrapped my love for you."
+    ]
+  }
+};
+
+const moodKeys = Object.keys(DARLA_DATA);
+let lastMood = "";
+let lastBark = "";
+let lastDialogue = "";
+let lastDialogueMood = "";
+
+const speechBubble = document.getElementById("speechBubble");
+const translationBox = document.getElementById("translationBox");
+const darlaAvatar = document.getElementById("darlaAvatar");
+const darlaMood = document.getElementById("darlaMood");
+
+let usedByMood = {};
+
+function pickRandomMood() {
+  let mood;
+  let attempts = 0;
+  do {
+    mood = moodKeys[Math.floor(Math.random() * moodKeys.length)];
+    attempts++;
+  } while (mood === lastMood && moodKeys.length > 1 && attempts < 20);
+  lastMood = mood;
+  return mood;
+}
+
+function pickDialogue(mood) {
+  const list = DARLA_DATA[mood].dialogues;
+  if (!usedByMood[mood]) usedByMood[mood] = new Set();
+  let idx;
+  let attempts = 0;
+  do {
+    idx = Math.floor(Math.random() * list.length);
+    attempts++;
+  } while (usedByMood[mood].has(idx) && attempts < 30);
+  if (usedByMood[mood].size >= list.length - 2) {
+    usedByMood[mood].clear();
+  }
+  usedByMood[mood].add(idx);
+  return list[idx];
+}
+
+function pickBark(mood) {
+  const list = DARLA_DATA[mood].barks;
+  let idx;
+  let attempts = 0;
+  do {
+    idx = Math.floor(Math.random() * list.length);
+    attempts++;
+  } while (list[idx] === lastBark && attempts < 20);
+  return list[idx];
+}
+
+document.getElementById("barkBtn").addEventListener("click", () => {
+  const mood = pickRandomMood();
+  const moodData = DARLA_DATA[mood];
+  const bark = pickBark(mood);
+  const dialogue = pickDialogue(mood);
+
+  lastBark = bark;
+  lastDialogue = dialogue;
+  lastDialogueMood = mood;
+
+  darlaMood.textContent = `Mood: ${mood.charAt(0).toUpperCase() + mood.slice(1)}`;
+
+  /* Avatar stays 🐶 always — never changes */
+  darlaAvatar.textContent = "🐶";
+
+  /* Speech bubble shows the bark + mood emoji */
+  speechBubble.textContent = `${moodData.emoji} ${bark}`;
+  speechBubble.style.animation = "none";
+  void speechBubble.offsetWidth;
+  speechBubble.style.animation = "bubblePop .3s";
+
+  /* Bark animation */
+  darlaAvatar.classList.remove("bark");
+  void darlaAvatar.offsetWidth;
+  darlaAvatar.classList.add("bark");
+
+  translationBox.textContent = "🐾 Darla barked! Tap Translate to find out what she said.";
+});
+
+document.getElementById("translateBtn").addEventListener("click", () => {
+  if (!lastDialogue) {
+    const mood = pickRandomMood();
+    lastDialogue = pickDialogue(mood);
+    lastDialogueMood = mood;
+  }
+  const moodLabel = lastDialogueMood.charAt(0).toUpperCase() + lastDialogueMood.slice(1);
+  translationBox.textContent = `💬 Translation (${moodLabel}): ${lastDialogue}`;
+  translationBox.style.animation = "none";
+  void translationBox.offsetWidth;
+  translationBox.style.animation = "bubblePop .3s";
+});
+
+document.addEventListener("pointerdown", (e) => {
+  const h = document.createElement("div");
+  h.className = "heart-trail";
+  h.textContent = ["✨","🐾","💕","🦴","🌟","🐶"][Math.floor(Math.random()*6)];
+  h.style.left = e.clientX + "px";
+  h.style.top = e.clientY + "px";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 1000);
+});
+</script>
+
+</body>
+</html>
