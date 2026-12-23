@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Naman.exe 💻</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { min-height:100%; overflow-x:hidden; touch-action:manipulation; }
+  body {
+    font-family:'Courier New', 'Comic Sans MS', monospace;
+    background:linear-gradient(180deg,#0b1a2b,#12263a 40%,#1b3a4b);
+    color:#e8f1f8; text-align:center; padding:14px 10px 60px;
+    position:relative; overflow-y:auto;
+  }
+  .desktop {
+    max-width:480px; margin:0 auto;
+    background:linear-gradient(135deg,#0f2233,#1b3a4b);
+    border:3px solid #4d96ff; border-radius:16px;
+    padding:14px; position:relative;
+    box-shadow:0 0 30px rgba(77,150,255,0.3), inset 0 0 20px rgba(0,0,0,0.4);
+    min-height:520px;
+  }
+  .desktop-bar {
+    display:flex; justify-content:space-between; align-items:center;
+    background:rgba(0,0,0,0.4); border-radius:10px;
+    padding:6px 12px; margin-bottom:12px;
+    font-size:0.75rem; color:#7ed6a5; font-weight:bold;
+  }
+  .desktop-bar .time { color:#ffd93d; }
+  .desktop-bar .status { color:#ff6b9d; }
+  .os-title {
+    font-size:1.1rem; color:#ffd93d; font-weight:bold;
+    text-shadow:0 0 10px #ffd93d; margin-bottom:10px;
+    letter-spacing:1px;
+  }
+  .os-sub {
+    font-size:0.78rem; color:#a8d8ff; margin-bottom:14px;
+  }
+  .app-grid {
+    display:grid; grid-template-columns:repeat(3,1fr);
+    gap:10px; margin-bottom:14px;
+  }
+  .app-icon {
+    background:rgba(255,255,255,0.06);
+    border:2px solid rgba(255,255,255,0.15);
+    border-radius:14px;
+    padding:12px 6px;
+    cursor:pointer;
+    transition:transform .15s, background .2s, border-color .2s;
+    display:flex; flex-direction:column; align-items:center; gap:5px;
+    font-size:0.68rem; font-weight:bold; color:#e8f1f8;
+  }
+  .app-icon:active { transform:scale(0.93); }
+  .app-icon:hover { background:rgba(77,150,255,0.15); border-color:#4d96ff; }
+  .app-icon .app-emoji { font-size:1.6rem; }
+  .app-icon .app-name { font-size:0.62rem; line-height:1.2; }
+  .app-window {
+    position:fixed; inset:0; z-index:900;
+    background:rgba(0,0,0,0.75);
+    display:none; align-items:center; justify-content:center;
+    padding:16px;
+    backdrop-filter:blur(4px);
+  }
+  .app-window.show { display:flex; }
+  .app-window-inner {
+    background:linear-gradient(135deg,#0f2233,#1b3a4b);
+    border:3px solid #4d96ff;
+    border-radius:18px;
+    padding:18px 14px;
+    max-width:420px; width:100%;
+    max-height:85vh; overflow-y:auto;
+    box-shadow:0 0 40px rgba(77,150,255,0.4);
+    animation:popIn .3s;
+    text-align:left;
+  }
+  @keyframes popIn { from{transform:scale(0.85); opacity:0} to{transform:scale(1); opacity:1} }
+  .app-window-header {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:12px;
+    border-bottom:2px solid rgba(77,150,255,0.3);
+    padding-bottom:8px;
+  }
+  .app-window-title {
+    font-size:1rem; font-weight:bold; color:#ffd93d;
+  }
+  .app-window-close {
+    background:#ff4d6d; color:#fff; border:2px solid #fff;
+    border-radius:50%; width:28px; height:28px;
+    font-weight:bold; cursor:pointer; font-size:0.9rem;
+    line-height:1;
+  }
+  .app-window-close:active { transform:scale(0.9); }
+  .stat-row {
+    display:flex; justify-content:space-between; align-items:center;
+    background:rgba(0,0,0,0.3);
+    border-radius:10px; padding:8px 12px;
+    margin:6px 0; font-size:0.85rem;
+    border:1px solid rgba(255,255,255,0.1);
+  }
+  .stat-label { color:#a8d8ff; font-weight:bold; }
+  .stat-value { color:#ffd93d; font-weight:bold; }
+  .stat-value.high { color:#ff6b9d; }
+  .stat-value.low { color:#7ed6a5; }
+  .stat-bar {
+    height:8px; background:rgba(0,0,0,0.4);
+    border-radius:6px; overflow:hidden; margin-top:4px;
+  }
+  .stat-bar-fill {
+    height:100%; border-radius:6px;
+    background:linear-gradient(90deg,#ff6b9d,#ffd93d,#7ed6a5);
+    transition:width .5s;
+  }
+  .os-btn {
+    font-family:inherit; font-weight:bold; font-size:0.85rem;
+    padding:9px 16px; border:2px solid #4d96ff;
+    border-radius:20px; cursor:pointer;
+    background:rgba(77,150,255,0.2); color:#a8d8ff;
+    margin:5px 3px;
+    transition:transform .1s, background .2s;
+  }
+  .os-btn:active { transform:scale(0.95); }
+  .os-btn:hover { background:rgba(77,150,255,0.4); }
+  .os-btn.red {
+    background:rgba(255,77,109,0.2); border-color:#ff4d6d; color:#ff9ec4;
+  }
+  .os-btn.green {
+    background:rgba(126,214,165,0.2); border-color:#7ed6a5; color:#b8e994;
+  }
+  .os-btn.yellow {
+    background:rgba(255,217,61,0.2); border-color:#ffd93d; color:#ffe29a;
+  }
+  .reaction-box {
+    background:rgba(0,0,0,0.4);
+    border:2px dashed #ffd93d;
+    border-radius:12px;
+    padding:12px;
+    margin-top:10px;
+    font-size:0.88rem;
+    color:#ffe29a;
+    min-height:50px;
+    line-height:1.5;
+  }
+  .reaction-box.pop { animation:popIn .3s; }
+  .warning {
+    background:rgba(255,77,109,0.15);
+    border:2px solid #ff4d6d;
+    border-radius:12px;
+    padding:10px;
+    color:#ff9ec4;
+    font-size:0.82rem;
+    margin-top:10px;
+  }
+  .file-item {
+    background:rgba(0,0,0,0.3);
+    border-radius:10px;
+    padding:10px 12px;
+    margin:6px 0;
+    display:flex; justify-content:space-between;
+    align-items:center;
+    font-size:0.85rem;
+    border:1px solid rgba(255,255,255,0.1);
+    cursor:pointer;
+    transition:background .2s;
+  }
+  .file-item:hover { background:rgba(77,150,255,0.15); }
+  .file-item.locked { color:#8a7a9a; }
+  .gallery-grid {
+    display:grid; grid-template-columns:repeat(2,1fr);
+    gap:8px; margin-top:8px;
+  }
+  .gallery-item {
+    background:linear-gradient(135deg,#ff9ec4,#ffd93d);
+    border-radius:12px;
+    padding:14px 8px;
+    font-size:0.75rem;
+    font-weight:bold;
+    color:#0f2233;
+    cursor:pointer;
+    transition:transform .15s;
+    text-align:center;
+  }
+  .gallery-item:active { transform:scale(0.94); }
+  .back-btn {
+    display:block; margin:14px auto 0;
+    background:linear-gradient(135deg,#4d96ff,#6bb8ff);
+    color:#fff; border:3px solid #fff;
+    border-radius:30px; padding:8px 18px;
+    font-family:inherit; font-weight:bold; font-size:0.85rem;
+    cursor:pointer; box-shadow:0 4px 0 rgba(77,150,255,0.4);
+  }
+  .back-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(77,150,255,0.4); }
+  .heart-trail {
+    position:fixed; pointer-events:none; font-size:1.1rem;
+    animation:heartUp 1s ease-out forwards; z-index:9999;
+  }
+  @keyframes heartUp {
+    0% { transform:translate(-50%,-50%) scale(1); opacity:1; }
+    100% { transform:translate(-50%,-120%) scale(1.8); opacity:0; }
+  }
+  #bootScreen {
+    position:fixed; inset:0; z-index:9999;
+    background:#000; color:#7ed6a5;
+    display:flex; flex-direction:column; align-items:center;
+    justify-content:center; padding:30px;
+    font-family:'Courier New', monospace;
+    font-size:0.95rem;
+    text-align:left;
+  }
+  #bootScreen .boot-line {
+    width:100%; max-width:360px;
+    margin:4px 0;
+    opacity:0;
+    animation:bootFade .3s forwards;
+  }
+  @keyframes bootFade { to { opacity:1; } }
+  #bootScreen .boot-cursor {
+    animation:blink 0.8s infinite;
+    color:#ffd93d;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+</style>
+</head>
+<body>
+
+<!-- BOOT SCREEN -->
+<div id="bootScreen">
+  <div class="boot-line" style="animation-delay:.1s">> NAMAN.EXE v2.026 booting...</div>
+  <div class="boot-line" style="animation-delay:.5s">> Loading Brain Dashboard...</div>
+  <div class="boot-line" style="animation-delay:.9s">> Loading Emotional Processor...</div>
+  <div class="boot-line" style="animation-delay:1.3s">> Loading Goofball Settings...</div>
+  <div class="boot-line" style="animation-delay:1.7s">> Loading Overthinking Detector...</div>
+  <div class="boot-line" style="animation-delay:2.1s">> Loading Memory Gallery...</div>
+  <div class="boot-line" style="animation-delay:2.5s">> Loading Random Thoughts...</div>
+  <div class="boot-line" style="animation-delay:2.9s">> Loading System Diagnostics...</div>
+  <div class="boot-line" style="animation-delay:3.3s">> Loading Secret Files...</div>
+  <div class="boot-line" style="animation-delay:3.7s">> Loading Personality Settings...</div>
+  <div class="boot-line" style="animation-delay:4.1s; color:#ffd93d;">> Unicorn Detection: ACTIVE 🦄</div>
+  <div class="boot-line" style="animation-delay:4.5s; color:#ff6b9d;">> Haley Appreciation: 999% ❤️</div>
+  <div class="boot-line" style="animation-delay:4.9s; color:#7ed6a5;">> System Ready. Welcome, Haley. <span class="boot-cursor">█</span></div>
+</div>
+
+<h1 style="color:#ffd93d; font-size:1.3rem; text-shadow:0 0 10px #ffd93d; margin:10px 0;">💻 Naman.exe</h1>
+<p style="color:#a8d8ff; font-size:0.8rem; margin-bottom:10px;">A completely fake operating system. Totally real feelings.</p>
+
+<div class="desktop">
+  <div class="desktop-bar">
+    <span class="status">● ONLINE</span>
+    <span class="time" id="clock">--:--</span>
+  </div>
+  <div class="os-title">🖥️ NAMAN.EXE DESKTOP</div>
+  <div class="os-sub">Tap any app to explore. Everything is safe. Probably.</div>
+  <div class="app-grid" id="appGrid"></div>
+</div>
+
+<button class="back-btn" onclick="location.href='index.html'">⬅ Back to Hub</button>
+
+<div class="app-window" id="appWindow">
+  <div class="app-window-inner" id="appWindowInner"></div>
+</div>
+<script>
+const state = {
+  goofiness: 100,
+  seriousness: 2,
+  overthinking: 99,
+  haleyAppreciation: 999,
+  unicornDetection: true,
+  energy: 100,
+  mood: "Goofy"
+};
+
+const APPS = [
+  { id: "brain", name: "Brain Dashboard", emoji: "🧠" },
+  { id: "emotional", name: "Emotional Processor", emoji: "❤️" },
+  { id: "goofball", name: "Goofball Settings", emoji: "🤪" },
+  { id: "overthinking", name: "Overthinking Detector", emoji: "🌀" },
+  { id: "memory", name: "Memory Gallery", emoji: "📸" },
+  { id: "thoughts", name: "Random Thoughts", emoji: "💭" },
+  { id: "diagnostics", name: "System Diagnostics", emoji: "🩺" },
+  { id: "secret", name: "Secret Files", emoji: "🗂️" },
+  { id: "personality", name: "Personality Settings", emoji: "🎭" }
+];
+
+setTimeout(() => {
+  const boot = document.getElementById("bootScreen");
+  boot.style.transition = "opacity .6s";
+  boot.style.opacity = "0";
+  setTimeout(() => boot.style.display = "none", 600);
+}, 5200);
+
+function updateClock() {
+  const d = new Date();
+  const hh = String(d.getHours()).padStart(2,"0");
+  const mm = String(d.getMinutes()).padStart(2,"0");
+  document.getElementById("clock").textContent = `${hh}:${mm}`;
+}
+updateClock();
+setInterval(updateClock, 30000);
+
+const appGrid = document.getElementById("appGrid");
+APPS.forEach(app => {
+  const div = document.createElement("div");
+  div.className = "app-icon";
+  div.innerHTML = `<div class="app-emoji">${app.emoji}</div><div class="app-name">${app.name}</div>`;
+  div.addEventListener("click", () => openApp(app.id));
+  appGrid.appendChild(div);
+});
+
+const appWindow = document.getElementById("appWindow");
+const appWindowInner = document.getElementById("appWindowInner");
+
+function openApp(id) {
+  let html = "";
+  if (id === "brain") html = brainApp();
+  else if (id === "emotional") html = emotionalApp();
+  else if (id === "goofball") html = goofballApp();
+  else if (id === "overthinking") html = overthinkingApp();
+  else if (id === "memory") html = memoryApp();
+  else if (id === "thoughts") html = thoughtsApp();
+  else if (id === "diagnostics") html = diagnosticsApp();
+  else if (id === "secret") html = secretApp();
+  else if (id === "personality") html = personalityApp();
+  appWindowInner.innerHTML = html;
+  appWindow.classList.add("show");
+}
+
+function closeApp() { appWindow.classList.remove("show"); }
+
+/* BRAIN */
+function brainApp() {
+  return `
+    <div class="app-window-header">
+      <div class="app-window-title">🧠 Brain Dashboard</div>
+      <button class="app-window-close" onclick="closeApp()">✖</button>
+    </div>
+    <div class="stat-row"><span class="stat-label">Haley Appreciation</span><span class="stat-value high">${state.haleyAppreciation}%</span></div>
+    <div class="stat-bar"><div class="stat-bar-fill" style="width:100%"></div></div>
+    <div class="stat-row"><span class="stat-label">Goofiness</span><span class="stat-value">${state.goofiness}%</span></div>
+    <div class="stat-bar"><div class="stat-bar-fill" style="width:${state.goofiness}%"></div></div>
+    <div class="stat-row"><span class="stat-label">Overthinking</span><span class="stat-value">${state.overthinking}%</span></div>
+    <div class="stat-bar"><div class="stat-bar-fill" style="width:${state.overthinking}%"></div></div>
+    <div class="stat-row"><span class="stat-label">Seriousness</span><span class="stat-value low">${state.seriousness}%</span></div>
+    <div class="stat-bar"><div class="stat-bar-fill" style="width:${state.seriousness}%"></div></div>
+    <div class="warning">⚠️ Brain is 99% occupied by random thoughts and Haley memories.</div>
+    <div class="reaction-box" id="brainReaction">Tap a button below for a reaction.</div>
+    <div style="text-align:center;">
+      <button class="os-btn green" onclick="brainReact('boost')">Boost Goofiness</button>
+      <button class="os-btn red" onclick="brainReact('serious')">Try to be serious</button>
+      <button class="os-btn yellow" onclick="brainReact('haley')">Think about Haley</button>
+    </div>
+  `;
+}
+function brainReact(type) {
+  const box = document.getElementById("brainReaction");
+  if (type === "boost") {
+    state.goofiness = Math.min(100, state.goofiness + 5);
+    box.textContent = "🤪 Goofiness boosted! Brain is now " + state.goofiness + "% goofy. No going back.";
+  } else if (type === "serious") {
+    state.seriousness = Math.min(10, state.seriousness + 2);
+    box.textContent = "😐 Attempting seriousness... Failed. Stuck at " + state.seriousness + "%. Brain refuses.";
+  } else if (type === "haley") {
+    state.haleyAppreciation = 999;
+    box.textContent = "❤️ Haley appreciation exceeded 999%! System overheating. Please stop. (Actually, don't.)";
+  }
+  box.classList.add("pop");
+  setTimeout(() => box.classList.remove("pop"), 300);
+}
+
+/* EMOTIONAL */
+function emotionalApp() {
+  return `
+    <div class="app-window-header">
+      <div class="app-window-title">❤️ Emotional Processor</div>
+      <button class="app-window-close" onclick="closeApp()">✖</button>
+    </div>
+    <div class="stat-row"><span class="stat-label">Current Mood</span><span class="stat-value">${state.mood}</span></div>
+    <div class="stat-row"><span class="stat-label">Emotional Stability</span><span class="stat-value">47%</span></div>
+    <div class="reaction-box" id="emotionalReaction">Tap a button to process emotions.</div>
+    <div style="text-align:center;">
+      <button class="os-btn" onclick="emotionalReact('happy')">😊 Happy</button>
+      <button class="os-btn" onclick="emotionalReact('sad')">😢 Sad</button>
+      <button class="os-btn" onclick="emotionalReact('chaos')">🎢 Chaos</button>
+      <button class="os-btn" onclick="emotionalReact('goofy')">🤪 Goofy</button>
+    </div>
+  `;
+}
+function emotionalReact(type) {
+  const box = document.getElementById("emotionalReaction");
+  if (type === "happy") {
+    state.mood = "Happy";
+    box.textContent = "😊 Mood updated to Happy. Brain producing extra dopamine. Haley probably said something nice.";
+  } else if (type === "sad") {
+    state.mood = "Sad";
+    box.textContent = "😢 Mood updated to Sad. Recommendation: talk to Haley. Side effects: instant happiness.";
+  } else if (type === "chaos") {
+    state.mood = "Chaos";
+    box.textContent = "🎢 Mood updated to Chaos. Emotional processor on fire. Please remain calm. (We're not calm.)";
+  } else if (type === "goofy") {
+    state.mood = "Goofy";
+    box.textContent = "🤪 Mood updated to Goofy. This is the default state. There is no escape.";
+  }
+  box.classList.add("pop");
+  setTimeout(() => box.classList.remove("pop"), 300);
+}
+
+/* GOOFBALL */
+function goofballApp() {
+  return `
+    <div class="app-window-header">
+      <div class="app-window-title">🤪 Goofball Settings</div>
+      <button class="app-window-close" onclick="closeApp()">✖</button>
+    </div>
+    <div class="stat-row"><span class="stat-label">Goofball Level</span><span class="stat-value high">100%</span></div>
+    <div class="stat-row"><span class="stat-label">Drama Level</span><span class="stat-value high">200%</span></div>
+    <div class="stat-row"><span class="stat-label">Nonsense Level</span><span class="stat-value high">Over 9000%</span></div>
+    <div class="warning">⚠️ Goofball settings at maximum. Reducing is not an option.</div>
+    <div class="reaction-box" id="goofballReaction">Try to change a setting. I dare you.</div>
+    <div style="text-align:center;">
+      <button class="os-btn green" onclick="goofballReact('more')">More Goofy</button>
+      <button class="os-btn red" onclick="goofballReact('less')">Less Goofy</button>
+      <button class="os-btn yellow" onclick="goofballReact('reset')">Reset Settings</button>
+    </div>
+  `;
+}
+function goofballReact(type) {
+  const box = document.getElementById("goofballReaction");
+  if (type === "more") {
+    box.textContent = "🤪 Goofiness increased to 110%. Brain beyond human comprehension. Contact fun police.";
+  } else if (type === "less") {
+    box.textContent = "😐 Attempting to reduce goofiness... ERROR 404: Seriousness not found. Still 100%.";
+  } else if (type === "reset") {
+    box.textContent = "🔄 Reset failed. Goofball settings cannot be changed. This is your life now.";
+  }
+  box.classList.add("pop");
+  setTimeout(() => box.classList.remove("pop"), 300);
+}
+/* OVERTHINKING */
+function overthinkingApp() {
+  return `
+    <div class="app-window-header">
+      <div class="app-window-title">🌀 Overthinking Detector</div>
+      <button class="app-window-close" onclick="closeApp()">✖</button>
+    </div>
+    <div class="stat-row"><span class="stat-label">Overthinking Level</span><span class="stat-value high">99%</span></div>
+    <div class="stat-row"><span class="stat-label">Scenarios Created Today</span><span class="stat-value">47</span></div>
+    <div class="stat-row"><span class="stat-label">Times Said "What if?"</span><span class="stat-value">112</span></div>
+    <div class="warning">⚠️ Overthinking at dangerous levels. Please distract yourself with Haley memes.</div>
+    <div class="reaction-box" id="overthinkReaction">Tap a button to analyze overthinking.</div>
+    <div style="text-align:center;">
+      <button class="os-btn" onclick="overthinkReact('analyze')">Analyze</button>
+      <button class="os-btn red" onclick="overthinkReact('stop')">Stop Overthinking</button>
+      <button class="os-btn yellow" onclick="overthinkReact('haley')">Think About Haley</button>
+    </div>
+  `;
+}
+function overthinkReact(type) {
+  const box = document.getElementById("overthinkReaction");
+  if (type === "analyze") {
+    box.textContent = "🌀 Analysis: You are overthinking right now. Yes, right now. Also now. Okay we'll stop.";
+  } else if (type === "stop") {
+    box.textContent = "🛑 Attempting to stop overthinking... Failed. Brain: 'But what if we think one more time?'";
+  } else if (type === "haley") {
+    box.textContent = "❤️ Overthinking replaced with Haley thoughts. Brain 100% occupied. Mission accomplished.";
+  }
+  box.classList.add("pop");
+  setTimeout(() => box.classList.remove("pop"), 300);
+}
+
+/* MEMORY */
+function memoryApp() {
+  const memories = [
+    { text: "The wrestling match 🏆", emoji: "🤼" },
+    { text: "Wise Sensai naming moment 🧙", emoji: "🧙" },
+    { text: "Bracelet gift 📿", emoji: "📿" },
+    { text: "Darla's first woof 🐶", emoji: "🐶" },
+    { text: "Chubzz snack drama 🐹", emoji: "🍓" },
+    { text: "Haley's drama queen award 👑", emoji: "🎭" }
+  ];
+  let html = `
+    <div class="app-window-header">
+      <div class="app-window-title">📸 Memory Gallery</div>
+      <button class="app-window-close" onclick="closeApp()">✖</button>
+    </div>
+    <div class="reaction-box">Tap a memory to revisit it.</div>
+    <div class="gallery-grid">
+  `;
+  memories.forEach((m, i) => {
+    html += `<div class="gallery-item" onclick="memoryReact(${i})">${m.emoji}<br>${m.text}</div>`;
+  });
+  html += `</div><div class="reaction-box" id="memoryReaction" style="margin-top:12px;">Select a memory above.</div>`;
+  return html;
+}
+function memoryReact(i) {
+  const messages = [
+    "🤼 That wrestling match... we both know the truth. Naman won. (Don't tell Haley.)",
+    "🧙 'Wise Sensai' — the first name you gave me. And honestly, it's still the best.",
+    "📿 The bracelet. Handmade. Priceless. Naman's most valuable possession.",
+    "🐶 Darla's first woof was probably 'Haley'. Still investigating.",
+    "🍓 Chubzz's snack demands are legendary. And Haley always delivers.",
+    "🎭 Drama Queen Award 2026 — well deserved."
+  ];
+  const box = document.getElementById("memoryReaction");
+  box.textContent = messages[i];
+  box.classList.add("pop");
+  setTimeout(() => box.classList.remove("pop"), 300);
+}
+
+/* THOUGHTS */
+function thoughtsApp() {
+  return `
+    <div class="app-window-header">
+      <div class="app-window-title">💭 Random Thoughts</div>
+      <button class="app-window-close" onclick="closeApp()">✖</button>
+    </div>
+    <div class="reaction-box" id="thoughtReaction">Tap the button for a random thought.</div>
+    <div style="text-align:center; margin-top:10px;">
+      <button class="os-btn yellow" onclick="randomThought()">🎲 New Thought</button>
+    </div>
+  `;
+}
+function randomThought() {
+  const thoughts = [
+    "What if unicorns are just horses with a great PR team?",
+    "Do fish get thirsty? Genuine question.",
+    "Why is 'abbreviate' such a long word?",
+    "If Darla could write a book, it would be 'Haley: The Best Human'.",
+    "Chubzz is definitely a food critic in disguise.",
+    "I wonder if Santa has a secret Netflix account.",
+    "Snowflakes are like people — every one is unique and melts too fast.",
+    "If I was a season, I'd be the one that makes Haley happy."
+  ];
+  const box = document.getElementById("thoughtReaction");
+  box.textContent = "💭 " + thoughts[Math.floor(Math.random() * thoughts.length)];
+  box.classList.add("pop");
+  setTimeout(() => box.classList.remove("pop"), 300);
+}
+
+/* DIAGNOSTICS */
+function diagnosticsApp() {
+  return `
+    <div class="app-window-header">
+      <div class="app-window-title">🩺 System Diagnostics</div>
+      <button class="app-window-close" onclick="closeApp()">✖</button>
+    </div>
+    <div class="stat-row"><span class="stat-label">CPU (Chaos Processing Unit)</span><span class="stat-value high">99%</span></div>
+    <div class="stat-row"><span class="stat-label">RAM (Random Awesome Memories)</span><span class="stat-value high">100%</span></div>
+    <div class="stat-row"><span class="stat-label">Disk Space</span><span class="stat-value">Full of Haley memories</span></div>
+    <div class="stat-row"><span class="stat-label">Unicorn Detection</span><span class="stat-value">ACTIVE 🦄</span></div>
+    <div class="stat-row"><span class="stat-label">Sarcasm Module</span><span class="stat-value">Online 😏</span></div>
+    <div class="warning">⚠️ All systems chaotic, goofy, and functioning perfectly.</div>
+    <div class="reaction-box" id="diagReaction">Tap to run diagnostics.</div>
+    <div style="text-align:center;">
+      <button class="os-btn green" onclick="diagReact('run')">Run Diagnostics</button>
+      <button class="os-btn red" onclick="diagReact('fix')">Fix Issues</button>
+    </div>
+  `;
+}
+function diagReact(type) {
+  const box = document.getElementById("diagReaction");
+  if (type === "run") {
+    box.textContent = "🩺 Running diagnostics... 100% goofy, 99% overthinking, 999% Haley appreciation. All normal.";
+  } else if (type === "fix") {
+    box.textContent = "🔧 Fix failed. Issues are part of the personality. Cannot be fixed. Moving on.";
+  }
+  box.classList.add("pop");
+  setTimeout(() => box.classList.remove("pop"), 300);
+}
+
+/* SECRET */
+function secretApp() {
+  const files = [
+    { name: "haley_laugh.mp3", locked: false },
+    { name: "darla_secrets.txt", locked: false },
+    { name: "chubzz_diet_plan.pdf", locked: false },
+    { name: "naman_true_feelings.doc", locked: true },
+    { name: "bracelet_blueprint.jpg", locked: false }
+  ];
+  let html = `
+    <div class="app-window-header">
+      <div class="app-window-title">🗂️ Secret Files</div>
+      <button class="app-window-close" onclick="closeApp()">✖</button>
+    </div>
+    <div class="reaction-box" id="fileReaction">Tap a file to open it.</div>
+  `;
+  files.forEach((f, i) => {
+    html += `<div class="file-item ${f.locked ? 'locked' : ''}" onclick="fileReact(${i})">
+      <span>${f.locked ? '🔒' : '📄'} ${f.name}</span>
+      <span style="font-size:0.7rem; color:#8a7a9a;">${f.locked ? 'LOCKED' : 'OPEN'}</span>
+    </div>`;
+  });
+  html += `<div class="warning">⚠️ These files are 100% real. Probably. Don't tell Haley.</div>`;
+  return html;
+}
+function fileReact(i) {
+  const files = [
+    "File contents: Haley's laugh. The best sound in the universe. 10/10.",
+    "File contents: Darla has a secret stash of Haley's socks. Don't tell anyone.",
+    "File contents: Diet plan = whatever Haley gives. Zero restrictions.",
+    "🔒 File locked. Reason: Too much Haley appreciation detected. Try later.",
+    "File contents: A blueprint of the bracelet. Includes 47 failed attempts and 1 perfect one."
+  ];
+  const box = document.getElementById("fileReaction");
+  box.textContent = files[i];
+  box.classList.add("pop");
+  setTimeout(() => box.classList.remove("pop"), 300);
+}
+
+/* PERSONALITY */
+function personalityApp() {
+  return `
+    <div class="app-window-header">
+      <div class="app-window-title">🎭 Personality Settings</div>
+      <button class="app-window-close" onclick="closeApp()">✖</button>
+    </div>
+    <div class="stat-row"><span class="stat-label">Sarcasm</span><span class="stat-value">95%</span></div>
+    <div class="stat-row"><span class="stat-label">Kindness</span><span class="stat-value">100%</span></div>
+    <div class="stat-row"><span class="stat-label">Drama</span><span class="stat-value high">150%</span></div>
+    <div class="stat-row"><span class="stat-label">Goofiness</span><span class="stat-value high">100%</span></div>
+    <div class="stat-row"><span class="stat-label">Haley Mode</span><span class="stat-value high">UNLOCKED</span></div>
+    <div class="reaction-box" id="personalityReaction">Tap a setting to change it. (Spoiler: you can't.)</div>
+    <div style="text-align:center;">
+      <button class="os-btn" onclick="personalityReact('sarcasm')">Sarcasm</button>
+      <button class="os-btn green" onclick="personalityReact('kindness')">Kindness</button>
+      <button class="os-btn yellow" onclick="personalityReact('drama')">Drama</button>
+      <button class="os-btn red" onclick="personalityReact('goofy')">Goofiness</button>
+      <button class="os-btn" onclick="personalityReact('haley')">Haley Mode</button>
+    </div>
+  `;
+}
+function personalityReact(type) {
+  const box = document.getElementById("personalityReaction");
+  const msgs = {
+    sarcasm: "😏 Sarcasm at 95%. Cannot be reduced. It's a feature, not a bug.",
+    kindness: "💖 Kindness at 100%. Only activates around certain people. (You know who.)",
+    drama: "🎭 Drama at 150%. Entirely Haley's influence. No cure.",
+    goofy: "🤪 Goofiness permanently locked at 100%. Consult doctor if you ever feel serious.",
+    haley: "❤️ Haley Mode: UNLOCKED. Permanent default. Cannot be turned off. Ever."
+  };
+  box.textContent = msgs[type];
+  box.classList.add("pop");
+  setTimeout(() => box.classList.remove("pop"), 300);
+}
+
+/* SPARKLE */
+document.addEventListener("pointerdown", (e) => {
+  const h = document.createElement("div");
+  h.className = "heart-trail";
+  h.textContent = ["✨","💻","⚡","💫","🌟","🖤"][Math.floor(Math.random()*6)];
+  h.style.left = e.clientX + "px";
+  h.style.top = e.clientY + "px";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 1000);
+});
+</script>
+
+</body>
+</html>
