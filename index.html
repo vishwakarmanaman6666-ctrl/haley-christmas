@@ -2009,6 +2009,100 @@ document.body.appendChild(igScript);
 window.addEventListener("load", () => {
   if (window.instgrm) window.instgrm.Embeds.process();
 });
+ /* ===== CONTINUE FROM LAST SESSION (same tab) ===== */
+
+// Override tryUnlock — sessionStorage save karega
+function tryUnlock() {
+  const val = lockInput.value.toLowerCase().replace(/\s+/g, " ").trim();
+  if (val === SECRET_PASS) {
+    try { sessionStorage.setItem('haley_unlocked', 'true'); } catch(e) {}
+    lockScreen.style.transition = "opacity .6s";
+    lockScreen.style.opacity = "0";
+    setTimeout(() => {
+      lockScreen.style.display = "none";
+      showSection("s0");
+      for (let i = 0; i < 30; i++) {
+        const h = document.createElement("div");
+        h.className = "heart-trail";
+        h.textContent = ["🎉","🎊","✨","💕","🌸","⭐"][Math.floor(Math.random()*6)];
+        h.style.left = Math.random()*window.innerWidth + "px";
+        h.style.top = Math.random()*window.innerHeight + "px";
+        h.style.position = "fixed";
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 1200);
+      }
+    }, 600);
+  } else {
+    lockError.textContent = dpTaunts[Math.floor(Math.random()*dpTaunts.length)];
+    lockScreen.classList.add("shake");
+    setTimeout(() => lockScreen.classList.remove("shake"), 400);
+    if (navigator.vibrate) navigator.vibrate(80);
+  }
+}
+
+// Override showSection — visible sections save karega
+function showSection(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove("hidden");
+  el.classList.add("fade-in");
+  try {
+    const visible = [];
+    document.querySelectorAll('.section:not(.hidden)').forEach(s => visible.push(s.id));
+    sessionStorage.setItem('haley_visible', JSON.stringify(visible));
+  } catch(e) {}
+  setTimeout(() => el.scrollIntoView({behavior:"smooth", block:"center"}), 100);
+}
+
+// Override updateJJ — jjCount save karega
+function updateJJ() {
+  jjCounter.textContent = `${jjCount} / 100`;
+  jjBarFill.style.width = (jjCount / 100 * 100) + "%";
+  try { sessionStorage.setItem('haley_jj', String(jjCount)); } catch(e) {}
+}
+
+// Restore state on page load
+(function restoreState() {
+  try {
+    if (sessionStorage.getItem('haley_unlocked') !== 'true') return;
+    const visible = JSON.parse(sessionStorage.getItem('haley_visible') || '[]');
+    if (visible.length === 0) return;
+
+    // Lock screen hide karo
+    lockScreen.style.display = 'none';
+    lockScreen.style.opacity = '0';
+
+    // Saare previously visible sections wapas dikhao
+    visible.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    });
+
+    // Jumping jacks count restore karo
+    const savedJJ = parseInt(sessionStorage.getItem('haley_jj') || '0');
+    if (savedJJ > 0 && savedJJ <= 100) {
+      jjCount = savedJJ;
+      jjCounter.textContent = `${jjCount} / 100`;
+      jjBarFill.style.width = (jjCount / 100 * 100) + "%";
+      const msg = jjMessages[jjCount];
+      if (msg) jjMsg.textContent = msg;
+      jjStartBtn.classList.add("hidden");
+      if (jjCount >= 100) {
+        jjDoneBtn.classList.remove("hidden");
+      } else {
+        jjNextBtn.classList.remove("hidden");
+        jjNextBtn.textContent = `Next 10 (${jjCount}/100) ➡`;
+      }
+    }
+
+    // Last section pe scroll karo
+    const lastId = visible[visible.length - 1];
+    setTimeout(() => {
+      const lastEl = document.getElementById(lastId);
+      if (lastEl) lastEl.scrollIntoView({behavior: 'auto', block: 'center'});
+    }, 200);
+  } catch(e) {}
+})();
 </script>
 
 </body>
