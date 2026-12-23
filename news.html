@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>North Pole News 📺</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { min-height:100%; overflow-x:hidden; touch-action:manipulation; }
+  body {
+    font-family:'Quicksand', 'Segoe UI', 'Poppins', sans-serif;
+    background:linear-gradient(180deg,#e8f4ff 0%,#fde2e4 50%,#ffe5ec 100%);
+    color:#4a3f55; text-align:center; padding:18px 12px 130px;
+    position:relative; overflow-y:auto;
+  }
+  .snow {
+    position:fixed; top:-10px; color:#fff; pointer-events:none;
+    font-size:1rem; opacity:.85; animation:fall linear infinite; z-index:1;
+    text-shadow:0 0 6px rgba(255,255,255,0.8);
+  }
+  @keyframes fall { to { transform:translateY(110vh) rotate(360deg); } }
+  .heart-trail {
+    position:fixed; pointer-events:none; font-size:1.1rem;
+    animation:heartUp 1s ease-out forwards; z-index:9999;
+  }
+  @keyframes heartUp {
+    0% { transform:translate(-50%,-50%) scale(1); opacity:1; }
+    100% { transform:translate(-50%,-120%) scale(1.8); opacity:0; }
+  }
+  .top-bar {
+    max-width:480px; margin:0 auto 10px; display:flex;
+    justify-content:space-between; align-items:center;
+  }
+  .back-btn {
+    background:linear-gradient(135deg,#ff9ec4,#ff6b9d); color:#fff;
+    border:3px solid #fff; border-radius:30px; padding:8px 16px;
+    font-family:inherit; font-weight:bold; font-size:0.88rem;
+    cursor:pointer; box-shadow:0 4px 0 rgba(255,107,157,0.4);
+  }
+  .back-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(255,107,157,0.4); }
+  .live-badge {
+    background:#ff4d4d; color:#fff; border:2px solid #fff;
+    border-radius:30px; padding:6px 14px; font-weight:bold; font-size:0.78rem;
+    box-shadow:0 3px 10px rgba(255,77,77,0.4);
+    animation:livePulse 1.5s infinite;
+  }
+  @keyframes livePulse {
+    0%,100% { box-shadow:0 3px 10px rgba(255,77,77,0.4); }
+    50% { box-shadow:0 3px 10px rgba(255,77,77,0.4), 0 0 0 8px rgba(255,77,77,0); }
+  }
+  .section {
+    position:relative; z-index:2;
+    background:rgba(255,255,255,0.9);
+    border:3px solid #ffd6e0; border-radius:26px;
+    padding:20px 16px; margin:16px auto; max-width:480px;
+    box-shadow:0 10px 30px rgba(255,182,193,0.35), 0 0 0 6px rgba(255,255,255,0.4);
+    backdrop-filter:blur(6px);
+  }
+  h2 { font-size:1.3rem; margin-bottom:10px; color:#ff6b9d; text-shadow:1px 1px 0 #fff; }
+  p { font-size:0.96rem; line-height:1.5; color:#5a4a6a; }
+  .btn {
+    font-family:inherit; font-weight:700; font-size:1rem;
+    padding:12px 24px; border:3px solid #fff; border-radius:40px;
+    cursor:pointer; margin:7px 5px; transition:transform .1s, box-shadow .1s;
+    color:#fff; background:linear-gradient(135deg,#ff9ec4,#ff6b9d);
+    box-shadow:0 5px 0 rgba(255,107,157,0.4), 0 6px 12px rgba(0,0,0,0.08);
+  }
+  .btn:active { transform:translateY(4px); box-shadow:0 1px 0 rgba(255,107,157,0.4); }
+  .btn.yellow { background:linear-gradient(135deg,#ffe29a,#ffc94d); color:#5a4a6a; box-shadow:0 5px 0 rgba(255,201,77,0.5); }
+  .btn.green { background:linear-gradient(135deg,#b8e994,#7ed6a5); color:#2d5a3d; box-shadow:0 5px 0 rgba(126,214,165,0.5); }
+  .btn.blue { background:linear-gradient(135deg,#a8d8ff,#6bb8ff); color:#1f3d5c; box-shadow:0 5px 0 rgba(107,184,255,0.5); }
+  .btn.red { background:linear-gradient(135deg,#ff8a8a,#ff4d4d); box-shadow:0 5px 0 rgba(255,77,77,0.5); }
+  .hidden { display:none !important; }
+  .fade-in { animation:fadeIn .5s; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:translateY(0)} }
+
+  .studio {
+    background:linear-gradient(180deg,#2a1a3e,#4a2a5e);
+    border:4px solid #ff6b9d; border-radius:20px;
+    padding:20px 14px; margin:14px 0; position:relative;
+    overflow:hidden; color:#fff;
+  }
+  .studio::before {
+    content:""; position:absolute; top:0; left:0; right:0; bottom:0;
+    background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,0.03) 3px 4px);
+    pointer-events:none;
+  }
+  .studio .anchor {
+    font-size:4.2rem; margin:8px 0;
+    animation:anchorBob 2s infinite alternate;
+    filter:drop-shadow(0 6px 10px rgba(255,107,157,0.4));
+  }
+  @keyframes anchorBob { from{transform:rotate(-4deg) translateY(0)} to{transform:rotate(4deg) translateY(-6px)} }
+  .studio h3 { color:#ffd93d; font-size:1.15rem; margin:8px 0; letter-spacing:1px; }
+  .studio .headline-preview {
+    background:rgba(255,255,255,0.12); border-radius:12px;
+    padding:10px 12px; font-size:0.85rem; color:#ffe5ec;
+    border:2px dashed rgba(255,182,193,0.5); margin-top:8px;
+    font-style:italic; min-height:50px; line-height:1.4;
+  }
+  .banner-npn {
+    background:linear-gradient(135deg,#ff6b9d,#ff9ec4);
+    color:#fff; padding:8px 14px; border-radius:12px;
+    font-weight:bold; letter-spacing:2px; font-size:1rem;
+    display:inline-block; margin-bottom:8px;
+    box-shadow:0 4px 10px rgba(255,107,157,0.4);
+  }
+
+  .headline-card {
+    background:linear-gradient(135deg,#fff,#fff5f8);
+    border:3px solid #ffb6c1; border-radius:16px;
+    padding:12px 14px; margin:10px 0; cursor:pointer;
+    text-align:left; box-shadow:0 4px 0 #ffb6c1;
+    transition:transform .1s, box-shadow .1s;
+    position:relative;
+  }
+  .headline-card:active { transform:translateY(3px); box-shadow:0 1px 0 #ffb6c1; }
+  .headline-card.unread::after {
+    content:"NEW"; position:absolute; top:-8px; right:-8px;
+    background:#ff4d4d; color:#fff; font-size:0.62rem;
+    font-weight:bold; padding:3px 8px; border-radius:20px;
+    border:2px solid #fff; letter-spacing:0.5px;
+  }
+  .headline-card .hl-tag {
+    display:inline-block; background:#ff4d4d; color:#fff;
+    font-size:0.65rem; font-weight:bold; padding:2px 8px;
+    border-radius:20px; margin-bottom:6px; letter-spacing:0.5px;
+  }
+  .headline-card .hl-tag.weather { background:#4d96ff; }
+  .headline-card .hl-tag.sports { background:#7ed6a5; color:#2d5a3d; }
+  .headline-card .hl-tag.ent { background:#c8a8e8; }
+  .headline-card .hl-tag.biz { background:#ffc94d; color:#5a4a6a; }
+  .headline-card .hl-title { font-weight:bold; font-size:0.94rem; color:#5a4a6a; line-height:1.35; }
+  .headline-card .hl-story {
+    display:none; margin-top:10px; padding-top:10px;
+    border-top:2px dashed #ffb6c1; font-size:0.86rem;
+    color:#5a4a6a; line-height:1.55; text-align:left;
+    white-space: pre-line;
+  }
+  .headline-card .hl-story.show { display:block; animation:popIn .35s; }
+  @keyframes popIn { from{transform:scale(0.85); opacity:0} to{transform:scale(1); opacity:1} }
+
+  .weather-box {
+    background:linear-gradient(135deg,#e0f4ff,#c8e7ff);
+    border:3px solid #a8d8ff; border-radius:20px;
+    padding:16px; margin:12px 0;
+  }
+  .weather-icon { font-size:3.5rem; margin:8px 0; }
+  .weather-temp { font-size:2.4rem; font-weight:bold; color:#4d96ff; }
+  .weather-desc { font-size:0.9rem; color:#5a4a6a; font-weight:bold; margin-top:6px; line-height:1.5; }
+  .region-report {
+    background:rgba(255,255,255,0.75); border-radius:14px;
+    padding:12px 14px; margin:10px 0; text-align:left;
+    border-left:5px solid #4d96ff;
+  }
+  .region-report .reg-name {
+    font-weight:bold; color:#4d96ff; font-size:0.85rem;
+    letter-spacing:0.8px; margin-bottom:4px;
+  }
+  .region-report .reg-forecast {
+    font-weight:bold; color:#5a4a6a; font-size:0.88rem; margin-bottom:4px;
+  }
+  .region-report .reg-detail {
+    font-size:0.82rem; color:#5a4a6a; line-height:1.5;
+    white-space: pre-line;
+  }
+
+  .sports-box {
+    background:linear-gradient(135deg,#e8fbe8,#d4f5d4);
+    border:3px solid #7ed6a5; border-radius:20px;
+    padding:16px; margin:12px 0;
+  }
+  .sports-box .sport-icon { font-size:3rem; margin:6px 0; }
+  .vs-row {
+    display:flex; align-items:center; justify-content:center;
+    gap:10px; margin:10px 0; font-weight:bold;
+  }
+  .vs-player {
+    background:#fff; border:3px solid #ffb6c1; border-radius:12px;
+    padding:8px 14px; font-size:0.9rem; color:#5a4a6a;
+  }
+  .vs-player.winner { border-color:#7ed6a5; background:#d4f5d4; color:#2d5a3d; }
+  .vs-divider { color:#ff6b9d; font-size:1.2rem; font-weight:bold; }
+  .play-by-play {
+    background:rgba(255,255,255,0.75); border-radius:14px;
+    padding:12px 14px; margin:10px 0; text-align:left;
+    font-size:0.82rem; color:#5a4a6a; line-height:1.55;
+    white-space: pre-line;
+    border-left:5px solid #7ed6a5;
+  }
+
+  .ent-box {
+    background:linear-gradient(135deg,#f5e8ff,#e8d4f5);
+    border:3px solid #c8a8e8; border-radius:20px;
+    padding:16px; margin:12px 0;
+  }
+  .ent-box .ent-icon { font-size:3rem; margin:6px 0; }
+  .ent-story {
+    background:rgba(255,255,255,0.75); border-radius:14px;
+    padding:12px 14px; margin:10px 0; text-align:left;
+    font-size:0.85rem; color:#5a4a6a; line-height:1.55;
+    white-space: pre-line;
+    border-left:5px solid #c8a8e8;
+  }
+  .ent-quote {
+    background:rgba(255,255,255,0.6); border-radius:12px;
+    padding:10px 14px; margin-top:10px; text-align:left;
+    font-style:italic; font-size:0.85rem; color:#5a4a6a;
+    border-left:4px solid #ff6b9d;
+    white-space: pre-line;
+  }
+
+  .ticker-wrap {
+    position:fixed; bottom:0; left:0; right:0;
+    background:#2a1a3e; color:#fff; padding:10px 0;
+    border-top:4px solid #ff6b9d; z-index:100;
+    overflow:hidden; white-space:nowrap;
+  }
+  .ticker {
+    display:inline-block; padding-left:100%;
+    animation:tickerScroll 40s linear infinite;
+    font-weight:bold; font-size:0.88rem; letter-spacing:0.4px;
+  }
+  @keyframes tickerScroll {
+    0% { transform:translateX(0); }
+    100% { transform:translateX(-100%); }
+  }
+  .ticker .ticker-tag { color:#ffd93d; margin-right:6px; }
+
+  .mini-popup {
+    position:fixed; background:linear-gradient(135deg,#fff,#fff5f8);
+    color:#5a4a6a; border:3px solid #ffb6c1; border-radius:16px;
+    padding:12px 14px; font-size:0.88rem; font-weight:bold;
+    box-shadow:0 8px 20px rgba(255,107,157,0.35);
+    animation:popIn .3s; max-width:180px; line-height:1.35; z-index:900;
+  }
+  .mini-popup button {
+    margin-top:6px; background:linear-gradient(135deg,#ff9ec4,#ff6b9d);
+    color:#fff; border:none; border-radius:20px; padding:4px 10px;
+    font-family:inherit; font-weight:bold; font-size:0.75rem; cursor:pointer;
+  }
+
+  .sub-btn {
+    background:linear-gradient(135deg,#ff8a8a,#ff4d4d) !important;
+    font-size:1.05rem !important; animation:pulse 1s infinite;
+    box-shadow:0 5px 0 rgba(255,77,77,0.5) !important;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button class="back-btn" onclick="location.href='index.html'">⬅ Back</button>
+  <div class="live-badge">● LIVE</div>
+</div>
+
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span class="ticker-tag">🚨 BREAKING:</span> Haley spotted eating cookies at 3 AM •
+    <span class="ticker-tag">🌨 WEATHER:</span> 100% chance of dramatic outbursts •
+    <span class="ticker-tag">🏆 SPORTS:</span> Naman wins wrestling, Haley blames the referee •
+    <span class="ticker-tag">🎭 ENTERTAINMENT:</span> Drama Queen wins "Most Dramatic Friend" award again •
+    <span class="ticker-tag">🐹 CHUBZZ:</span> Guinea pig demands more lettuce •
+    <span class="ticker-tag">🐶 DARLA:</span> Dog spotted wagging tail at cookies •
+    <span class="ticker-tag">📈 MARKETS:</span> Cookie stocks up 47% after Haley's midnight raid •
+    <span class="ticker-tag">🚗 TRAFFIC:</span> Slow near the mirror aisle at Haley's residence •
+    <span class="ticker-tag">⚠️ ALERT:</span> Dramatic sighing expected within next 30 minutes •
+    <span class="ticker-tag">🔮 HOROSCOPE:</span> Haley — you will win every argument except with Naman •
+  </div>
+</div>
+
+<!-- STEP 1: INTRO -->
+<div class="section" id="stepIntro">
+  <div class="banner-npn">📺 NORTH POLE NEWS</div>
+  <div class="studio">
+    <div class="anchor">🎅</div>
+    <h3>ANCHOR: SANTA CLAUS</h3>
+    <div class="headline-preview" id="introPreview">
+      "Good evening, North Pole! I'm Santa Claus, and this is your nightly news..."
+    </div>
+  </div>
+  <p>Welcome to North Pole News — the only channel that reports <strong>real news</strong> about Haley 😏</p>
+  <button class="btn green" id="startBroadcastBtn">Start Broadcast 📡</button>
+</div>
+
+<!-- STEP 2: HEADLINES -->
+<div class="section hidden" id="stepHeadlines">
+  <h2>🚨 Breaking Headlines</h2>
+  <p>Tap each headline to read the full story!</p>
+  <div id="headlineList"></div>
+  <p id="headlineProgress" style="font-weight:bold;color:#ff6b9d;margin-top:10px;">0 / 6 stories read</p>
+  <button class="btn yellow hidden" id="headlinesNextBtn">Next: Weather Report 🌨</button>
+</div>
+
+<!-- STEP 3: WEATHER -->
+<div class="section hidden" id="stepWeather">
+  <h2>🌨 Weather Report</h2>
+  <div class="weather-box">
+    <div class="weather-icon">🌨</div>
+    <div class="weather-temp">-5°C</div>
+    <div class="weather-desc">
+      Today's forecast: 100% chance of dramatic outbursts, with a light drizzle of attitude.
+    </div>
+  </div>
+  <p style="font-weight:bold;color:#4d96ff;margin:14px 0 6px;">📍 REGIONAL FORECAST</p>
+  <div id="regionList"></div>
+  <button class="btn blue" id="weatherNextBtn">Next: Sports Update 🏆</button>
+</div>
+
+<!-- STEP 4: SPORTS -->
+<div class="section hidden" id="stepSports">
+  <h2>🏆 Sports Update</h2>
+  <div class="sports-box">
+    <div class="sport-icon">🤼</div>
+    <p style="font-weight:bold;color:#2d5a3d;margin-bottom:8px;">WRESTLING MATCH — FINAL RESULT</p>
+    <div class="vs-row">
+      <div class="vs-player winner">Haley 🎭</div>
+      <div class="vs-divider">VS</div>
+      <div class="vs-player winner">Naman 😏</div>
+    </div>
+    <p style="font-size:0.88rem;color:#5a4a6a;line-height:1.5;margin-top:10px;">
+      In a shocking turn of events, Naman won the wrestling match. Sources say Haley was "distracted by her own reflection."
+    </p>
+  </div>
+  <p style="font-weight:bold;color:#2d5a3d;margin:14px 0 6px;">📋 PLAY-BY-PLAY RECAP</p>
+  <div class="play-by-play" id="sportsPlayByPlay"></div>
+  <p style="font-weight:bold;color:#2d5a3d;margin:14px 0 6px;">🎤 POST-MATCH INTERVIEWS</p>
+  <div class="play-by-play" id="sportsInterviews"></div>
+  <button class="btn green" id="sportsNextBtn">Next: Entertainment 🎭</button>
+</div>
+
+<!-- STEP 5: ENTERTAINMENT -->
+<div class="section hidden" id="stepEnt">
+  <h2>🎭 Entertainment</h2>
+  <div class="ent-box">
+    <div class="ent-icon">👑</div>
+    <p style="font-weight:bold;color:#5a4a6a;margin-bottom:8px;">DRAMA QUEEN WINS AGAIN</p>
+    <p style="font-size:0.9rem;color:#5a4a6a;line-height:1.55;">
+      Local Drama Queen Haley has won the prestigious "Most Dramatic Friend of the Year" award for the 5th consecutive time.
+    </p>
+  </div>
+  <p style="font-weight:bold;color:#c8a8e8;margin:14px 0 6px;">📰 FULL STORY</p>
+  <div class="ent-story" id="entStory"></div>
+  <p style="font-weight:bold;color:#c8a8e8;margin:14px 0 6px;">💬 ACCEPTANCE SPEECH (EXCERPT)</p>
+  <div class="ent-quote" id="entQuote"></div>
+  <button class="btn yellow" id="entNextBtn">Next: Subscribe 🔔</button>
+</div>
+
+<!-- STEP 6: SUBSCRIBE TRAP -->
+<div class="section hidden" id="stepSubscribe">
+  <h2>🔔 Subscribe to North Pole News</h2>
+  <p>Get daily updates about Haley's drama straight to your inbox!</p>
+  <button class="btn sub-btn" id="subscribeBtn">SUBSCRIBE NOW 🔔</button>
+  <p id="subscribeMsg" style="margin-top:10px;font-weight:bold;color:#ff6b9d;min-height:28px;"></p>
+</div>
+
+<!-- STEP 7: SIGN OFF -->
+<div class="section hidden" id="stepSignOff">
+  <h2>🌙 Broadcast Ended</h2>
+  <p style="font-weight:bold;color:#ff6b9d;font-size:1.05rem;margin:10px 0;">"That's all for tonight, North Pole!"</p>
+  <div class="studio">
+    <div class="anchor">🎅</div>
+    <h3>GOODNIGHT, HALEY</h3>
+    <p style="color:#ffe5ec;font-size:0.9rem;margin-top:6px;line-height:1.6;">
+      "Stay dramatic. Stay cute. Stay you.
+      And remember — Santa is always watching. 👀"
+    </p>
+  </div>
+  <button class="btn green" id="replayBtn">Watch Again 🔄</button>
+  <button class="btn blue" onclick="location.href='index.html'">Back to Home 🏠</button>
+</div>
+
+<script>
+let readCount = 0;
+let subscribePressed = false;
+
+try { sessionStorage.removeItem("haley_news_read"); } catch(e) {}
+
+// Snow
+for (let i = 0; i < 25; i++) {
+  const s = document.createElement("div");
+  s.className = "snow";
+  s.textContent = ["❄","❅","❆","•","✦"][Math.floor(Math.random()*5)];
+  s.style.left = Math.random()*100 + "vw";
+  s.style.animationDuration = (Math.random()*8+6) + "s";
+  s.style.animationDelay = Math.random()*5 + "s";
+  s.style.fontSize = (Math.random()*0.7+0.45) + "rem";
+  document.body.appendChild(s);
+}
+
+// Heart trail
+document.addEventListener("pointerdown", (e) => {
+  const h = document.createElement("div");
+  h.className = "heart-trail";
+  h.textContent = ["✨","💫","⭐","🌟","💕","📺"][Math.floor(Math.random()*6)];
+  h.style.left = e.clientX + "px";
+  h.style.top = e.clientY + "px";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 900);
+});
+
+function showStep(id) {
+  document.querySelectorAll(".section").forEach(s => s.classList.add("hidden"));
+  const el = document.getElementById(id);
+  el.classList.remove("hidden");
+  el.classList.add("fade-in");
+  setTimeout(() => el.scrollIntoView({behavior:"smooth", block:"center"}), 80);
+}
+
+// ===== STEP 1: INTRO =====
+document.getElementById("startBroadcastBtn").addEventListener("click", () => {
+  if (navigator.vibrate) navigator.vibrate(50);
+  showStep("stepHeadlines");
+});
+
+// ===== STEP 2: HEADLINES (each ~20-30 lines) =====
+const headlines = [
+  {
+    tag: "BREAKING",
+    tagClass: "",
+    title: "Haley spotted eating cookies at 3 AM",
+    story: `Neighbors reported unusual activity at the Haley residence at approximately 3:14 AM last night.
+
+According to multiple eyewitnesses, strange sounds of happiness and possible crumbs were coming from the kitchen area. One neighbor described it as "a cross between a giggle and a crunch."
+
+When local authorities arrived on the scene, they found Haley sitting on the kitchen floor surrounded by what appeared to be at least twelve empty cookie boxes.
+
+Haley's initial statement was simply: "I was sleepwalking."
+
+Officials have noted that the cookie boxes were from three different brands and had clearly been opened in a specific order — chocolate chip first, red velvet second, and unicorn rainbow last.
+
+A close source told North Pole News: "She looked me dead in the eye and said the cookies were for 'scientific research.' I have never seen someone so calm with chocolate on their face."
+
+When pressed further, Haley reportedly said: "The cookies were sleepwalking too. I was just making sure they didn't hurt themselves."
+
+Authorities have declined to comment on this statement but confirmed that no charges will be filed.
+
+The North Pole News team has decided to let the matter slide. However, sources say Haley has been officially warned to "keep her midnight cookie activities to a minimum for the sake of the neighborhood cats."
+
+Darla the dog has since been spotted licking crumbs off the floor. She declined to comment but seemed very happy about the situation.
+
+Chubzz the guinea pig was unavailable for comment. His spokesperson said he was "too busy eating lettuce."
+
+The case remains under investigation. Residents are advised to keep their cookie jars locked if Haley is nearby.
+
+Legal experts are already calling this "the most delicious crime of the year."
+
+Haley's lawyer has issued a statement: "My client maintains her innocence. The cookies were simply in the wrong place at the wrong time."
+
+This story will be updated as more crumbs are discovered.`
+  },
+  {
+    tag: "BREAKING",
+    tagClass: "",
+    title: "Naman claims he is 'still the cuter one'",
+    story: `In a shocking press conference earlier today, Naman declared himself "the cutest person in this friendship."
+
+The announcement came during what was supposed to be a routine press briefing about the upcoming North Pole bake-off.
+
+Sources close to Haley report she laughed for "approximately seven minutes straight" upon hearing the news.
+
+When asked to comment, Haley reportedly said: "That's adorable. Someone get this man a mirror."
+
+Naman's lawyer has released an official statement: "We stand by the cuteness. All evidence supports this claim."
+
+The evidence, according to Naman's team, includes "one selfie, three compliments from Darla, and a vague comment from Chubzz."
+
+Darla the dog was asked to confirm the compliment. She wagged her tail and walked away, which sources interpret as "neutral."
+
+Chubzz the guinea pig was unavailable for comment. His last known statement was "wheek wheek," which experts say could mean anything.
+
+A poll conducted by North Pole News found that 98% of respondents disagreed with Naman's claim. Naman has dismissed the poll as "fake news."
+
+When asked how he plans to prove his cuteness, Naman said he would "continue being adorable" and "maybe wear a nicer hat."
+
+Haley has since posted a single mirror emoji on social media. The internet is still recovering.
+
+The debate is expected to continue for at least another 47 years.
+
+In related news, ticket sales for the "Naman vs Haley: The Cuteness Showdown" have reportedly gone through the roof.
+
+Both parties have agreed to settle the matter via a formal debate hosted by Santa himself.
+
+Santa has declined to comment, but sources say he is "already exhausted."
+
+This is a developing story.`
+  },
+  {
+    tag: "WEATHER",
+    tagClass: "weather",
+    title: "100% chance of dramatic outbursts today",
+    story: `Meteorologists are predicting "significant drama" across the region, with a "high probability of dramatic sighing and eye-rolling."
+
+Residents are advised to carry snacks and keep tissues nearby.
+
+Haley has been spotted practicing her dramatic monologue in the mirror earlier this morning, which experts say is a "clear sign of incoming drama."
+
+The National Drama Forecast Bureau has issued an official "Orange Alert" for eye-rolling — the second-highest level of dramatic behavior.
+
+Traffic in the hallway is expected to slow down between 4 PM and 6 PM due to "a long, drawn-out sigh that may last several minutes."
+
+Wind speeds from dramatic hair flips could reach up to 30 mph in the living room area. Residents are advised to secure loose objects and small pets.
+
+Meanwhile, the kitchen forecast predicts "scattered cookie crumbs" with "a possibility of midnight raids."
+
+Chubzz the guinea pig has been advised to remain indoors during peak drama hours.
+
+The bathroom forecast is particularly severe: "mirror selfie storm expected between 7 PM and 9 PM."
+
+Darla the dog has been issued a "comfort warning" — she may be called upon to provide emotional support multiple times throughout the day.
+
+Naman has confirmed he will be "somewhere in the background, pretending not to care."
+
+Residents are encouraged to stay indoors, keep calm, and keep a supply of chocolate nearby for emergencies.
+
+The drama is expected to clear up by tomorrow morning — but experts warn it will "definitely return by mid-afternoon."
+
+Stay safe out there, North Pole.`
+  },
+  {
+    tag: "SPORTS",
+    tagClass: "sports",
+    title: "Naman beats Haley in wrestling — controversy ensues",
+    story: `Naman has officially won the wrestling match between the two, but not without controversy.
+
+The match began at exactly 7:14 PM. Both competitors entered the arena with confidence.
+
+Round 1 opened with Naman taking early control. He executed what commentators described as "a surprisingly decent headlock."
+
+Haley responded with what she called "a strategic dramatic pause." She stopped mid-match, walked over to a nearby mirror, and fixed her hair for approximately 47 seconds.
+
+Sources say Naman used this time to "catch his breath and contemplate life choices."
+
+Round 2 saw Haley attempt a dramatic kick. She missed by roughly three feet. Naman did not move and appeared confused.
+
+At one point, Haley paused again to take a selfie with the referee. The referee has since been suspended for "unprofessional cooperation."
+
+Round 3 was described by commentators as "the most dramatic round in wrestling history." Haley delivered what she called "a passionate speech about her feelings," which technically counts as a move in this specific match.
+
+Naman responded with a simple "okay" and a shrug, which seemed to secure the win.
+
+The final score: Naman 3, Haley 0. Haley has since filed a formal complaint, claiming "the mirror was making funny faces at me."
+
+She has also accused Naman of "using cuteness as a weapon," which she described as "completely unfair and probably cheating."
+
+Naman's response: "I'm just naturally adorable. Not my fault."
+
+The match referee has confirmed Naman's victory. However, Haley has appealed to a higher court — Santa himself.
+
+Santa has reportedly said he is "way too tired for this" and has referred the matter to the elves.
+
+The elves have declined to comment.
+
+This story remains ongoing.`
+  },
+  {
+    tag: "ENTERTAINMENT",
+    tagClass: "ent",
+    title: "Drama Queen wins 'Most Dramatic Friend' for 5th year in a row",
+    story: `Haley has accepted her 5th consecutive award for "Most Dramatic Friend of the Year" in a tearful and very long speech.
+
+The awards ceremony was held at the North Pole Grand Hall, with over 200 guests in attendance — including Darla the dog, Chubzz the guinea pig, and several confused elves.
+
+Haley arrived in a stunning outfit that she described as "the perfect blend of chaos and elegance."
+
+Her entrance alone lasted approximately 4 minutes, during which she paused dramatically at least 6 times.
+
+The award was presented by Santa, who reportedly looked "genuinely exhausted but also proud."
+
+In her acceptance speech, Haley thanked "everyone who doubted her" and "the mirror that always believed in her."
+
+She also thanked Naman, saying: "You are the reason I need to be dramatic. I wouldn't have it any other way."
+
+Naman was spotted in the audience, looking "somewhere between annoyed and touched."
+
+The speech lasted 22 minutes. Sources say at least 3 elves fell asleep, and one was quietly escorted out.
+
+Backstage sources report that Haley cried for exactly 7 minutes after her win, then immediately demanded "a cookie to celebrate."
+
+Chubzz the guinea pig was seen chewing on the edge of the award trophy, which has been described as "his way of showing approval."
+
+Darla the dog wagged her tail for so long that she had to take a break halfway through the ceremony.
+
+The awards committee has confirmed that Haley will be eligible again next year. The committee has also confirmed that this is "not surprising at all."
+
+Haley's final words on stage: "I want to thank myself, for being so consistently amazing. Also the mirror. And Naman, for being the reason I need to be dramatic."
+
+The audience gave her a standing ovation. Haley took 14 bows.
+
+This is expected to be renewed for next year.`
+  },
+  {
+    tag: "BUSINESS",
+    tagClass: "biz",
+    title: "Darla and Chubzz launch 'Best Friends Snack Corp'",
+    story: `Darla the dog and Chubzz the guinea pig have officially launched their snack company, "Paws & Whiskers Inc."
+
+The company's first product has already sold out in 3 minutes.
+
+Their flagship item is "Haley's Cookies — The Official Snack of Drama Queens."
+
+The product was developed over several months of "rigorous testing," according to Chubzz, who described the process as "mostly eating."
+
+Darla has been appointed Chief Snack Officer. Her main duties include "taste testing, tail wagging, and keeping morale high."
+
+Chubzz has been appointed Chief Lettuce Officer. His role involves "strategic lettuce decisions and occasional squeaking."
+
+The company headquarters is located in the corner of the living room, in what was previously known as "Darla's Bed."
+
+Initial funding came from "various cookie crumbs that were lying around," according to the company's official press release.
+
+Paws & Whiskers Inc. is expected to release three new products next month. Details are scarce, but sources say one may be "Naman's Humble Pie."
+
+Naman has declined to comment on the new product, though sources say he looked "mildly offended."
+
+Haley has been named as "Chief Inspiration Officer." She has declined the role, saying she is "too busy being dramatic."
+
+Darla has said she plans to donate 5% of profits to "cookie research" — a cause she is personally very passionate about.
+
+Chubzz has said he plans to donate 5% to "lettuce research" — for similar reasons.
+
+The company has already received a buyout offer from a mysterious investor. The identity of the investor has not been revealed, but sources say the investor has "strong opinions about cookies" and "loves drama."
+
+The North Pole News team has reached out to the mysterious investor for comment. We have not received a response.
+
+Paws & Whiskers Inc. stock is expected to go public next quarter. The initial share price has not been announced.
+
+However, early estimates suggest the company is valued at approximately "one very large bag of dog treats."
+
+This story will be updated as more snacks are consumed.`
+  }
+];
+
+const headlineList = document.getElementById("headlineList");
+headlines.forEach((h, i) => {
+  const card = document.createElement("div");
+  card.className = "headline-card unread";
+  card.innerHTML = `
+    <span class="hl-tag ${h.tagClass}">${h.tag}</span>
+    <div class="hl-title">${h.title}</div>
+    <div class="hl-story" id="hlStory${i}">${h.story}</div>
+  `;
+  card.addEventListener("click", () => {
+    const story = document.getElementById(`hlStory${i}`);
+    if (!story.classList.contains("show")) {
+      story.classList.add("show");
+      card.classList.remove("unread");
+      if (navigator.vibrate) navigator.vibrate(40);
+      readCount++;
+      document.getElementById("headlineProgress").textContent =
+        `${readCount} / ${headlines.length} stories read`;
+      if (readCount >= headlines.length) {
+        document.getElementById("headlinesNextBtn").classList.remove("hidden");
+      }
+    } else {
+      story.classList.remove("show");
+    }
+  });
+  headlineList.appendChild(card);
+});
+
+document.getElementById("headlinesNextBtn").addEventListener("click", () => {
+  showStep("stepWeather");
+});
+
+// ===== STEP 3: WEATHER (multiple regions) =====
+const regions = [
+  {
+    name: "LIVING ROOM",
+    forecast: "90% chance of dramatic sighing",
+    detail: `Expect loud groaning, eye-rolling, and at least one "nobody understands me."
+
+The dramatic sighing is expected to peak between 5 PM and 7 PM.
+
+Residents are advised to keep a mirror nearby for emergency self-reflection.`
+  },
+  {
+    name: "KITCHEN",
+    forecast: "Scattered cookie crumbs with midnight raids",
+    detail: `Multiple sightings of a mysterious cookie-eating creature. Suspect: Haley.
+
+The crumbs appear to follow a pattern — chocolate chip first, then red velvet, then unicorn rainbow.
+
+Experts recommend keeping cookie jars locked after 2 AM.`
+  },
+  {
+    name: "BEDROOM",
+    forecast: "Mirror selfie storm",
+    detail: `High probability of dramatic mirror poses. Travel advisory: avoid mirrors if Haley is nearby.
+
+Selfie storms may cause temporary blindness in nearby observers.
+
+A "photo op" warning has been issued for all reflective surfaces in the area.`
+  },
+  {
+    name: "BATHROOM",
+    forecast: "Dramatic hair toss warning",
+    detail: `Wind gusts from dramatic hair flips could reach speeds of 30 mph.
+
+Residents should secure loose papers and small pets.
+
+The hair toss is expected to reach peak intensity at approximately 7:30 PM.`
+  },
+  {
+    name: "HALLWAY",
+    forecast: "Sudden silence warning",
+    detail: `When Haley is not making noise, that's the drama brewing. Stay alert.
+
+Silence is often followed by a long, drawn-out sigh. Experts say this is "normal Haley behavior."
+
+No evacuation is necessary — yet.`
+  },
+  {
+    name: "FRONT PORCH",
+    forecast: "Occasional dramatic exits",
+    detail: `Expect door slams, dramatic exits, and sudden returns within 4 minutes.
+
+The dramatic exits are expected to occur at least twice per evening.
+
+Residents are advised to keep a "drama emergency kit" handy.`
+  }
+];
+
+const regionList = document.getElementById("regionList");
+regions.forEach(r => {
+  const div = document.createElement("div");
+  div.className = "region-report";
+  div.innerHTML = `
+    <div class="reg-name">📍 ${r.name}</div>
+    <div class="reg-forecast">${r.forecast}</div>
+    <div class="reg-detail">${r.detail}</div>
+  `;
+  regionList.appendChild(div);
+});
+
+document.getElementById("weatherNextBtn").addEventListener("click", () => {
+  showStep("stepSports");
+});
+
+// ===== STEP 4: SPORTS =====
+document.getElementById("sportsPlayByPlay").textContent =
+`ROUND 1 — 7:14 PM
+Match begins. Naman takes early lead with a decent headlock.
+Haley attempts a dramatic kick. Misses by approximately 3 feet.
+Naman does not move. Naman is confused.
+Haley stops to check her hair in a nearby mirror. (47 seconds)
+Naman uses this time to catch his breath.
+Referee looks exhausted already.
+
+ROUND 2 — 7:22 PM
+Haley attempts a second dramatic kick. Misses again.
+Haley takes a selfie with the referee. Referee cooperates.
+Referee is later suspended for "unprofessional cooperation."
+Naman delivers a "very solid" grappling move.
+Haley responds with a dramatic monologue. (3 minutes)
+Commentators are confused but impressed.
+
+ROUND 3 — 7:38 PM
+Haley delivers what she calls "a passionate speech about her feelings."
+The referee counts this as a valid move. (In this specific match.)
+Naman responds with a simple "okay" and a shrug.
+The referee declares Naman the winner.
+Haley files a formal complaint about "the mirror making funny faces."
+
+FINAL SCORE
+Naman: 3
+Haley: 0
+Winner: Naman 😏`;
+
+document.getElementById("sportsInterviews").textContent =
+`HALEY (post-match):
+"The mirror was making funny faces at me. That's cheating. I demand a rematch. Also, Naman was using cuteness as a weapon. Completely unfair. My lawyer will be in touch."
+
+NAMAN (post-match):
+"I'm just naturally adorable. Not my fault. Haley did great. Well, she did okay. She did fine. She did... she did her best."
+
+SANTA (post-match, brief statement):
+"I am way too tired for this. Please contact the elves. They handle all sports-related drama now."
+
+REFEREE (suspended, unavailable):
+[Declined to comment through their lawyer.]
+
+DARLA (spectator):
+"Woof." (Translation: "That was entertaining, please continue.")
+
+CHUBZZ (spectator):
+"Wheek wheek." (Translation: "I was eating lettuce the whole time.")`;
+
+document.getElementById("sportsNextBtn").addEventListener("click", () => {
+  showStep("stepEnt");
+});
+
+// ===== STEP 5: ENTERTAINMENT =====
+document.getElementById("entStory").textContent =
+`The awards ceremony was held at the North Pole Grand Hall, with over 200 guests in attendance.
+
+Guests included Darla the dog, Chubzz the guinea pig, and several confused elves.
+
+Haley arrived in a stunning outfit that she described as "the perfect blend of chaos and elegance."
+
+Her entrance alone lasted approximately 4 minutes, during which she paused dramatically at least 6 times.
+
+The award was presented by Santa, who reportedly looked "genuinely exhausted but also proud."
+
+In her acceptance speech, Haley thanked "everyone who doubted her" and "the mirror that always believed in her."
+
+She also thanked Naman, saying: "You are the reason I need to be dramatic. I wouldn't have it any other way."
+
+Naman was spotted in the audience, looking "somewhere between annoyed and touched."
+
+The speech lasted 22 minutes. Sources say at least 3 elves fell asleep, and one was quietly escorted out.
+
+Backstage sources report that Haley cried for exactly 7 minutes after her win, then immediately demanded "a cookie to celebrate."
+
+Chubzz the guinea pig was seen chewing on the edge of the award trophy, which has been described as "his way of showing approval."
+
+Darla the dog wagged her tail for so long that she had to take a break halfway through the ceremony.
+
+The awards committee has confirmed that Haley will be eligible again next year. The committee has also confirmed that this is "not surprising at all."
+
+Haley's final words on stage: "I want to thank myself, for being so consistently amazing."
+
+The audience gave her a standing ovation. Haley took 14 bows.`;
+
+document.getElementById("entQuote").textContent =
+`"I want to thank myself, for being so consistently amazing.
+Also the mirror. And Naman, for being the reason I need to be dramatic."
+
+— Haley, Drama Queen 2026
+(Acceptance speech, excerpt)
+
+"This award means the world to me. Well, it means a lot. Well, it means the normal amount. Okay it means a lot. I'm dramatic, so what?"
+
+— Haley, additional backstage comment`;
+
+document.getElementById("entNextBtn").addEventListener("click", () => {
+  showStep("stepSubscribe");
+});
+
+// ===== STEP 6: SUBSCRIBE TRAP =====
+const subPopups = [
+  "You just subscribed! 📬",
+  "Now you'll get 47 notifications daily 😂",
+  "Haley's drama alerts incoming 🚨",
+  "North Pole News: Who needs sleep anyway? 🌙",
+  "Breaking: You pressed Subscribe 😱",
+  "Naman is now your personal reporter 😏",
+  "Darla is your weather forecaster 🐶",
+  "Chubzz is your snack correspondent 🐹",
+  "North Pole News: Unbiased? Never 📺",
+  "You can't unsubscribe. You're family now 💕"
+];
+
+function createSubPopup(msg, idx) {
+  const p = document.createElement("div");
+  p.className = "mini-popup";
+  p.style.left = (Math.random()*70 + 3) + "vw";
+  p.style.top = (Math.random()*70 + 3) + "vh";
+  p.style.zIndex = 900 + idx;
+  p.innerHTML = msg + `<br><button>Close ✖</button>`;
+  p.querySelector("button").addEventListener("click", () => p.remove());
+  document.body.appendChild(p);
+}
+
+document.getElementById("subscribeBtn").addEventListener("click", () => {
+  if (subscribePressed) return;
+  subscribePressed = true;
+  document.getElementById("subscribeBtn").classList.add("hidden");
+  document.getElementById("subscribeMsg").textContent = "🎉 SUBSCRIBED! You did this to yourself 😏";
+  if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+  subPopups.forEach((msg, i) => {
+    setTimeout(() => createSubPopup(msg, i), i * 150);
+  });
+  setTimeout(() => {
+    showStep("stepSignOff");
+    subscribePressed = false;
+  }, 2200);
+});
+
+// ===== STEP 7: REPLAY =====
+document.getElementById("replayBtn").addEventListener("click", () => {
+  readCount = 0;
+  document.getElementById("headlineProgress").textContent = "0 / 6 stories read";
+  document.getElementById("headlinesNextBtn").classList.add("hidden");
+  document.getElementById("subscribeBtn").classList.remove("hidden");
+  document.getElementById("subscribeMsg").textContent = "";
+  document.querySelectorAll(".headline-card").forEach(c => {
+    c.classList.add("unread");
+    c.querySelector(".hl-story").classList.remove("show");
+  });
+  showStep("stepIntro");
+});
+</script>
+
+</body>
+</html>
