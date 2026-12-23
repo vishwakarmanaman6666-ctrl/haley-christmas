@@ -113,7 +113,7 @@
     color:#fff; border:3px solid #fff; border-radius:40px;
     padding:12px 26px; font-family:inherit; font-weight:bold; font-size:1rem;
     box-shadow:0 5px 0 rgba(255,107,157,0.4);
-    transition:left .08s, top .08s; z-index:50;
+    transition:left .12s, top .12s; z-index:50;
   }
   .no-msg {
     min-height:44px; color:#ff6b9d; font-weight:bold;
@@ -226,7 +226,7 @@
     min-height:80px; display:flex; align-items:center;
     justify-content:center; text-shadow:2px 2px 0 #fff;
   }
-  .boom { font-size:2.2rem; animation:boomShake .5s; }
+  .boom { font-size:2.6rem; animation:boomShake .5s; }
   @keyframes boomShake {
     0%,100%{transform:translate(0,0)} 20%{transform:translate(-10px,5px) rotate(-5deg)}
     40%{transform:translate(10px,-5px) rotate(5deg)}
@@ -528,11 +528,11 @@
     position:relative;
     min-height:130px;
     display:flex;
-    gap:20px;
-    justify-content:space-between;
+    gap:14px;
+    justify-content:center;
     align-items:center;
+    flex-wrap:nowrap;
     flex-direction:row;
-    padding:0 20px;
   }
   .mcq-opt {
     font-family:inherit;
@@ -548,8 +548,6 @@
     transition:left .12s, top .12s, transform .1s;
     z-index:10;
     white-space:nowrap;
-    min-width:110px;
-    text-align:center;
   }
   .mcq-opt.runner {
     position:absolute;
@@ -600,13 +598,16 @@
     background:linear-gradient(90deg,#ff9ec4,#ffd93d,#b8e994);
     transition:width 0.35s ease;
   }
-  .jj-video {
-    width:100%; max-width:280px; height:200px;
-    object-fit:cover; border-radius:18px;
+  .jj-video-wrap {
+    width:100%; max-width:300px; margin:12px auto;
+    border-radius:18px; overflow:hidden;
     border:3px solid #ffb6c1;
-    margin:12px auto; display:block;
-    box-shadow:0 8px 20px rgba(255,107,157,0.25);
-    background:#fff5f8;
+    box-shadow:0 8px 20px rgba(255,107,157,0.3);
+    background:#000;
+  }
+  .jj-video {
+    display:block; width:100%; height:auto;
+    max-height:260px; object-fit:cover;
   }
   .jj-msg {
     min-height:48px; font-weight:bold; color:#ff6b9d;
@@ -696,7 +697,9 @@
     <div class="jj-bar-fill" id="jjBarFill"></div>
   </div>
 
-  <video class="jj-video" id="jjVideo" src="jj.mp4" muted loop playsinline></video>
+  <div class="jj-video-wrap">
+    <video class="jj-video" id="jjVideo" src="jj.mp4" autoplay muted loop playsinline preload="auto"></video>
+  </div>
 
   <div class="jj-msg" id="jjMsg">Press start when you're ready! 💪</div>
 
@@ -1114,7 +1117,7 @@ function doTenJacks() {
   jjBusy = true;
   jjStartBtn.classList.add("hidden");
   jjNextBtn.classList.add("hidden");
-  jjVideo.play();
+  jjVideo.play().catch(()=>{});
   let step = 0;
   const interval = setInterval(() => {
     step++;
@@ -1123,7 +1126,6 @@ function doTenJacks() {
     if (step === 10) {
       clearInterval(interval);
       jjBusy = false;
-      jjVideo.pause();
       const msg = jjMessages[jjCount];
       if (msg) jjMsg.textContent = msg;
       if (jjCount >= 100) {
@@ -1232,7 +1234,7 @@ giftBox.addEventListener("click", () => {
   }
 });
 
-/* 4. RUNAWAY NO — hamesha bhagta rahe */
+/* 4. RUNAWAY NO — hamesha bhagta hai */
 const noBtn = document.getElementById("noBtn");
 const noMsg = document.getElementById("noMsg");
 const qBox = document.getElementById("qBox");
@@ -1244,7 +1246,7 @@ const noMessages = [
   "Such ego? Come on, press YES! 🥺",
   "Just press YES already! 😂"
 ];
-function runAway() {
+function dodgeNoBtn() {
   noMsg.textContent = noMessages[Math.floor(Math.random()*noMessages.length)];
   const rect = qBox.getBoundingClientRect();
   const btnW = noBtn.offsetWidth, btnH = noBtn.offsetHeight;
@@ -1252,11 +1254,12 @@ function runAway() {
   const maxY = Math.max(0, rect.height - btnH - 5);
   noBtn.style.left = Math.random()*maxX + "px";
   noBtn.style.top = Math.random()*maxY + "px";
-  if (navigator.vibrate) navigator.vibrate(30);
 }
-noBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); runAway(); });
-noBtn.addEventListener("mouseenter", runAway);
-noBtn.addEventListener("touchstart", (e) => { e.preventDefault(); runAway(); }, {passive:false});
+noBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); dodgeNoBtn(); });
+noBtn.addEventListener("pointerenter", dodgeNoBtn);
+noBtn.addEventListener("mouseover", dodgeNoBtn);
+noBtn.addEventListener("touchstart", (e) => { e.preventDefault(); dodgeNoBtn(); }, {passive:false});
+noBtn.addEventListener("click", (e) => { e.preventDefault(); dodgeNoBtn(); });
 yesBtn.addEventListener("click", () => {
   noMsg.textContent = "Awww! I knew it! 😍";
   noBtn.classList.add("hidden");
@@ -1511,46 +1514,61 @@ voiceBtn.addEventListener("click", async () => {
   }
 });
 
-/* 11. TRAP — 30 popups + 3 sec baad "Don't worry" */
+/* 11. TRAP — 30 POPUPS */
 const trapBtn = document.getElementById("trapBtn");
 const countdown = document.getElementById("countdown");
 let trapTriggered = false;
 const trapPopups = [
-  "💥 BOOM!", "🔥 Fire!", "💣 Blast!", "🚨 Alert!", "⚡ Zap!",
-  "💥 Crash!", "🔥 Burn!", "💣 Explode!", "🚨 Danger!", "⚡ Shock!",
-  "💥 Bang!", "🔥 Flame!", "💣 Kaboom!", "🚨 Warning!", "⚡ Thunder!",
-  "💥 Smash!", "🔥 Blaze!", "💣 Detonate!", "🚨 Red Alert!", "⚡ Lightning!",
-  "💥 Pow!", "🔥 Inferno!", "💣 Blast Off!", "🚨 Emergency!", "⚡ Voltage!",
-  "💥 Wham!", "🔥 Wildfire!", "💣 Boom Boom!", "🚨 Code Red!", "⚡ High Voltage!"
+  "BOOM! 💥", "You pressed it! 😱", "I warned you! 😤",
+  "Santa is shocked 🎅", "Darla is hiding 🐶", "Chubzz is crying 🐹",
+  "Haley, what did you do?! 😂", "Run! 🏃", "It's a trap! 🪤",
+  "The end is near 💀", "Why would you do that? 😭", "Naman is laughing 😏",
+  "Alert! Alert! 🚨", "Save yourself! 🆘", "This is fine 🔥",
+  "Oops! 💣", "Kaboom! 💥", "You had one job! 😂",
+  "Not again! 😩", "Haley nooo! 😱", "Pandemonium! 🌀",
+  "Wild! 🤯", "Chaos! 🌪️", "Unbelievable! 😲",
+  "Legendary press! 🏆", "Trap activated! ⚡", "Boom boom boom! 💥💥💥",
+  "You're doomed! ☠️", "Watch out! ⚠️", "Just kidding! 😜"
 ];
+function createTrapPopup(msg, idx) {
+  const p = document.createElement("div");
+  p.className = "mini-popup trap-popup";
+  p.style.left = (Math.random()*70 + 3) + "vw";
+  p.style.top = (Math.random()*70 + 3) + "vh";
+  p.style.zIndex = 950 + idx;
+  p.style.fontSize = "0.85rem";
+  p.style.maxWidth = "170px";
+  p.style.padding = "10px 12px";
+  p.innerHTML = msg;
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 5000);
+}
 trapBtn.addEventListener("click", () => {
   if (trapTriggered) return;
   trapTriggered = true;
   trapBtn.classList.add("hidden");
-
-  trapPopups.forEach((msg, i) => {
-    setTimeout(() => {
-      const p = document.createElement("div");
-      p.className = "mini-popup";
-      p.style.left = (Math.random() * 70 + 5) + "vw";
-      p.style.top = (Math.random() * 70 + 5) + "vh";
-      p.style.background = "linear-gradient(135deg,#ff8a8a,#ff4d4d)";
-      p.style.color = "#fff";
-      p.style.borderColor = "#fff";
-      p.style.fontSize = "1.1rem";
-      p.innerHTML = msg;
-      document.body.appendChild(p);
-      if (navigator.vibrate) navigator.vibrate(40);
-      setTimeout(() => p.remove(), 3000);
-    }, i * 150);
-  });
-
-  setTimeout(() => {
-    countdown.innerHTML = '<span class="boom">😅 Don\'t worry, it\'s safe!</span>';
-    countdown.style.fontSize = "1.4rem";
-    if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
-    setTimeout(() => showSection("s12"), 2000);
-  }, 7500);
+  let count = 5;
+  countdown.textContent = count;
+  if (navigator.vibrate) navigator.vibrate(100);
+  const interval = setInterval(() => {
+    count--;
+    if (count > 0) {
+      countdown.textContent = count;
+      if (navigator.vibrate) navigator.vibrate(80);
+    } else {
+      clearInterval(interval);
+      countdown.innerHTML = '<span class="boom">💥 BOOM! 💥</span>';
+      if (navigator.vibrate) navigator.vibrate([200,100,200,100,400]);
+      for (let i = 0; i < 30; i++) {
+        const msg = trapPopups[i % trapPopups.length];
+        setTimeout(() => createTrapPopup(msg, i), i * 60);
+      }
+      setTimeout(() => {
+        countdown.textContent = "😅 Don't worry, it's safe! Just kidding!";
+        setTimeout(() => showSection("s12"), 1500);
+      }, 3000);
+    }
+  }, 1000);
 });
 
 /* 12. CERTIFICATE */
@@ -1808,7 +1826,7 @@ document.getElementById("shakeBtn").addEventListener("click", () => {
 });
 document.getElementById("nuisanceNextBtn").addEventListener("click", () => showSection("s20"));
 
-/* 20. MCQ EXAM — Haley LEFT, Naman RIGHT */
+/* 20. MCQ EXAM — side by side, wrong always runs */
 const mcqData = [
   { q: "Who won the wrestling match?", correct: "Naman" },
   { q: "Who is stronger?", correct: "Naman" },
@@ -1830,23 +1848,33 @@ function loadMcq() {
   const opts = document.getElementById("mcqOptions");
   opts.innerHTML = ""; opts.style.minHeight = "130px";
   const wrong = q.correct === "Naman" ? "Haley" : "Naman";
-  const order = ["Haley", "Naman"];
-  order.forEach(label => {
+  // Left: Haley, Right: Naman (always)
+  const leftLabel = "Haley";
+  const rightLabel = "Naman";
+  const labels = [leftLabel, rightLabel];
+  labels.forEach(label => {
     const btn = document.createElement("button");
     btn.className = "mcq-opt"; btn.textContent = label;
     if (label === wrong) {
       btn.classList.add("runner");
-      btn.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
+      btn.style.left = "50%"; btn.style.top = "50%";
+      btn.style.transform = "translate(-50%,-50%)";
+      const dodge = (e) => {
+        if (e) e.preventDefault();
         const rect = opts.getBoundingClientRect();
         const maxX = Math.max(0, rect.width - btn.offsetWidth - 5);
         const maxY = Math.max(0, rect.height - btn.offsetHeight - 5);
-        btn.style.position = "absolute";
         btn.style.left = Math.random() * maxX + "px";
         btn.style.top = Math.random() * maxY + "px";
+        btn.style.transform = "none";
         document.getElementById("mcqFeedback").textContent = "Wrong option runs away! Try the other one 😏";
         document.getElementById("mcqFeedback").style.color = "#ff6b9d";
-      });
+      };
+      btn.addEventListener("pointerdown", dodge);
+      btn.addEventListener("pointerenter", dodge);
+      btn.addEventListener("mouseover", dodge);
+      btn.addEventListener("touchstart", dodge, {passive:false});
+      btn.addEventListener("click", dodge);
     } else {
       btn.addEventListener("click", () => {
         mcqScore++;
