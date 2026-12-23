@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Haley's Care Corner 🩺🧸</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { min-height:100%; overflow-x:hidden; touch-action:manipulation; }
+  body {
+    font-family:'Nunito', 'Quicksand', 'Segoe UI', sans-serif;
+    background:linear-gradient(180deg,#fff5f7 0%,#ffeef2 45%,#fff8f0 100%);
+    color:#5a4a55; text-align:center; padding:0 12px 60px;
+    position:relative; overflow-y:auto;
+  }
+
+  .bg-decor { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .bg-decor::before {
+    content:""; position:absolute; inset:0;
+    background:radial-gradient(circle at 20% 15%, rgba(255,182,193,0.35), transparent 45%),
+               radial-gradient(circle at 85% 25%, rgba(255,228,225,0.5), transparent 40%),
+               radial-gradient(circle at 50% 90%, rgba(255,240,245,0.6), transparent 50%);
+  }
+  .fairy-lights {
+    position:absolute; top:0; left:0; right:0; height:60px;
+    display:flex; justify-content:space-around; padding:0 10px;
+    pointer-events:none;
+  }
+  .fairy-lights span {
+    font-size:1rem; opacity:0.85;
+    animation:twinkle 2s infinite ease-in-out;
+    filter:drop-shadow(0 0 6px rgba(255,214,102,0.9));
+  }
+  .fairy-lights span:nth-child(2n) { animation-delay:0.4s; }
+  .fairy-lights span:nth-child(3n) { animation-delay:0.8s; }
+  .fairy-lights span:nth-child(4n) { animation-delay:1.2s; }
+  @keyframes twinkle {
+    0%,100% { opacity:0.4; transform:scale(0.9); }
+    50% { opacity:1; transform:scale(1.15); }
+  }
+
+  .floaty {
+    position:absolute; pointer-events:none; opacity:0.6;
+    animation:floatAround 14s infinite ease-in-out;
+  }
+  @keyframes floatAround {
+    0%,100% { transform:translate(0,0) rotate(0deg); }
+    25% { transform:translate(14px,-22px) rotate(8deg); }
+    50% { transform:translate(-12px,16px) rotate(-6deg); }
+    75% { transform:translate(8px,10px) rotate(5deg); }
+  }
+
+  .snow {
+    position:fixed; top:-10px; color:#fff; pointer-events:none;
+    font-size:0.9rem; opacity:0.8; animation:fall linear infinite; z-index:1;
+    text-shadow:0 0 6px rgba(255,255,255,0.9);
+  }
+  @keyframes fall { to { transform:translateY(110vh) rotate(360deg); } }
+
+  .top-bar {
+    position:relative; z-index:10;
+    max-width:480px; margin:0 auto; padding:14px 4px 6px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .back-btn {
+    background:linear-gradient(135deg,#ffb6c1,#ff8fab); color:#fff;
+    border:3px solid #fff; border-radius:30px; padding:9px 18px;
+    font-family:inherit; font-weight:700; font-size:0.88rem;
+    cursor:pointer; box-shadow:0 4px 0 rgba(255,143,171,0.45);
+    transition:transform .1s;
+  }
+  .back-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(255,143,171,0.45); }
+
+  .care-badge {
+    background:#fff; border:2px solid #ffd6e0; border-radius:30px;
+    padding:7px 14px; font-weight:700; font-size:0.78rem; color:#e06a8a;
+    box-shadow:0 3px 10px rgba(255,182,193,0.25);
+  }
+
+  .section {
+    position:relative; z-index:2;
+    background:rgba(255,255,255,0.78);
+    border:2px solid #ffd6e0; border-radius:28px;
+    padding:22px 18px; margin:18px auto; max-width:480px;
+    box-shadow:0 10px 30px rgba(255,182,193,0.28), 0 0 0 5px rgba(255,255,255,0.45);
+    backdrop-filter:blur(8px);
+  }
+  h2 {
+    font-family:'Nunito', sans-serif;
+    font-size:1.25rem; font-weight:800; margin-bottom:12px; color:#e06a8a;
+    letter-spacing:0.3px;
+  }
+  p { font-size:0.96rem; line-height:1.6; color:#5a4a55; }
+
+  .hero {
+    text-align:center;
+    background:linear-gradient(180deg, rgba(255,240,245,0.95), rgba(255,255,255,0.78));
+    border:3px solid #ffd6e0;
+    padding:26px 18px 22px;
+  }
+  .hero .teddy {
+    font-size:4.6rem; display:inline-block;
+    animation:teddyBob 2.4s infinite alternate ease-in-out;
+    filter:drop-shadow(0 8px 14px rgba(255,143,171,0.35));
+    margin-bottom:4px;
+  }
+  @keyframes teddyBob {
+    from { transform:rotate(-5deg) translateY(0); }
+    to { transform:rotate(5deg) translateY(-6px); }
+  }
+  .hero h1 {
+    font-family:'Nunito', sans-serif;
+    font-size:1.7rem; font-weight:800; color:#d95d80;
+    margin-bottom:6px; line-height:1.2;
+    text-shadow:1px 1px 0 #fff;
+  }
+  .hero .subtitle {
+    font-size:1rem; color:#a07a88; font-weight:600;
+    margin-bottom:14px;
+  }
+  .hero .reminder {
+    display:inline-block;
+    background:linear-gradient(135deg,#fff5f7,#ffe4ec);
+    border:2px dashed #ffb6c1;
+    border-radius:20px; padding:12px 18px;
+    font-size:0.92rem; font-weight:700; color:#d95d80;
+    line-height:1.5; margin-top:6px;
+  }
+  .hero .first-aid {
+    font-size:2.2rem; margin-top:12px;
+    display:inline-block;
+    animation:pulseSoft 2s infinite;
+  }
+  @keyframes pulseSoft {
+    0%,100% { transform:scale(1); }
+    50% { transform:scale(1.12); }
+  }
+
+  .note-box {
+    background:linear-gradient(180deg,#fffafc,#fff0f5);
+    border-left:5px solid #ff8fab;
+    border-radius:16px;
+    padding:16px 18px;
+    text-align:left;
+    font-size:0.95rem; line-height:1.75;
+    color:#5a4a55;
+    box-shadow:0 4px 14px rgba(255,182,193,0.18);
+    white-space:pre-line;
+  }
+  .note-box .signature {
+    display:block; margin-top:12px; text-align:right;
+    font-weight:800; color:#d95d80; font-size:0.95rem;
+  }
+
+  .reminder-grid {
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:12px;
+    margin-top:8px;
+  }
+  .reminder-card {
+    background:linear-gradient(160deg,#fff,#fff5f8);
+    border:2px solid #ffd6e0;
+    border-radius:18px;
+    padding:16px 10px;
+    box-shadow:0 5px 0 #ffe1ea, 0 8px 16px rgba(255,182,193,0.18);
+    transition:transform .2s;
+    animation:fadeIn .6s;
+  }
+  .reminder-card:active { transform:translateY(3px); }
+  .reminder-card .rc-icon {
+    font-size:2.1rem; display:block; margin-bottom:6px;
+    animation:iconWiggle 3s infinite ease-in-out;
+  }
+  @keyframes iconWiggle {
+    0%,100% { transform:rotate(-4deg); }
+    50% { transform:rotate(4deg); }
+  }
+  .reminder-card .rc-title {
+    font-weight:800; color:#d95d80; font-size:0.9rem; margin-bottom:4px;
+  }
+  .reminder-card .rc-desc {
+    font-size:0.78rem; color:#8a7582; line-height:1.4; font-weight:600;
+  }
+  @keyframes fadeIn {
+    from { opacity:0; transform:translateY(10px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  .mood-row {
+    display:flex; justify-content:center; gap:10px;
+    flex-wrap:wrap; margin:12px 0 8px;
+  }
+  .mood-btn {
+    background:linear-gradient(160deg,#fff,#fff5f8);
+    border:2px solid #ffd6e0;
+    border-radius:18px;
+    width:76px; padding:12px 4px;
+    font-family:inherit; cursor:pointer;
+    box-shadow:0 4px 0 #ffe1ea;
+    transition:transform .12s, border-color .2s;
+  }
+  .mood-btn:active { transform:translateY(3px); }
+  .mood-btn.selected { border-color:#ff8fab; background:linear-gradient(160deg,#fff0f5,#ffe4ec); }
+  .mood-btn .m-emoji { font-size:1.9rem; display:block; }
+  .mood-btn .m-label { font-size:0.72rem; font-weight:700; color:#8a7582; margin-top:4px; }
+
+  .mood-msg {
+    min-height:50px; margin-top:12px;
+    padding:12px 14px;
+    background:linear-gradient(135deg,#fff5f7,#ffe9ef);
+    border:2px dashed #ffb6c1;
+    border-radius:16px;
+    font-weight:700; color:#d95d80; font-size:0.9rem;
+    line-height:1.5;
+    opacity:0; transition:opacity .4s;
+  }
+  .mood-msg.show { opacity:1; }
+
+  .clinic-card {
+    background:linear-gradient(160deg,#fff,#fff7fa);
+    border:2px solid #ffd6e0;
+    border-radius:20px;
+    padding:16px;
+    margin:12px 0;
+    text-align:left;
+    box-shadow:0 5px 0 #ffe1ea, 0 8px 18px rgba(255,182,193,0.18);
+  }
+  .clinic-card h3 {
+    font-size:1.05rem; color:#d95d80; font-weight:800; margin-bottom:8px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .clinic-card .c-info {
+    font-size:0.88rem; color:#5a4a55; line-height:1.7;
+    margin-bottom:10px;
+  }
+  .clinic-card .c-info b { color:#8a5a6a; }
+  .clinic-card .c-btns {
+    display:flex; flex-wrap:wrap; gap:8px;
+  }
+  .clinic-card .c-btns button {
+    flex:1; min-width:120px;
+    text-align:center;
+    background:linear-gradient(135deg,#ffb6c1,#ff8fab);
+    color:#fff; font-weight:800; font-size:0.82rem;
+    padding:10px 12px; border-radius:14px;
+    border:2px solid #fff;
+    box-shadow:0 4px 0 rgba(255,143,171,0.45);
+    transition:transform .1s;
+    font-family:inherit;
+    cursor:pointer;
+  }
+  .clinic-card .c-btns button:active { transform:translateY(2px); }
+  .clinic-card .c-btns button.alt {
+    background:linear-gradient(135deg,#b8e0d2,#8ecdb8);
+    box-shadow:0 4px 0 rgba(142,205,184,0.5);
+  }
+
+  .emergency-grid {
+    display:grid; grid-template-columns:1fr; gap:12px; margin-top:8px;
+  }
+  .emergency-card {
+    background:linear-gradient(160deg,#fff5f5,#ffe4e4);
+    border:3px solid #ffb3b3;
+    border-radius:20px;
+    padding:16px;
+    box-shadow:0 5px 0 #ffcccc, 0 8px 18px rgba(255,179,179,0.25);
+  }
+  .emergency-card .e-tag {
+    display:inline-block;
+    background:#ff6b6b; color:#fff;
+    font-size:0.68rem; font-weight:800; letter-spacing:1px;
+    padding:3px 10px; border-radius:20px; margin-bottom:8px;
+    text-transform:uppercase;
+  }
+  .emergency-card .e-tag.blue { background:#6bb8ff; }
+  .emergency-card .e-name {
+    font-size:1.05rem; font-weight:800; color:#c0392b; margin-bottom:4px;
+  }
+  .emergency-card .e-name.blue { color:#2a6fb5; }
+  .emergency-card .e-number {
+    font-size:2.2rem; font-weight:900; color:#c0392b; margin:6px 0;
+    letter-spacing:1px;
+  }
+  .emergency-card .e-number.blue { color:#2a6fb5; }
+  .emergency-card .e-desc {
+    font-size:0.85rem; color:#6a4a4a; line-height:1.5;
+    font-weight:600;
+  }
+  .emergency-note {
+    font-size:0.82rem; color:#8a5a6a; font-weight:700;
+    margin-top:14px; line-height:1.5;
+    padding:10px 12px; background:rgba(255,255,255,0.7);
+    border-radius:12px; border:2px dashed #ffb6c1;
+  }
+  .emergency-card button.e-call {
+    display:inline-block; margin-top:10px;
+    background:linear-gradient(135deg,#ff6b6b,#e04848);
+    color:#fff; font-weight:800; font-size:0.88rem;
+    padding:10px 22px; border-radius:30px;
+    border:2px solid #fff;
+    box-shadow:0 4px 0 rgba(224,72,72,0.45);
+    font-family:inherit; cursor:pointer;
+  }
+  .emergency-card button.e-call.blue {
+    background:linear-gradient(135deg,#6bb8ff,#4a9ae8);
+    box-shadow:0 4px 0 rgba(74,154,232,0.45);
+  }
+
+  .ending {
+    text-align:center;
+    background:linear-gradient(180deg, rgba(255,240,245,0.95), rgba(255,255,255,0.82));
+    border:3px solid #ffd6e0;
+  }
+  .ending .end-teddy {
+    font-size:3.6rem; display:inline-block;
+    animation:teddyHug 2.6s infinite ease-in-out;
+    filter:drop-shadow(0 6px 12px rgba(255,143,171,0.35));
+    margin-bottom:8px;
+  }
+  @keyframes teddyHug {
+    0%,100% { transform:scale(1) rotate(-3deg); }
+    50% { transform:scale(1.08) rotate(3deg); }
+  }
+  .ending h2 { color:#d95d80; }
+  .ending .important {
+    font-size:1.15rem; font-weight:800; color:#d95d80;
+    margin:10px 0;
+  }
+  .ending .end-msg {
+    font-size:0.95rem; line-height:1.7; color:#5a4a55;
+    margin:6px 0 14px;
+  }
+  .ending .made-by {
+    font-size:0.82rem; font-weight:700; color:#a07a88;
+    margin-top:14px;
+  }
+
+  .heart-trail {
+    position:fixed; pointer-events:none; font-size:1.1rem;
+    animation:heartUp 1s ease-out forwards; z-index:9999;
+  }
+  @keyframes heartUp {
+    0% { transform:translate(-50%,-50%) scale(1); opacity:1; }
+    100% { transform:translate(-50%,-120%) scale(1.8); opacity:0; }
+  }
+
+  .popup-overlay {
+    position:fixed; inset:0; z-index:3000;
+    background:rgba(90,60,80,0.55);
+    display:none; align-items:center; justify-content:center;
+    padding:20px; backdrop-filter:blur(4px);
+  }
+  .popup-overlay.show { display:flex; animation:fadeIn .25s; }
+  .popup-card {
+    background:linear-gradient(160deg,#fff,#fff5f8);
+    border:4px solid #ffb6c1;
+    border-radius:24px;
+    padding:22px 20px;
+    max-width:340px; width:100%;
+    box-shadow:0 20px 50px rgba(255,143,171,0.45);
+    animation:popIn .35s;
+    text-align:center;
+  }
+  @keyframes popIn {
+    from { transform:scale(0.7); opacity:0; }
+    to { transform:scale(1); opacity:1; }
+  }
+  .popup-card .p-emoji { font-size:2.8rem; margin-bottom:8px; }
+  .popup-card .p-title {
+    font-size:1.1rem; font-weight:800; color:#d95d80;
+    margin-bottom:8px;
+  }
+  .popup-card .p-info {
+    font-size:0.9rem; color:#5a4a55; line-height:1.6;
+    margin-bottom:14px; font-weight:600;
+    background:rgba(255,240,245,0.7);
+    padding:10px 12px; border-radius:12px;
+    text-align:left;
+    word-break:break-word;
+  }
+  .popup-card .p-btns {
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .popup-card .p-btns a,
+  .popup-card .p-btns button {
+    display:block; width:100%;
+    text-decoration:none;
+    font-family:inherit; font-weight:800; font-size:0.95rem;
+    padding:12px 16px; border-radius:30px;
+    border:3px solid #fff;
+    cursor:pointer;
+    transition:transform .1s;
+  }
+  .popup-card .p-btns a.primary,
+  .popup-card .p-btns button.primary {
+    background:linear-gradient(135deg,#ffb6c1,#ff8fab);
+    color:#fff;
+    box-shadow:0 5px 0 rgba(255,143,171,0.45);
+  }
+  .popup-card .p-btns a.primary:active,
+  .popup-card .p-btns button.primary:active {
+    transform:translateY(3px); box-shadow:0 1px 0 rgba(255,143,171,0.45);
+  }
+  .popup-card .p-btns a.green,
+  .popup-card .p-btns button.green {
+    background:linear-gradient(135deg,#b8e0d2,#8ecdb8);
+    color:#fff;
+    box-shadow:0 5px 0 rgba(142,205,184,0.5);
+  }
+  .popup-card .p-btns a.red,
+  .popup-card .p-btns button.red {
+    background:linear-gradient(135deg,#ff6b6b,#e04848);
+    color:#fff;
+    box-shadow:0 5px 0 rgba(224,72,72,0.45);
+  }
+  .popup-card .p-btns a.blue,
+  .popup-card .p-btns button.blue {
+    background:linear-gradient(135deg,#6bb8ff,#4a9ae8);
+    color:#fff;
+    box-shadow:0 5px 0 rgba(74,154,232,0.45);
+  }
+  .popup-card .p-btns button.close {
+    background:#f0e5ec;
+    color:#8a7582;
+    box-shadow:0 4px 0 rgba(200,180,195,0.5);
+  }
+  .popup-card .p-btns button.close:active {
+    transform:translateY(3px); box-shadow:0 1px 0 rgba(200,180,195,0.5);
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-decor">
+  <div class="fairy-lights">
+    <span>✨</span><span>🌟</span><span>✨</span><span>🌟</span>
+    <span>✨</span><span>🌟</span><span>✨</span><span>🌟</span>
+    <span>✨</span><span>🌟</span><span>✨</span><span>🌟</span>
+  </div>
+  <div class="floaty" style="top:12%; left:8%; font-size:1.2rem;">🌸</div>
+  <div class="floaty" style="top:22%; right:10%; font-size:1.1rem; animation-delay:2s;">💕</div>
+  <div class="floaty" style="top:40%; left:6%; font-size:1rem; animation-delay:4s;">🌷</div>
+  <div class="floaty" style="top:58%; right:8%; font-size:1.2rem; animation-delay:1s;">💖</div>
+  <div class="floaty" style="top:75%; left:12%; font-size:1rem; animation-delay:3s;">🌼</div>
+  <div class="floaty" style="top:88%; right:14%; font-size:1.1rem; animation-delay:5s;">💗</div>
+</div>
+
+<div class="top-bar">
+  <button class="back-btn" onclick="location.href='index.html'">⬅ Back</button>
+  <div class="care-badge">🩺 Care Corner</div>
+</div>
+
+<div class="section hero">
+  <div class="teddy">🧸</div>
+  <h1>🩺 Haley's Care Corner</h1>
+  <div class="subtitle">A little space to take care of you.</div>
+  <div class="reminder">
+    A little reminder that you matter, Haley. 🌷
+  </div>
+  <div class="first-aid">🩹</div>
+</div>
+
+<div class="section">
+  <h2>💌 A little note from Naman</h2>
+  <div class="note-box">
+Hey Haley,
+
+I know not every day feels easy, and sometimes things can get overwhelming.
+
+Please remember that you deserve care, patience and kindness too. Take breaks when you need them, listen to your body, and never feel like asking for help is a weakness.
+
+You don't have to figure everything out at once.
+
+Take care of yourself, Drama Queen.
+    <span class="signature">— Naman 🫂</span>
+  </div>
+</div>
+
+<div class="section">
+  <h2>🌷 Daily Self-Care Reminders</h2>
+  <div class="reminder-grid">
+    <div class="reminder-card">
+      <span class="rc-icon">💧</span>
+      <div class="rc-title">Drink water</div>
+      <div class="rc-desc">Keep yourself hydrated.</div>
+    </div>
+    <div class="reminder-card">
+      <span class="rc-icon">😴</span>
+      <div class="rc-title">Get some rest</div>
+      <div class="rc-desc">Rest is productive too.</div>
+    </div>
+    <div class="reminder-card">
+      <span class="rc-icon">🍎</span>
+      <div class="rc-title">Eat regularly</div>
+      <div class="rc-desc">Give your body nourishment.</div>
+    </div>
+    <div class="reminder-card">
+      <span class="rc-icon">🩺</span>
+      <div class="rc-title">Listen to your body</div>
+      <div class="rc-desc">Don't ignore concerning symptoms.</div>
+    </div>
+    <div class="reminder-card">
+      <span class="rc-icon">🌻</span>
+      <div class="rc-title">Be kind to yourself</div>
+      <div class="rc-desc">You deserve kindness too.</div>
+    </div>
+    <div class="reminder-card">
+      <span class="rc-icon">🫂</span>
+      <div class="rc-title">Talk to someone</div>
+      <div class="rc-desc">You deserve to be heard.</div>
+    </div>
+  </div>
+</div>
+<div class="section">
+  <h2>💭 How are you feeling today?</h2>
+  <p style="font-size:0.88rem;color:#8a7582;font-weight:600;">
+    Just a tiny check-in. Nothing is saved or shared. 🤍
+  </p>
+  <div class="mood-row" id="moodRow">
+    <button class="mood-btn" data-mood="happy">
+      <span class="m-emoji">😊</span>
+      <span class="m-label">Happy</span>
+    </button>
+    <button class="mood-btn" data-mood="okay">
+      <span class="m-emoji">🙂</span>
+      <span class="m-label">Okay</span>
+    </button>
+    <button class="mood-btn" data-mood="tired">
+      <span class="m-emoji">😴</span>
+      <span class="m-label">Tired</span>
+    </button>
+    <button class="mood-btn" data-mood="low">
+      <span class="m-emoji">🥺</span>
+      <span class="m-label">Not feeling great</span>
+    </button>
+  </div>
+  <div class="mood-msg" id="moodMsg"></div>
+</div>
+
+<!-- ===== NEARBY MEDICAL HELP ===== -->
+<div class="section">
+  <h2>🏥 A little help nearby</h2>
+  <p style="font-size:0.88rem;color:#8a7582;font-weight:600;margin-bottom:6px;">
+    Verified medical providers in your area. Please confirm details before visiting.
+  </p>
+
+  <!-- Clinic 1 -->
+  <div class="clinic-card">
+    <h3>🏥 Midwest Medical Clinic</h3>
+    <div class="c-info">
+      <b>Address:</b> Davenport, Iowa<br>
+      <b>Phone:</b> +1 563-499-5466<br>
+      <b>Hours:</b> Mon–Fri 8:00 AM – 5:00 PM (Sat–Sun Closed)
+    </div>
+    <div class="c-btns">
+      <button onclick="openDirections('Midwest Medical Clinic', 'Davenport, Iowa', 'https://share.google/0xmpA9P1KsaHPPLoK')">📍 Directions</button>
+      <button class="alt" onclick="openCall('Midwest Medical Clinic', '+1 563-499-5466')">📞 Call</button>
+    </div>
+  </div>
+
+  <!-- Clinic 2 -->
+  <div class="clinic-card">
+    <h3>🏥 Waterford Family Medicine — Dr. Tammy Wells, MD</h3>
+    <div class="c-info">
+      <b>Address:</b> 1820 E 54th St, Suite B, Davenport, IA 52807<br>
+      <b>Phone:</b> +1 563-355-9990<br>
+      <b>Hours:</b> Mon–Fri 7:00 AM – 5:00 PM (Mon till 7 PM), Sat–Sun Closed
+    </div>
+    <div class="c-btns">
+      <button onclick="openDirections('Waterford Family Medicine', '1820 E 54th St, Suite B, Davenport, IA 52807', 'https://share.google/t2yyv9PZk9oaBekTk')">📍 Directions</button>
+      <button class="alt" onclick="openCall('Waterford Family Medicine', '+1 563-355-9990')">📞 Call</button>
+    </div>
+  </div>
+
+  <!-- Clinic 3 -->
+  <div class="clinic-card">
+    <h3>🏥 Community Health Care, Inc.</h3>
+    <div class="c-info">
+      <b>Address:</b> 101 W 2nd St, Davenport, IA 52801<br>
+      <b>Phone:</b> +1 563-322-2855<br>
+      <b>Hours:</b> Mon–Fri 7:30 AM – 5:00 PM (Sat–Sun Closed)<br>
+      <b>Website:</b> chcqca.org
+    </div>
+    <div class="c-btns">
+      <button onclick="openDirections('Community Health Care', '101 W 2nd St, Davenport, IA 52801', 'https://share.google/mSs6lCPt33H7JthmJ')">📍 Directions</button>
+      <button class="alt" onclick="openCall('Community Health Care', '+1 563-322-2855')">📞 Call</button>
+    </div>
+  </div>
+
+</div>
+<div class="section">
+  <h2>🚨 Emergency & Support</h2>
+  <p style="font-size:0.88rem;color:#8a7582;font-weight:600;">
+    For immediate help in the United States.
+  </p>
+  <div class="emergency-grid">
+
+    <div class="emergency-card">
+      <span class="e-tag">Emergency</span>
+      <div class="e-name">Emergency Services</div>
+      <div class="e-number">911</div>
+      <div class="e-desc">
+        For immediate medical emergencies, police or fire assistance.
+      </div>
+      <button class="e-call" onclick="openCall('Emergency Services', '911')">📞 Call 911</button>
+    </div>
+
+    <div class="emergency-card">
+      <span class="e-tag blue">24/7</span>
+      <div class="e-name blue">988 Lifeline</div>
+      <div class="e-number blue">988</div>
+      <div class="e-desc">
+        Call or text for mental health crisis support in the United States.
+      </div>
+      <button class="e-call blue" onclick="openCall('988 Lifeline', '988')">📞 Call 988</button>
+    </div>
+
+  </div>
+  <div class="emergency-note">
+    For immediate physical danger or medical emergencies, use 911.
+  </div>
+</div>
+
+<div class="section ending">
+  <div class="end-teddy">🧸</div>
+  <h2>One last reminder... 🌷</h2>
+  <div class="important">You're important, Haley.</div>
+  <div class="end-msg">
+    Please take care of yourself.<br>
+    You deserve all the kindness you give to others.
+  </div>
+  <div class="made-by">Made with care by Naman 🫂</div>
+</div>
+
+<!-- ===== POPUP OVERLAY ===== -->
+<div class="popup-overlay" id="popupOverlay">
+  <div class="popup-card" id="popupCard">
+    <div class="p-emoji" id="popupEmoji">📞</div>
+    <div class="p-title" id="popupTitle">Title</div>
+    <div class="p-info" id="popupInfo">Info</div>
+    <div class="p-btns" id="popupBtns"></div>
+  </div>
+</div>
+<script>
+// ===== SNOW =====
+for (let i = 0; i < 22; i++) {
+  const s = document.createElement("div");
+  s.className = "snow";
+  s.textContent = ["❄","❅","❆","•","✦"][Math.floor(Math.random()*5)];
+  s.style.left = Math.random()*100 + "vw";
+  s.style.animationDuration = (Math.random()*8+6) + "s";
+  s.style.animationDelay = Math.random()*5 + "s";
+  s.style.fontSize = (Math.random()*0.7+0.45) + "rem";
+  document.body.appendChild(s);
+}
+
+// ===== HEART TRAIL =====
+document.addEventListener("pointerdown", (e) => {
+  const h = document.createElement("div");
+  h.className = "heart-trail";
+  h.textContent = ["💕","🌸","💗","✨","🌷","🤍"][Math.floor(Math.random()*6)];
+  h.style.left = e.clientX + "px";
+  h.style.top = e.clientY + "px";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 900);
+});
+
+// ===== MOOD CHECK-IN =====
+const moodMessages = {
+  happy: "That's wonderful, Haley! 🌟 Keep holding onto that feeling. You deserve every bit of it. 💕",
+  okay: "Okay is okay. 🤍 You don't have to be amazing every single day — just being here counts.",
+  tired: "Rest, Haley. 😴 You don't have to earn rest. You deserve it just because you're human. 🌙",
+  low: "I'm sorry it feels heavy right now. 🥺 You're not alone. Take it one small step at a time — and maybe reach out to someone you trust. I'm here. 🫂"
+};
+
+const moodRow = document.getElementById("moodRow");
+const moodMsg = document.getElementById("moodMsg");
+
+moodRow.querySelectorAll(".mood-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    moodRow.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("selected"));
+    btn.classList.add("selected");
+    const mood = btn.dataset.mood;
+    moodMsg.textContent = moodMessages[mood] || "";
+    moodMsg.classList.add("show");
+    if (navigator.vibrate) navigator.vibrate(40);
+  });
+});
+
+// ===== POPUP SYSTEM =====
+const popupOverlay = document.getElementById("popupOverlay");
+const popupEmoji = document.getElementById("popupEmoji");
+const popupTitle = document.getElementById("popupTitle");
+const popupInfo = document.getElementById("popupInfo");
+const popupBtns = document.getElementById("popupBtns");
+
+function showPopup(emoji, title, info, buttons) {
+  popupEmoji.textContent = emoji;
+  popupTitle.textContent = title;
+  popupInfo.textContent = info;
+  popupBtns.innerHTML = "";
+  buttons.forEach(b => {
+    const el = document.createElement(b.href ? "a" : "button");
+    el.className = b.className || "primary";
+    if (b.href) {
+      el.href = b.href;
+      el.target = "_blank";
+      el.rel = "noopener";
+    }
+    el.textContent = b.text;
+    if (b.onClick) el.addEventListener("click", b.onClick);
+    popupBtns.appendChild(el);
+  });
+  popupOverlay.classList.add("show");
+  if (navigator.vibrate) navigator.vibrate(40);
+}
+
+function closePopup() {
+  popupOverlay.classList.remove("show");
+}
+
+popupOverlay.addEventListener("click", (e) => {
+  if (e.target === popupOverlay) closePopup();
+});
+
+// ===== COPY TO CLIPBOARD =====
+function copyText(text, label) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      alert(label + " copied: " + text);
+    }).catch(() => {
+      fallbackCopy(text, label);
+    });
+  } else {
+    fallbackCopy(text, label);
+  }
+}
+function fallbackCopy(text, label) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.left = "-9999px";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    alert(label + " copied: " + text);
+  } catch(e) {
+    alert("Copy failed. Value: " + text);
+  }
+  document.body.removeChild(ta);
+}
+
+// ===== CALL BUTTON =====
+function openCall(name, number) {
+  const buttons = [
+    {
+      text: "📞 Dial " + number,
+      href: "tel:" + number.replace(/[^0-9+]/g, ""),
+      className: "primary"
+    },
+    {
+      text: "📋 Copy Number",
+      className: "green",
+      onClick: (e) => {
+        e.preventDefault();
+        copyText(number, "Number");
+      }
+    },
+    {
+      text: "Close",
+      className: "close",
+      onClick: (e) => { e.preventDefault(); closePopup(); }
+    }
+  ];
+  showPopup("📞", "Call " + name, "Phone: " + number + "\n\nTap 'Dial' to call directly, or copy the number.", buttons);
+}
+
+// ===== DIRECTIONS BUTTON =====
+function openDirections(name, address, mapLink) {
+  const mapsSearch = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(address);
+  const buttons = [
+    {
+      text: "🗺 Open in Google Maps",
+      href: mapsSearch,
+      className: "primary"
+    },
+    {
+      text: "🔗 Open Original Link",
+      href: mapLink,
+      className: "blue"
+    },
+    {
+      text: "📋 Copy Address",
+      className: "green",
+      onClick: (e) => {
+        e.preventDefault();
+        copyText(address, "Address");
+      }
+    },
+    {
+      text: "Close",
+      className: "close",
+      onClick: (e) => { e.preventDefault(); closePopup(); }
+    }
+  ];
+  showPopup("📍", name, "Address: " + address, buttons);
+}
+</script>
+
+</body>
+</html>
