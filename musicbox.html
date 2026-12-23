@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Christmas Music Box 🎵</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { min-height:100%; overflow-x:hidden; touch-action:manipulation; }
+  body {
+    font-family:'Quicksand', 'Segoe UI', 'Poppins', sans-serif;
+    background:linear-gradient(180deg,#f5e8ff 0%,#fde2e4 50%,#ffe5ec 100%);
+    color:#4a3f55; text-align:center; padding:18px 12px 80px;
+    position:relative; overflow-y:auto;
+  }
+  .snow {
+    position:fixed; top:-10px; color:#fff; pointer-events:none;
+    font-size:1rem; opacity:.85; animation:fall linear infinite; z-index:1;
+  }
+  @keyframes fall { to { transform:translateY(110vh) rotate(360deg); } }
+  .heart-trail {
+    position:fixed; pointer-events:none; font-size:1.1rem;
+    animation:heartUp 1s ease-out forwards; z-index:9999;
+  }
+  @keyframes heartUp {
+    0% { transform:translate(-50%,-50%) scale(1); opacity:1; }
+    100% { transform:translate(-50%,-120%) scale(1.8); opacity:0; }
+  }
+  .top-bar {
+    max-width:480px; margin:0 auto 10px; display:flex;
+    justify-content:space-between; align-items:center;
+  }
+  .back-btn {
+    background:linear-gradient(135deg,#ff9ec4,#ff6b9d); color:#fff;
+    border:3px solid #fff; border-radius:30px; padding:8px 16px;
+    font-family:inherit; font-weight:bold; font-size:0.88rem;
+    cursor:pointer; box-shadow:0 4px 0 rgba(255,107,157,0.4);
+  }
+  .back-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(255,107,157,0.4); }
+  .music-badge {
+    background:#fff; border:2px solid #c8a8e8; border-radius:30px;
+    padding:8px 14px; font-weight:bold; font-size:0.85rem; color:#9b6dd1;
+    box-shadow:0 3px 10px rgba(200,168,232,0.3);
+  }
+  .section {
+    position:relative; z-index:2;
+    background:rgba(255,255,255,0.9);
+    border:3px solid #e8d4f5; border-radius:26px;
+    padding:20px 16px; margin:16px auto; max-width:480px;
+    box-shadow:0 10px 30px rgba(200,168,232,0.35), 0 0 0 6px rgba(255,255,255,0.4);
+    backdrop-filter:blur(6px);
+  }
+  h2 { font-size:1.3rem; margin-bottom:10px; color:#9b6dd1; text-shadow:1px 1px 0 #fff; }
+  p { font-size:0.96rem; line-height:1.5; color:#5a4a6a; }
+  .btn {
+    font-family:inherit; font-weight:700; font-size:1rem;
+    padding:12px 24px; border:3px solid #fff; border-radius:40px;
+    cursor:pointer; margin:7px 5px; transition:transform .1s, box-shadow .1s;
+    color:#fff; background:linear-gradient(135deg,#c8a8e8,#9b6dd1);
+    box-shadow:0 5px 0 rgba(155,109,209,0.4), 0 6px 12px rgba(0,0,0,0.08);
+  }
+  .btn:active { transform:translateY(4px); box-shadow:0 1px 0 rgba(155,109,209,0.4); }
+  .btn.pink { background:linear-gradient(135deg,#ff9ec4,#ff6b9d); box-shadow:0 5px 0 rgba(255,107,157,0.4); }
+  .btn.green { background:linear-gradient(135deg,#b8e994,#7ed6a5); color:#2d5a3d; box-shadow:0 5px 0 rgba(126,214,165,0.5); }
+  .btn.yellow { background:linear-gradient(135deg,#ffe29a,#ffc94d); color:#5a4a6a; box-shadow:0 5px 0 rgba(255,201,77,0.5); }
+  .btn.blue { background:linear-gradient(135deg,#a8d8ff,#6bb8ff); color:#1f3d5c; box-shadow:0 5px 0 rgba(107,184,255,0.5); }
+  .hidden { display:none !important; }
+  .fade-in { animation:fadeIn .5s; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:translateY(0)} }
+
+  /* MUSIC BOX */
+  .music-box {
+    background:linear-gradient(135deg,#fff8e1,#ffe0b2,#ffd6e0);
+    border:5px double #c8a8e8; border-radius:24px;
+    padding:24px 18px; margin:14px auto; max-width:380px;
+    box-shadow:0 10px 25px rgba(200,168,232,0.4);
+    position:relative;
+    cursor:pointer;
+    transition:transform .15s;
+  }
+  .music-box:active { transform:scale(0.97); }
+  .music-box::before {
+    content:""; position:absolute; inset:8px;
+    border:2px dashed #c8a8e8; border-radius:16px; pointer-events:none;
+  }
+  .music-box.playing {
+    animation:boxShake 0.8s infinite alternate;
+  }
+  @keyframes boxShake {
+    from { transform:translateY(0) rotate(-1deg); }
+    to { transform:translateY(-4px) rotate(1deg); }
+  }
+  .mb-lid {
+    font-size:3rem; display:block;
+    transition:transform .4s;
+  }
+  .music-box.playing .mb-lid {
+    transform:translateY(-12px) rotate(-10deg);
+  }
+  .mb-body {
+    font-size:6rem; margin:8px 0;
+    filter:drop-shadow(0 8px 12px rgba(180,100,40,0.3));
+  }
+  .mb-note {
+    position:absolute;
+    font-size:1.8rem; pointer-events:none;
+    animation:noteFloat 3s infinite;
+    z-index:10;
+    color:#9b6dd1;
+  }
+  @keyframes noteFloat {
+    0% { transform:translateY(0) rotate(0deg); opacity:0; }
+    20% { opacity:1; }
+    100% { transform:translateY(-80px) rotate(20deg); opacity:0; }
+  }
+
+  /* TRACK INFO */
+  .track-info {
+    background:rgba(255,255,255,0.85);
+    border-radius:16px; padding:14px 16px; margin:14px 0;
+    text-align:center;
+  }
+  .track-info .t-name {
+    font-weight:bold; color:#9b6dd1; font-size:1.05rem;
+    margin-bottom:4px;
+  }
+  .track-info .t-artist {
+    font-size:0.85rem; color:#8a7a9a;
+  }
+  .track-info .t-message {
+    font-size:0.85rem; color:#5a4a6a; margin-top:10px;
+    line-height:1.5; font-style:italic;
+  }
+
+  /* TRACK LIST */
+  .track-list {
+    display:flex; flex-direction:column; gap:8px; margin:14px 0;
+  }
+  .track-btn {
+    background:linear-gradient(135deg,#fff,#fff5f8);
+    border:3px solid #c8a8e8; border-radius:14px;
+    padding:12px 14px; cursor:pointer;
+    font-family:inherit; font-weight:bold;
+    font-size:0.9rem; color:#5a4a6a;
+    text-align:left;
+    display:flex; align-items:center; gap:10px;
+    box-shadow:0 4px 0 #c8a8e8;
+    transition:transform .1s;
+  }
+  .track-btn:active { transform:translateY(3px); box-shadow:0 1px 0 #c8a8e8; }
+  .track-btn.active {
+    border-color:#7ed6a5; background:linear-gradient(135deg,#e8fbe8,#d4f5d4);
+    box-shadow:0 4px 0 #7ed6a5;
+  }
+  .track-btn .t-emoji { font-size:1.6rem; }
+  .track-btn .t-title { flex:1; }
+  .track-btn .t-play { color:#9b6dd1; font-size:1.2rem; }
+
+  /* MESSAGE BOX */
+  .message-box {
+    background:rgba(255,240,245,0.8);
+    border-left:4px solid #ff6b9d;
+    border-radius:12px; padding:14px 16px;
+    margin:14px 0; text-align:left;
+    font-size:0.88rem; color:#5a4a6a;
+    line-height:1.6; white-space:pre-line;
+  }
+  .message-box strong { color:#ff6b9d; }
+
+  /* NOW PLAYING */
+  .now-playing {
+    background:linear-gradient(135deg,#f5e8ff,#e8d4f5);
+    border:3px solid #c8a8e8;
+    border-radius:16px; padding:14px;
+    margin:14px 0;
+    text-align:center;
+  }
+  .now-playing .np-label {
+    font-size:0.7rem; font-weight:bold;
+    color:#9b6dd1; letter-spacing:2px;
+    text-transform:uppercase; margin-bottom:6px;
+  }
+  .now-playing .np-title {
+    font-size:1.1rem; font-weight:bold;
+    color:#5a4a6a; margin-bottom:4px;
+  }
+  .now-playing .np-artist {
+    font-size:0.85rem; color:#8a7a9a;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button class="back-btn" onclick="location.href='index.html'">⬅ Back</button>
+  <div class="music-badge">🎵 Music Box</div>
+</div>
+
+<!-- STEP 1: INTRO -->
+<div class="section" id="stepIntro">
+  <h2>🎵 Christmas Music Box</h2>
+  <p style="margin-bottom:10px;">A magical music box. A collection of songs. Each one reminds me of you. Tap the box to start, then choose a song. 💕</p>
+  <div class="music-box" id="introBox">
+    <span class="mb-lid">🎁</span>
+    <div class="mb-body">🎵</div>
+  </div>
+  <p style="font-weight:bold;color:#9b6dd1;">Tap the box to open it ✨</p>
+</div>
+
+<!-- STEP 2: MAIN MUSIC BOX -->
+<div class="section hidden" id="stepBox">
+  <h2>🎵 Your Music Box</h2>
+  <div class="music-box" id="mainBox">
+    <span class="mb-lid">🎁</span>
+    <div class="mb-body">🎵</div>
+  </div>
+  <div class="now-playing hidden" id="nowPlaying">
+    <div class="np-label">♪ Now Playing ♪</div>
+    <div class="np-title" id="npTitle">Song Name</div>
+    <div class="np-artist" id="npArtist">Artist</div>
+  </div>
+  <div class="track-list" id="trackList"></div>
+  <div class="message-box" id="messageBox" style="display:none;"></div>
+</div>
+
+<!-- STEP 3: FINAL -->
+<div class="section hidden" id="stepFinal">
+  <h2>💕 The Last Note</h2>
+  <div class="message-box">
+<strong>You've listened to all the songs.</strong>
+
+Each song is a memory. Each melody is a feeling. Each beat is a moment.
+
+The music box plays them all.
+
+But the song that matters most — the one that's always playing in my heart — is the one about you.
+
+You are the melody. You are the rhythm. You are the harmony.
+
+You are the music.
+
+Thank you for being you. Thank you for being the soundtrack of my life.
+
+With all my heart,
+Your Favorite Person 😏💕</div>
+  <button class="btn green" id="replayBtn">Play Again 🔄</button>
+  <button class="btn blue" onclick="location.href='index.html'">Back to Home 🏠</button>
+</div>
+
+<script>
+// ===== TRACKS =====
+const tracks = [
+  {
+    emoji: "🎄",
+    title: "Christmas in My Heart",
+    artist: "The North Pole Orchestra",
+    note: "Because you make every day feel like Christmas morning.",
+    color: "#ff6b9d"
+  },
+  {
+    emoji: "💕",
+    title: "Drama Queen Forever",
+    artist: "Naman & The Elves",
+    note: "The official anthem. Every word is true. Every note is you.",
+    color: "#c8a8e8"
+  },
+  {
+    emoji: "🌟",
+    title: "You Are My Sunshine",
+    artist: "Darla's Choir",
+    note: "Darla sings this every time you walk into the room. She told me.",
+    color: "#ffd93d"
+  },
+  {
+    emoji: "🍪",
+    title: "Cookie Dreams",
+    artist: "Chubzz & The Guinea Pigs",
+    note: "Because every song is better with cookies. Every cookie is better with you.",
+    color: "#e0a030"
+  },
+  {
+    emoji: "🎁",
+    title: "The Gift of You",
+    artist: "Santa's Secret Choir",
+    note: "The best gift I ever received was you. Every day since then has been Christmas.",
+    color: "#ff9ec4"
+  },
+  {
+    emoji: "🦄",
+    title: "Unicorn Magic",
+    artist: "The Sparkle Band",
+    note: "Because you are magical. And you make everyone around you magical too.",
+    color: "#9b6dd1"
+  },
+  {
+    emoji: "🌈",
+    title: "Rainbow After the Storm",
+    artist: "Darla & Chubzz",
+    note: "Even on bad days, you find a way to make it beautiful. That's your superpower.",
+    color: "#7ed6a5"
+  },
+  {
+    emoji: "💖",
+    title: "Best Friends Forever",
+    artist: "The North Pole Choir",
+    note: "This one is our song. It always has been. It always will be.",
+    color: "#ff4d6d"
+  }
+];
+
+// ===== WEB AUDIO — SIMPLE MELODY =====
+let audioCtx = null;
+let isPlaying = false;
+let currentTrackIdx = -1;
+let melodyInterval = null;
+
+const melodies = {
+  0: [523, 659, 784, 659, 523, 659, 784, 1047], // C E G E C E G C (higher)
+  1: [587, 659, 784, 659, 587, 659, 784, 880],
+  2: [523, 587, 659, 784, 880, 784, 659, 587],
+  3: [392, 523, 659, 523, 392, 523, 659, 784],
+  4: [523, 659, 784, 880, 1047, 880, 784, 659],
+  5: [784, 880, 1047, 880, 784, 880, 1047, 1175],
+  6: [440, 523, 659, 523, 440, 523, 659, 784],
+  7: [523, 659, 784, 1047, 784, 659, 523, 659]
+};
+
+function playMelody(trackIdx) {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+
+  const notes = melodies[trackIdx] || melodies[0];
+  let idx = 0;
+
+  const playNote = () => {
+    if (!isPlaying) return;
+    const freq = notes[idx % notes.length];
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.15, audioCtx.currentTime + 0.05);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.4);
+    osc.start(audioCtx.currentTime);
+    osc.stop(audioCtx.currentTime + 0.45);
+    idx++;
+    melodyInterval = setTimeout(playNote, 500);
+  };
+  playNote();
+}
+
+function stopMelody() {
+  isPlaying = false;
+  if (melodyInterval) {
+    clearTimeout(melodyInterval);
+    melodyInterval = null;
+  }
+}
+
+// ===== INTRO BOX =====
+document.getElementById("introBox").addEventListener("click", () => {
+  document.getElementById("stepIntro").classList.add("hidden");
+  document.getElementById("stepBox").classList.remove("hidden");
+  document.getElementById("stepBox").classList.add("fade-in");
+  document.getElementById("stepBox").scrollIntoView({behavior:"smooth", block:"center"});
+  renderTracks();
+  if (navigator.vibrate) navigator.vibrate(50);
+});
+
+// ===== RENDER TRACK LIST =====
+let listened = new Set();
+const trackList = document.getElementById("trackList");
+
+function renderTracks() {
+  trackList.innerHTML = "";
+  tracks.forEach((t, i) => {
+    const btn = document.createElement("button");
+    btn.className = "track-btn" + (i === currentTrackIdx ? " active" : "");
+    btn.dataset.idx = i;
+    btn.innerHTML = `
+      <span class="t-emoji">${t.emoji}</span>
+      <span class="t-title">${t.title}</span>
+      <span class="t-play">${i === currentTrackIdx && isPlaying ? "⏸" : "▶"}</span>
+    `;
+    btn.addEventListener("click", () => playTrack(i));
+    trackList.appendChild(btn);
+  });
+}
+
+function playTrack(idx) {
+  // If same track is playing, stop it
+  if (idx === currentTrackIdx && isPlaying) {
+    stopMelody();
+    isPlaying = false;
+    currentTrackIdx = -1;
+    document.getElementById("mainBox").classList.remove("playing");
+    document.getElementById("nowPlaying").classList.add("hidden");
+    document.getElementById("messageBox").style.display = "none";
+    renderTracks();
+    return;
+  }
+
+  stopMelody();
+  isPlaying = true;
+  currentTrackIdx = idx;
+  const t = tracks[idx];
+
+  document.getElementById("mainBox").classList.add("playing");
+  document.getElementById("nowPlaying").classList.remove("hidden");
+  document.getElementById("npTitle").textContent = t.emoji + " " + t.title;
+  document.getElementById("npArtist").textContent = t.artist;
+
+  // Message
+  const mb = document.getElementById("messageBox");
+  mb.style.display = "block";
+  mb.innerHTML = `<strong>Why this song:</strong>\n${t.note}`;
+
+  // Show floating notes
+  spawnNotes();
+
+  // Play melody
+  playMelody(idx);
+
+  // Mark as listened
+  listened.add(idx);
+  renderTracks();
+  if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
+
+  // If all tracks listened, show final
+  if (listened.size === tracks.length) {
+    setTimeout(() => {
+      document.getElementById("stepBox").classList.add("hidden");
+      document.getElementById("stepFinal").classList.remove("hidden");
+      document.getElementById("stepFinal").classList.add("fade-in");
+      document.getElementById("stepFinal").scrollIntoView({behavior:"smooth", block:"center"});
+    }, 4000);
+  }
+}
+
+// ===== FLOATING NOTES =====
+function spawnNotes() {
+  const box = document.getElementById("mainBox");
+  for (let i = 0; i < 8; i++) {
+    setTimeout(() => {
+      const note = document.createElement("div");
+      note.className = "mb-note";
+      note.textContent = ["♪","♫","♬","🎵","🎶"][Math.floor(Math.random()*5)];
+      note.style.left = (Math.random()*70 + 15) + "%";
+      note.style.top = "40%";
+      box.appendChild(note);
+      setTimeout(() => note.remove(), 3000);
+    }, i * 350);
+  }
+}
+
+// ===== REPLAY =====
+document.getElementById("replayBtn").addEventListener("click", () => {
+  stopMelody();
+  isPlaying = false;
+  currentTrackIdx = -1;
+  listened.clear();
+  document.getElementById("stepFinal").classList.add("hidden");
+  document.getElementById("stepIntro").classList.remove("hidden");
+  document.getElementById("stepIntro").classList.add("fade-in");
+  document.getElementById("mainBox").classList.remove("playing");
+  document.getElementById("nowPlaying").classList.add("hidden");
+  document.getElementById("messageBox").style.display = "none";
+  window.scrollTo({top: 0, behavior: "smooth"});
+});
+
+// ===== SNOW =====
+for (let i = 0; i < 25; i++) {
+  const s = document.createElement("div");
+  s.className = "snow";
+  s.textContent = ["❄","❅","❆","•","✦"][Math.floor(Math.random()*5)];
+  s.style.left = Math.random()*100 + "vw";
+  s.style.animationDuration = (Math.random()*8+6) + "s";
+  s.style.animationDelay = Math.random()*5 + "s";
+  s.style.fontSize = (Math.random()*0.7+0.45) + "rem";
+  document.body.appendChild(s);
+}
+
+// ===== HEART TRAIL =====
+document.addEventListener("pointerdown", (e) => {
+  const h = document.createElement("div");
+  h.className = "heart-trail";
+  h.textContent = ["✨","💫","⭐","🌟","💕","🎵"][Math.floor(Math.random()*6)];
+  h.style.left = e.clientX + "px";
+  h.style.top = e.clientY + "px";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 900);
+});
+</script>
+
+</body>
+</html>
