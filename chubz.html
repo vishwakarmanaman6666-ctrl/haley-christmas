@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Chubzz Simulator 🐹</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { min-height:100%; overflow-x:hidden; touch-action:manipulation; }
+  body {
+    font-family:'Comic Sans MS', 'Segoe UI', cursive, sans-serif;
+    background:linear-gradient(180deg,#fde2e4 0%,#e2f0cb 35%,#c8e7ff 70%,#ffe5ec 100%);
+    color:#4a3f55; text-align:center; padding:16px 12px 80px;
+    position:relative; overflow-y:auto;
+  }
+  h1 { font-size:1.5rem; color:#ff6b9d; text-shadow:2px 2px 0 #fff; margin-bottom:6px; }
+  .sub { font-size:0.88rem; color:#8a7a9a; margin-bottom:12px; }
+  .back-btn {
+    position:fixed; top:12px; left:12px;
+    background:linear-gradient(135deg,#ff9ec4,#ff6b9d); color:#fff;
+    border:3px solid #fff; border-radius:30px; padding:6px 14px;
+    font-family:inherit; font-weight:bold; font-size:0.8rem;
+    cursor:pointer; box-shadow:0 4px 0 rgba(255,107,157,0.4); z-index:100;
+  }
+  .back-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(255,107,157,0.4); }
+  .pet-stage {
+    max-width:440px; margin:0 auto;
+    background:rgba(255,255,255,0.7);
+    border:3px solid #ffd6e0; border-radius:26px;
+    padding:18px 14px;
+    box-shadow:0 10px 30px rgba(255,182,193,0.35);
+  }
+  .pet-avatar {
+    font-size:6rem; margin:6px 0;
+    display:inline-block;
+    transition:transform .3s;
+    filter:drop-shadow(0 6px 12px rgba(255,107,157,0.3));
+    animation:idleBob 2s ease-in-out infinite;
+  }
+  @keyframes idleBob {
+    0%,100% { transform:translateY(0) rotate(0); }
+    50% { transform:translateY(-5px) rotate(2deg); }
+  }
+  .pet-avatar.happy { animation:happyJump .6s; }
+  @keyframes happyJump {
+    0%,100% { transform:translateY(0) scale(1); }
+    30% { transform:translateY(-20px) scale(1.1) rotate(-8deg); }
+    60% { transform:translateY(-10px) scale(1.05) rotate(8deg); }
+  }
+  .pet-avatar.eat { animation:eatAnim .5s; }
+  @keyframes eatAnim {
+    0%,100% { transform:scale(1); }
+    30% { transform:scale(1.15) rotate(-5deg); }
+    60% { transform:scale(0.95) rotate(5deg); }
+  }
+  .pet-avatar.sleep { animation:sleepAnim 2s ease-in-out infinite; }
+  @keyframes sleepAnim {
+    0%,100% { transform:translateY(0) rotate(0); }
+    50% { transform:translateY(-3px) rotate(-4deg); }
+  }
+  .pet-avatar.angry { animation:angryShake .4s; }
+  @keyframes angryShake {
+    0%,100% { transform:translateX(0); }
+    25% { transform:translateX(-8px) rotate(-5deg); }
+    75% { transform:translateX(8px) rotate(5deg); }
+  }
+  .pet-name { font-size:1.2rem; font-weight:bold; color:#ff6b9d; margin-bottom:6px; }
+  .pet-mood-tag {
+    display:inline-block; background:#fff; border:2px solid #ffb6c1;
+    border-radius:20px; padding:4px 14px;
+    font-size:0.82rem; font-weight:bold; color:#ff6b9d; margin-bottom:10px;
+  }
+  .meters {
+    background:#fff; border:2px solid #ffd6e0;
+    border-radius:16px; padding:10px 12px; margin:10px 0;
+  }
+  .meter-row { display:flex; align-items:center; gap:8px; margin:6px 0; font-size:0.78rem; font-weight:bold; }
+  .meter-label { width:72px; text-align:left; color:#5a4a6a; }
+  .meter-bar {
+    flex:1; height:12px; background:#ffe5ec; border-radius:8px;
+    overflow:hidden; border:1px solid #ffb6c1;
+  }
+  .meter-fill { height:100%; border-radius:8px; transition:width .5s ease; }
+  .fill-hunger { background:linear-gradient(90deg,#ffd93d,#ff9f1c); }
+  .fill-happy  { background:linear-gradient(90deg,#ff9ec4,#ff6b9d); }
+  .fill-energy { background:linear-gradient(90deg,#a8d8ff,#6bb8ff); }
+  .fill-attention { background:linear-gradient(90deg,#b8e994,#7ed6a5); }
+  .meter-value { width:36px; text-align:right; color:#ff6b9d; }
+  .chubzz-bubble {
+    background:#fff; border:3px solid #ffb6c1; border-radius:22px;
+    padding:12px 18px; font-size:0.95rem; font-weight:bold; color:#5a4a6a;
+    margin:10px 0; min-height:56px; display:flex; align-items:center;
+    justify-content:center; line-height:1.4; position:relative;
+    box-shadow:0 6px 16px rgba(255,107,157,0.2);
+  }
+  .chubzz-bubble::before {
+    content:""; position:absolute; top:-14px; left:50%; transform:translateX(-50%);
+    border:7px solid transparent; border-bottom-color:#ffb6c1;
+  }
+  .chubzz-bubble::after {
+    content:""; position:absolute; top:-9px; left:50%; transform:translateX(-50%);
+    border:7px solid transparent; border-bottom-color:#fff; z-index:1;
+  }
+  .chubzz-bubble.pop { animation:bubblePop .3s; }
+  @keyframes bubblePop {
+    from { transform:scale(0.7); opacity:0; }
+    to { transform:scale(1); opacity:1; }
+  }
+  .tab-row { display:flex; gap:6px; justify-content:center; margin:10px 0; flex-wrap:wrap; }
+  .tab-btn {
+    font-family:inherit; font-weight:bold; font-size:0.78rem;
+    padding:8px 14px; border:2px solid #ffb6c1; border-radius:20px;
+    cursor:pointer; background:#fff; color:#5a4a6a; transition:all .15s;
+  }
+  .tab-btn.active {
+    background:linear-gradient(135deg,#ffe29a,#ffc94d);
+    border-color:#fff; color:#5a4a6a;
+  }
+  .tab-btn:active { transform:scale(0.95); }
+  .tab-panel {
+    background:#fff; border:2px solid #ffd6e0;
+    border-radius:18px; padding:12px; margin:10px 0;
+  }
+  .food-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .food-item {
+    background:#fff5f8; border:2px solid #ffb6c1; border-radius:14px;
+    padding:10px 4px; cursor:pointer; font-size:0.72rem;
+    font-weight:bold; color:#5a4a6a;
+    transition:transform .12s, background .2s;
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+  }
+  .food-item:active { transform:scale(0.92); }
+  .food-item:hover { background:linear-gradient(135deg,#fff0f5,#ffe4ec); }
+  .food-item .food-emoji { font-size:1.6rem; }
+  .food-item.fav { border-color:#ff6b9d; background:linear-gradient(135deg,#ffe4ec,#ffd6e0); }
+  .action-btn {
+    font-family:inherit; font-weight:bold; font-size:0.88rem;
+    padding:11px 18px; border:3px solid #fff; border-radius:40px;
+    cursor:pointer; color:#fff; background:linear-gradient(135deg,#ff9ec4,#ff6b9d);
+    box-shadow:0 5px 0 rgba(255,107,157,0.4); margin:5px 4px;
+    transition:transform .1s;
+  }
+  .action-btn:active { transform:translateY(4px); box-shadow:0 1px 0 rgba(255,107,157,0.4); }
+  .action-btn.green { background:linear-gradient(135deg,#b8e994,#7ed6a5); color:#2d5a3d; box-shadow:0 5px 0 rgba(126,214,165,0.5); }
+  .action-btn.blue { background:linear-gradient(135deg,#a8d8ff,#6bb8ff); color:#1f3d5c; box-shadow:0 5px 0 rgba(107,184,255,0.5); }
+  .action-btn.yellow { background:linear-gradient(135deg,#ffe29a,#ffc94d); color:#5a4a6a; box-shadow:0 5px 0 rgba(255,201,77,0.5); }
+  .heart-trail {
+    position:fixed; pointer-events:none; font-size:1.1rem;
+    animation:heartUp 1s ease-out forwards; z-index:9999;
+  }
+  @keyframes heartUp {
+    0% { transform:translate(-50%,-50%) scale(1); opacity:1; }
+    100% { transform:translate(-50%,-120%) scale(1.8); opacity:0; }
+  }
+  .reset-btn {
+    display:block; margin:16px auto 0;
+    background:transparent; border:none; color:#8a7a9a;
+    font-family:inherit; font-size:0.8rem; text-decoration:underline; cursor:pointer;
+  }
+</style>
+</head>
+<body>
+
+<button class="back-btn" onclick="location.href='index.html'">⬅ Back to Hub</button>
+
+<h1>🐹 Chubzz Simulator</h1>
+<p class="sub">Take care of Chubzz — the most dramatic Guinea Pig in the world!</p>
+
+<div class="pet-stage">
+  <div class="pet-avatar" id="petAvatar">🐹</div>
+  <div class="pet-name">Chubzz</div>
+  <div class="pet-mood-tag" id="petMood">Mood: Happy</div>
+
+  <div class="chubzz-bubble" id="chubzzBubble">Hi Haley! I'm hungry and dramatic. Feed me! 🥕</div>
+
+  <div class="meters">
+    <div class="meter-row">
+      <span class="meter-label">🍽️ Hunger</span>
+      <div class="meter-bar"><div class="meter-fill fill-hunger" id="meterHunger"></div></div>
+      <span class="meter-value" id="valHunger">50</span>
+    </div>
+    <div class="meter-row">
+      <span class="meter-label">😄 Happy</span>
+      <div class="meter-bar"><div class="meter-fill fill-happy" id="meterHappy"></div></div>
+      <span class="meter-value" id="valHappy">50</span>
+    </div>
+    <div class="meter-row">
+      <span class="meter-label">⚡ Energy</span>
+      <div class="meter-bar"><div class="meter-fill fill-energy" id="meterEnergy"></div></div>
+      <span class="meter-value" id="valEnergy">50</span>
+    </div>
+    <div class="meter-row">
+      <span class="meter-label">👀 Attention</span>
+      <div class="meter-bar"><div class="meter-fill fill-attention" id="meterAttention"></div></div>
+      <span class="meter-value" id="valAttention">50</span>
+    </div>
+  </div>
+
+  <div class="tab-row">
+    <button class="tab-btn active" data-tab="food">🍎 Feed</button>
+    <button class="tab-btn" data-tab="play">🎾 Play</button>
+    <button class="tab-btn" data-tab="care">💕 Care</button>
+  </div>
+
+  <div class="tab-panel" id="tabPanel"></div>
+</div>
+
+<button class="reset-btn" onclick="resetPet()">Reset Chubzz 🔄</button>
+<script>
+let pet = loadPet();
+
+function defaultPet() {
+  return {
+    hunger: 50, happiness: 50, energy: 50, attention: 50,
+    favoriteFood: "strawberry", mood: "Happy", outfit: "none", actionsCount: 0
+  };
+}
+
+function loadPet() {
+  try {
+    const saved = localStorage.getItem("chubzz_state");
+    if (saved) return JSON.parse(saved);
+  } catch (e) {}
+  return defaultPet();
+}
+
+function savePet() {
+  try { localStorage.setItem("chubzz_state", JSON.stringify(pet)); } catch (e) {}
+}
+
+const FOODS = [
+  { id: "carrot", name: "Carrot", emoji: "🥕", hunger: 15, happiness: 5 },
+  { id: "strawberry", name: "Strawberry", emoji: "🍓", hunger: 12, happiness: 15, fav: true },
+  { id: "apple", name: "Apple", emoji: "🍎", hunger: 14, happiness: 8 },
+  { id: "lettuce", name: "Lettuce", emoji: "🥬", hunger: 10, happiness: 4 },
+  { id: "blueberry", name: "Blueberry", emoji: "🫐", hunger: 8, happiness: 10 },
+  { id: "cucumber", name: "Cucumber", emoji: "🥒", hunger: 12, happiness: 3 },
+  { id: "banana", name: "Banana", emoji: "🍌", hunger: 13, happiness: 7 },
+  { id: "pepper", name: "Bell Pepper", emoji: "🫑", hunger: 11, happiness: 2 },
+  { id: "treat", name: "Christmas Treat", emoji: "🍪", hunger: 18, happiness: 20 }
+];
+
+const FOOD_LINES = {
+  hungry: [
+    "HALLEY! Where is my strawberry? 🍓",
+    "I have been starving for approximately seven seconds.",
+    "Excuse me... I requested the premium carrot.",
+    "One more snack and I promise I'll behave.",
+    "Darla got attention. Where is mine?",
+    "Haley, I'm not hungry. I'm just disappointed in your snack timing.",
+    "Is that lettuce for me? Yes? Good. Hand it over.",
+    "I demand a 5-star meal experience, Haley.",
+    "The service here is great, but the snack portion is questionable.",
+    "You called me cute. I already knew. Bring me blueberries."
+  ],
+  favFood: [
+    "STRAWBERRY?! You DO love me, Haley! 🍓😍",
+    "This is the best day of my life. Again. Because strawberry.",
+    "Haley, you are my favorite human. Don't tell Darla.",
+    "I would cry tears of joy, but I'm too busy eating.",
+    "Strawberry acquired. All is right with the world."
+  ],
+  notFavFood: [
+    "Hmm... I'll accept it. This time. 😤",
+    "This isn't strawberry. But I'll allow it.",
+    "I'm eating it. But I'm judging you, Haley.",
+    "Okay okay, it's edible. Barely.",
+    "Next time, strawberry. Or I riot. 🍓"
+  ],
+  full: [
+    "Haley, I can't eat anymore. I'm literally a ball.",
+    "No more food. I'm becoming a real chubzz.",
+    "I'm full. But ask me again in 5 minutes.",
+    "Please, no. I'm about to roll away.",
+    "Full. Completely. Happily. Full."
+  ]
+};
+
+const PLAY_LINES = [
+  "WHEEE! Again! Again! 🎉",
+  "Haley, you're the best playmate ever!",
+  "I chased the ball! I am a champion!",
+  "This is the most fun I've had all day. And it's only been 2 minutes.",
+  "Play time with Haley is my favorite time.",
+  "I did a zoomie! Did you see? I did a zoomie!",
+  "Again! Again! I demand a rematch!",
+  "I'm fast! I'm a speed demon! Well, a speed potato.",
+  "Haley, you're the funnest human in the world.",
+  "Play play play! That's my whole personality."
+];
+
+const PET_LINES = [
+  "Haley's pets are the best pets. 10/10.",
+  "More head scratches, please. I'm not done.",
+  "I feel so loved. So loved and so chubby.",
+  "Haley, you're the best human in the universe.",
+  "I will purr. Well, guinea pigs don't purr, but I would if I could.",
+  "This is the life. This is the dream.",
+  "Haley, promise me you'll never stop petting me.",
+  "My heart is full. And my belly too.",
+  "I feel like a king. A very small, very chubby king.",
+  "I love you, Haley. In a very dramatic guinea pig way."
+];
+
+const SLEEP_LINES = [
+  "Zzz... dream... strawberry... zzz",
+  "Haley, wake me up in 5 minutes. Or 5 hours.",
+  "I'm just resting my eyes. For real this time.",
+  "Shh... I'm having a snack in my dreams.",
+  "Sleeping is my second favorite thing. After snacks.",
+  "Zzz... Darla... stop stealing my spotlight... zzz",
+  "Haley, can we nap together? I'll be the pillow.",
+  "I'm sleeping. This is important. Do not disturb.",
+  "Five more minutes. Then I'll be dramatic again.",
+  "Zzz... I dreamt about a mountain of carrots... zzz"
+];
+
+const IDLE_LINES = [
+  "Haley, I'm bored. Entertain me. 🎭",
+  "Darla is getting all the attention. Where's mine?",
+  "I could really use a snack right now.",
+  "Haley, look at me. No, really, look at me.",
+  "I'm cute. I know. You're welcome.",
+  "Is it snack time? I think it's snack time.",
+  "I've been staring at the wall for 3 minutes. I need stimulation.",
+  "Haley, I'm hungry. Feed me. Or play. Or both.",
+  "My life is so hard. I'm a starving, bored guinea pig.",
+  "I demand cuddles. Immediately. Or I'll sulk."
+];
+
+const LOW_LINES = {
+  hunger: ["I'm starving, Haley! A snack, please!", "My belly is empty! This is an emergency!", "Haley, hunger is a real crisis. Handle it."],
+  happy: ["Haley, I'm sad. Entertain me!", "I'm bored and sad. Play with me?", "I need a mood boost. And snacks. Both."],
+  energy: ["I'm tired, Haley. Nap time?", "I'm sleepy. But also want attention. Balance.", "Haley, I need to recharge."],
+  attention: ["Haley, where are you? I need attention!", "I'm feeling neglected. Just a little.", "Haley, come pet me. Right now."]
+};
+const petAvatar = document.getElementById("petAvatar");
+const petMood = document.getElementById("petMood");
+const chubzzBubble = document.getElementById("chubzzBubble");
+const tabPanel = document.getElementById("tabPanel");
+let currentTab = "food";
+
+function updateMeters() {
+  document.getElementById("meterHunger").style.width = pet.hunger + "%";
+  document.getElementById("meterHappy").style.width = pet.happiness + "%";
+  document.getElementById("meterEnergy").style.width = pet.energy + "%";
+  document.getElementById("meterAttention").style.width = pet.attention + "%";
+  document.getElementById("valHunger").textContent = pet.hunger;
+  document.getElementById("valHappy").textContent = pet.happiness;
+  document.getElementById("valEnergy").textContent = pet.energy;
+  document.getElementById("valAttention").textContent = pet.attention;
+
+  let mood = "Happy";
+  if (pet.hunger < 30) mood = "Hungry";
+  else if (pet.happiness < 30) mood = "Sad";
+  else if (pet.energy < 30) mood = "Sleepy";
+  else if (pet.attention < 30) mood = "Needs Attention";
+  else if (pet.hunger > 80 && pet.happiness > 80) mood = "Loving Life";
+  pet.mood = mood;
+  petMood.textContent = `Mood: ${mood}`;
+}
+
+function say(text) {
+  chubzzBubble.textContent = text;
+  chubzzBubble.classList.remove("pop");
+  void chubzzBubble.offsetWidth;
+  chubzzBubble.classList.add("pop");
+}
+
+function animateAvatar(cls) {
+  petAvatar.classList.remove("happy", "eat", "sleep", "angry");
+  void petAvatar.offsetWidth;
+  petAvatar.classList.add(cls);
+  setTimeout(() => petAvatar.classList.remove(cls), 700);
+}
+
+function renderTab() {
+  if (currentTab === "food") {
+    let html = `<div class="food-grid">`;
+    FOODS.forEach(f => {
+      html += `<div class="food-item ${f.fav ? 'fav' : ''}" onclick="feedChubzz('${f.id}')">
+        <div class="food-emoji">${f.emoji}</div><div>${f.name}</div>
+      </div>`;
+    });
+    html += `</div>`;
+    tabPanel.innerHTML = html;
+  } else if (currentTab === "play") {
+    tabPanel.innerHTML = `
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
+        <button class="action-btn green" onclick="playAction('ball')">🎾 Play Ball</button>
+        <button class="action-btn blue" onclick="playAction('chase')">🏃 Chase Me</button>
+        <button class="action-btn yellow" onclick="playAction('hide')">🙈 Hide & Seek</button>
+        <button class="action-btn" onclick="playAction('dance')">💃 Dance Party</button>
+      </div>
+      <p style="margin-top:10px;font-size:0.82rem;color:#8a7a9a;">Play time makes Chubzz happy! (And tired.)</p>
+    `;
+  } else if (currentTab === "care") {
+    tabPanel.innerHTML = `
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px;">
+        <button class="action-btn" onclick="petChubzz()">🤚 Pet Chubzz</button>
+        <button class="action-btn blue" onclick="sleepChubzz()">😴 Nap Time</button>
+        <button class="action-btn yellow" onclick="dressChubzz()">👑 Dress Up</button>
+        <button class="action-btn green" onclick="cuddleChubzz()">🤗 Cuddle</button>
+      </div>
+    `;
+  }
+}
+
+function feedChubzz(id) {
+  const food = FOODS.find(f => f.id === id);
+  if (!food) return;
+  if (pet.hunger >= 95) {
+    say(FOOD_LINES.full[Math.floor(Math.random() * FOOD_LINES.full.length)]);
+    animateAvatar("angry");
+    return;
+  }
+  pet.hunger = Math.min(100, pet.hunger + food.hunger);
+  pet.happiness = Math.min(100, pet.happiness + food.happiness);
+  pet.attention = Math.min(100, pet.attention + 5);
+  if (food.id === pet.favoriteFood) {
+    say(FOOD_LINES.favFood[Math.floor(Math.random() * FOOD_LINES.favFood.length)]);
+  } else if (pet.hunger > 70) {
+    say(FOOD_LINES.notFavFood[Math.floor(Math.random() * FOOD_LINES.notFavFood.length)]);
+  } else {
+    say(FOOD_LINES.hungry[Math.floor(Math.random() * FOOD_LINES.hungry.length)]);
+  }
+  animateAvatar("eat");
+  updateMeters();
+  savePet();
+}
+
+function playAction(type) {
+  pet.happiness = Math.min(100, pet.happiness + 12);
+  pet.energy = Math.max(0, pet.energy - 8);
+  pet.attention = Math.min(100, pet.attention + 10);
+  say(PLAY_LINES[Math.floor(Math.random() * PLAY_LINES.length)]);
+  animateAvatar("happy");
+  updateMeters();
+  savePet();
+}
+
+function petChubzz() {
+  pet.happiness = Math.min(100, pet.happiness + 8);
+  pet.attention = Math.min(100, pet.attention + 12);
+  say(PET_LINES[Math.floor(Math.random() * PET_LINES.length)]);
+  animateAvatar("happy");
+  updateMeters();
+  savePet();
+}
+
+function sleepChubzz() {
+  pet.energy = Math.min(100, pet.energy + 20);
+  pet.happiness = Math.min(100, pet.happiness + 3);
+  say(SLEEP_LINES[Math.floor(Math.random() * SLEEP_LINES.length)]);
+  animateAvatar("sleep");
+  updateMeters();
+  savePet();
+}
+
+function dressChubzz() {
+  const outfits = ["👑", "🎩", "🎀", "🧣", "🕶️", "🎄", "🦄"];
+  const outfit = outfits[Math.floor(Math.random() * outfits.length)];
+  pet.happiness = Math.min(100, pet.happiness + 10);
+  pet.attention = Math.min(100, pet.attention + 15);
+  say(`Haley put ${outfit} on me! I look FABULOUS! ✨`);
+  petAvatar.textContent = outfit + "🐹";
+  setTimeout(() => petAvatar.textContent = "🐹", 2500);
+  animateAvatar("happy");
+  updateMeters();
+  savePet();
+}
+
+function cuddleChubzz() {
+  pet.happiness = Math.min(100, pet.happiness + 12);
+  pet.attention = Math.min(100, pet.attention + 10);
+  pet.energy = Math.min(100, pet.energy + 5);
+  say("Haley cuddles are the BEST. I'm never moving. Ever. 🥰");
+  animateAvatar("happy");
+  updateMeters();
+  savePet();
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentTab = btn.dataset.tab;
+    renderTab();
+  });
+});
+
+setInterval(() => {
+  if (Math.random() < 0.3) {
+    if (pet.hunger < 30) say(LOW_LINES.hunger[Math.floor(Math.random() * LOW_LINES.hunger.length)]);
+    else if (pet.happiness < 30) say(LOW_LINES.happy[Math.floor(Math.random() * LOW_LINES.happy.length)]);
+    else if (pet.energy < 30) say(LOW_LINES.energy[Math.floor(Math.random() * LOW_LINES.energy.length)]);
+    else if (pet.attention < 30) say(LOW_LINES.attention[Math.floor(Math.random() * LOW_LINES.attention.length)]);
+    else if (Math.random() < 0.4) say(IDLE_LINES[Math.floor(Math.random() * IDLE_LINES.length)]);
+  }
+}, 8000);
+
+function resetPet() {
+  if (confirm("Reset Chubzz? All progress will be lost.")) {
+    pet = defaultPet();
+    savePet();
+    updateMeters();
+    renderTab();
+    say("Oh! A fresh start! Hi Haley! Let's be dramatic together! 🐹");
+    petAvatar.textContent = "🐹";
+  }
+}
+
+document.addEventListener("pointerdown", (e) => {
+  const h = document.createElement("div");
+  h.className = "heart-trail";
+  h.textContent = ["✨","🐹","🥕","💕","🌟","🍓"][Math.floor(Math.random()*6)];
+  h.style.left = e.clientX + "px";
+  h.style.top = e.clientY + "px";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 1000);
+});
+
+updateMeters();
+renderTab();
+</script>
+
+</body>
+</html>
