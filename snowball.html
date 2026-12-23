@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Snowball Fight ❄️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { min-height:100%; overflow-x:hidden; touch-action:manipulation; }
+  body {
+    font-family:'Quicksand', 'Segoe UI', 'Poppins', sans-serif;
+    background:linear-gradient(180deg,#e0f4ff 0%,#c8e7ff 50%,#fde2e4 100%);
+    color:#4a3f55; text-align:center; padding:18px 12px 80px;
+    position:relative; overflow-y:auto;
+  }
+  .snow {
+    position:fixed; top:-10px; color:#fff; pointer-events:none;
+    font-size:1rem; opacity:.85; animation:fall linear infinite; z-index:1;
+    text-shadow:0 0 6px rgba(255,255,255,0.8);
+  }
+  @keyframes fall { to { transform:translateY(110vh) rotate(360deg); } }
+  .heart-trail {
+    position:fixed; pointer-events:none; font-size:1.1rem;
+    animation:heartUp 1s ease-out forwards; z-index:9999;
+  }
+  @keyframes heartUp {
+    0% { transform:translate(-50%,-50%) scale(1); opacity:1; }
+    100% { transform:translate(-50%,-120%) scale(1.8); opacity:0; }
+  }
+  .top-bar {
+    max-width:480px; margin:0 auto 10px; display:flex;
+    justify-content:space-between; align-items:center;
+  }
+  .back-btn {
+    background:linear-gradient(135deg,#ff9ec4,#ff6b9d); color:#fff;
+    border:3px solid #fff; border-radius:30px; padding:8px 16px;
+    font-family:inherit; font-weight:bold; font-size:0.88rem;
+    cursor:pointer; box-shadow:0 4px 0 rgba(255,107,157,0.4);
+  }
+  .back-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(255,107,157,0.4); }
+  .score-display {
+    background:#fff; border:2px solid #6bb8ff; border-radius:30px;
+    padding:8px 16px; font-weight:bold; font-size:0.88rem; color:#4d96ff;
+    box-shadow:0 3px 10px rgba(107,184,255,0.3);
+  }
+  .section {
+    position:relative; z-index:2;
+    background:rgba(255,255,255,0.88);
+    border:3px solid #a8d8ff; border-radius:26px;
+    padding:20px 16px; margin:16px auto; max-width:480px;
+    box-shadow:0 10px 30px rgba(168,216,255,0.5), 0 0 0 6px rgba(255,255,255,0.4);
+    backdrop-filter:blur(6px);
+  }
+  h2 { font-size:1.3rem; margin-bottom:10px; color:#4d96ff; text-shadow:1px 1px 0 #fff; }
+  p { font-size:0.96rem; line-height:1.5; color:#5a4a6a; }
+  .btn {
+    font-family:inherit; font-weight:700; font-size:1rem;
+    padding:12px 24px; border:3px solid #fff; border-radius:40px;
+    cursor:pointer; margin:7px 5px; transition:transform .1s, box-shadow .1s;
+    color:#fff; background:linear-gradient(135deg,#a8d8ff,#6bb8ff);
+    box-shadow:0 5px 0 rgba(107,184,255,0.4), 0 6px 12px rgba(0,0,0,0.08);
+  }
+  .btn:active { transform:translateY(4px); box-shadow:0 1px 0 rgba(107,184,255,0.4); }
+  .btn.green { background:linear-gradient(135deg,#b8e994,#7ed6a5); color:#2d5a3d; box-shadow:0 5px 0 rgba(126,214,165,0.5); }
+  .btn.yellow { background:linear-gradient(135deg,#ffe29a,#ffc94d); color:#5a4a6a; box-shadow:0 5px 0 rgba(255,201,77,0.5); }
+  .hidden { display:none !important; }
+  .fade-in { animation:fadeIn .5s; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:translateY(0)} }
+
+  /* GAME AREA */
+  .game-area {
+    position:relative;
+    width:100%;
+    max-width:480px;
+    height:420px;
+    margin:14px auto;
+    background:linear-gradient(180deg,#e0f4ff 0%,#c8e7ff 55%,#fff5e6 55%,#fff5e6 100%);
+    border:4px solid #6bb8ff;
+    border-radius:22px;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(107,184,255,0.4) inset, 0 4px 12px rgba(0,0,0,0.1);
+    cursor:crosshair;
+    user-select:none;
+    touch-action:none;
+  }
+  .game-area::before {
+    content:"";
+    position:absolute;
+    top:0; left:0; right:0;
+    height:55%;
+    background:linear-gradient(180deg,rgba(255,255,255,0.4) 0%,transparent 100%);
+    pointer-events:none;
+  }
+  .snow-floor {
+    position:absolute;
+    bottom:0; left:0; right:0;
+    height:45%;
+    background:linear-gradient(180deg,#fff5e6 0%,#ffe8d6 100%);
+    pointer-events:none;
+  }
+  .snow-floor::after {
+    content:"❄ ❅ ❆";
+    position:absolute;
+    bottom:10px; left:0; right:0;
+    font-size:1.4rem;
+    color:rgba(107,184,255,0.4);
+    letter-spacing:14px;
+  }
+
+  /* TARGETS */
+  .target {
+    position:absolute;
+    font-size:3rem;
+    cursor:pointer;
+    user-select:none;
+    transition:transform .15s;
+    filter:drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+    z-index:5;
+    animation:targetBob 2s infinite alternate;
+  }
+  @keyframes targetBob {
+    from { transform:translateY(0) rotate(-4deg); }
+    to { transform:translateY(-8px) rotate(4deg); }
+  }
+  .target.hit {
+    animation:hitPop .35s forwards;
+  }
+  @keyframes hitPop {
+    0% { transform:scale(1); }
+    50% { transform:scale(1.6) rotate(15deg); filter:brightness(2); }
+    100% { transform:scale(0) rotate(30deg); opacity:0; }
+  }
+  .target.miss {
+    animation:missFade .35s forwards;
+  }
+  @keyframes missFade {
+    from { opacity:1; }
+    to { opacity:0.3; transform:scale(0.8); }
+  }
+
+  /* THROWN SNOWBALLS */
+  .snowball {
+    position:absolute;
+    font-size:1.8rem;
+    pointer-events:none;
+    z-index:10;
+    transition:all .3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* HIT EFFECT */
+  .hit-effect {
+    position:absolute;
+    font-size:2rem;
+    pointer-events:none;
+    z-index:20;
+    animation:hitEffectAnim .6s forwards;
+    font-weight:bold;
+    color:#4d96ff;
+  }
+  @keyframes hitEffectAnim {
+    0% { transform:scale(0.5) translateY(0); opacity:0; }
+    30% { transform:scale(1.3) translateY(-20px); opacity:1; }
+    100% { transform:scale(1) translateY(-40px); opacity:0; }
+  }
+
+  /* SCORE POPUP */
+  .score-popup {
+    position:absolute;
+    font-size:1.2rem;
+    font-weight:bold;
+    color:#7ed6a5;
+    pointer-events:none;
+    z-index:25;
+    animation:scorePop .8s forwards;
+    text-shadow:0 2px 4px rgba(255,255,255,0.8);
+  }
+  @keyframes scorePop {
+    0% { transform:translateY(0) scale(0.8); opacity:0; }
+    30% { transform:translateY(-15px) scale(1.2); opacity:1; }
+    100% { transform:translateY(-45px) scale(1); opacity:0; }
+  }
+
+  /* HUD */
+  .hud {
+    position:absolute;
+    top:10px; left:10px;
+    display:flex; gap:6px;
+    z-index:30;
+  }
+  .hud-item {
+    background:rgba(255,255,255,0.9);
+    border:2px solid #6bb8ff;
+    border-radius:14px;
+    padding:6px 12px;
+    font-weight:bold; font-size:0.78rem;
+    color:#4d96ff;
+    box-shadow:0 3px 8px rgba(107,184,255,0.3);
+  }
+  .hud-item.warn { color:#ff4d4d; border-color:#ff4d4d; }
+
+  /* TARGET BONUS STYLES */
+  .target.naman { font-size:3.4rem; }
+  .target.darla { font-size:3rem; }
+  .target.chubzz { font-size:2.6rem; }
+  .target.santa { font-size:4rem; }
+  .target.snowman { font-size:3.4rem; }
+
+  /* GAME OVER */
+  .game-over-overlay {
+    position:absolute;
+    inset:0;
+    background:rgba(255,255,255,0.95);
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    padding:20px;
+    text-align:center;
+  }
+  .game-over-overlay.show { display:flex; animation:fadeIn .5s; }
+  .game-over-overlay h3 {
+    font-size:1.5rem;
+    color:#4d96ff;
+    margin-bottom:12px;
+    text-shadow:1px 1px 0 #fff;
+  }
+  .game-over-overlay .final-score {
+    font-size:2.4rem;
+    font-weight:bold;
+    color:#ff6b9d;
+    margin:10px 0;
+    text-shadow:2px 2px 0 #fff;
+  }
+  .game-over-overlay .final-msg {
+    font-size:0.95rem;
+    color:#5a4a6a;
+    margin:10px 0;
+    line-height:1.5;
+    max-width:300px;
+  }
+
+  /* INSTRUCTIONS */
+  .instructions {
+    background:rgba(255,255,255,0.7);
+    border-radius:16px;
+    padding:14px;
+    margin:12px 0;
+    text-align:left;
+    font-size:0.88rem;
+    line-height:1.55;
+    color:#5a4a6a;
+    border-left:4px solid #6bb8ff;
+  }
+  .instructions strong { color:#4d96ff; }
+
+  /* COUNTDOWN */
+  .countdown-overlay {
+    position:absolute;
+    inset:0;
+    background:rgba(255,255,255,0.85);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:100;
+    font-size:5rem;
+    font-weight:bold;
+    color:#4d96ff;
+    text-shadow:0 0 20px rgba(107,184,255,0.6);
+  }
+  .countdown-overlay.show { display:flex; }
+  .countdown-num {
+    animation:countdownPop 1s infinite;
+  }
+  @keyframes countdownPop {
+    0%,100% { transform:scale(1); }
+    50% { transform:scale(1.2); }
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button class="back-btn" onclick="location.href='index.html'">⬅ Back</button>
+  <div class="score-display">❄️ Score: <span id="topScore">0</span></div>
+</div>
+
+<div class="section">
+  <h2>❄️ Snowball Fight</h2>
+  <p>Throw snowballs at the targets. Hit Naman, Darla, Chubzz, Santa, and the snowman for points. Miss them, and you lose points!</p>
+  <div class="instructions">
+    <strong>How to play:</strong><br>
+    👆 Tap a target to throw a snowball at it.<br>
+    🎯 Each hit gives you points:<br>
+    &nbsp;&nbsp;• Naman: 10 points<br>
+    &nbsp;&nbsp;• Darla: 15 points<br>
+    &nbsp;&nbsp;• Chubzz: 20 points<br>
+    &nbsp;&nbsp;• Santa: 25 points<br>
+    &nbsp;&nbsp;• Snowman: 5 points<br>
+    ⏱ You have 30 seconds!<br>
+    💥 Each target disappears when hit and a new one appears.
+  </div>
+  <button class="btn green" id="startGameBtn">Start Snowball Fight ❄️</button>
+</div>
+
+<div class="section hidden" id="gameSection">
+  <div class="game-area" id="gameArea">
+    <div class="snow-floor"></div>
+    <div class="hud">
+      <div class="hud-item" id="hudScore">Score: 0</div>
+      <div class="hud-item" id="hudTime">⏱ 30s</div>
+    </div>
+    <div class="countdown-overlay" id="countdownOverlay">
+      <div class="countdown-num" id="countdownNum">3</div>
+    </div>
+    <div class="game-over-overlay" id="gameOverOverlay">
+      <h3>🎉 Game Over!</h3>
+      <div class="final-score" id="finalScore">0</div>
+      <div class="final-msg" id="finalMsg"></div>
+      <button class="btn green" id="playAgainBtn">Play Again 🔄</button>
+      <button class="btn" onclick="location.href='index.html'">Back to Home 🏠</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== GAME STATE =====
+let score = 0;
+let timeLeft = 30;
+let gameActive = false;
+let gameTimer = null;
+let countdownTimer = null;
+let targetSpawnTimer = null;
+let targetElements = [];
+
+const targetTypes = [
+  { emoji: "😏", type: "naman", points: 10, label: "Naman" },
+  { emoji: "🐶", type: "darla", points: 15, label: "Darla" },
+  { emoji: "🐹", type: "chubzz", points: 20, label: "Chubzz" },
+  { emoji: "🎅", type: "santa", points: 25, label: "Santa" },
+  { emoji: "⛄", type: "snowman", points: 5, label: "Snowman" }
+];
+
+const gameArea = document.getElementById("gameArea");
+
+// ===== GAME START =====
+document.getElementById("startGameBtn").addEventListener("click", () => {
+  document.getElementById("startGameBtn").parentElement.classList.add("hidden");
+  document.getElementById("gameSection").classList.remove("hidden");
+  document.getElementById("gameSection").scrollIntoView({behavior:"smooth", block:"center"});
+  startGame();
+});
+
+function startGame() {
+  score = 0;
+  timeLeft = 30;
+  gameActive = false;
+  updateScore();
+  document.getElementById("hudTime").textContent = `⏱ 30s`;
+  document.getElementById("hudTime").classList.remove("warn");
+  document.getElementById("gameOverOverlay").classList.remove("show");
+
+  // Clear any previous targets
+  targetElements.forEach(t => t.remove());
+  targetElements = [];
+
+  // Countdown 3,2,1
+  const cdOverlay = document.getElementById("countdownOverlay");
+  const cdNum = document.getElementById("countdownNum");
+  cdOverlay.classList.add("show");
+  let cd = 3;
+  cdNum.textContent = cd;
+
+  countdownTimer = setInterval(() => {
+    cd--;
+    if (cd > 0) {
+      cdNum.textContent = cd;
+      if (navigator.vibrate) navigator.vibrate(50);
+    } else if (cd === 0) {
+      cdNum.textContent = "GO!";
+      if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+    } else {
+      clearInterval(countdownTimer);
+      cdOverlay.classList.remove("show");
+      gameActive = true;
+      runGame();
+    }
+  }, 800);
+}
+
+function runGame() {
+  // Game timer
+  gameTimer = setInterval(() => {
+    timeLeft--;
+    document.getElementById("hudTime").textContent = `⏱ ${timeLeft}s`;
+    if (timeLeft <= 5) document.getElementById("hudTime").classList.add("warn");
+    if (timeLeft <= 0) {
+      endGame();
+    }
+  }, 1000);
+
+  // Spawn targets
+  spawnTarget();
+  targetSpawnTimer = setInterval(() => {
+    if (gameActive) spawnTarget();
+  }, 900);
+}
+
+function spawnTarget() {
+  if (gameActive) {
+    // Max 3 targets at once
+    if (targetElements.length >= 3) return;
+
+    const t = targetTypes[Math.floor(Math.random() * targetTypes.length)];
+    const el = document.createElement("div");
+    el.className = `target ${t.type}`;
+    el.textContent = t.emoji;
+    el.dataset.points = t.points;
+    el.dataset.type = t.type;
+
+    // Random position within game area
+    const areaRect = gameArea.getBoundingClientRect();
+    const targetSize = 60;
+    const x = Math.random() * (areaRect.width - targetSize - 20) + 10;
+    const y = Math.random() * (areaRect.height - 160) + 60; // avoid bottom floor
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+
+    el.addEventListener("click", (e) => {
+      if (!gameActive) return;
+      e.stopPropagation();
+      hitTarget(el, t.points, t.label);
+    });
+
+    gameArea.appendChild(el);
+    targetElements.push(el);
+
+    // Auto-remove after some time (escaped)
+    setTimeout(() => {
+      if (el.parentElement && !el.classList.contains("hit")) {
+        el.classList.add("miss");
+        setTimeout(() => {
+          if (el.parentElement) {
+            el.remove();
+            targetElements = targetElements.filter(x => x !== el);
+          }
+        }, 350);
+      }
+    }, 2200);
+  }
+}
+
+function hitTarget(el, points, label) {
+  el.classList.add("hit");
+  score += points;
+  updateScore();
+  if (navigator.vibrate) navigator.vibrate(50);
+
+  // Score popup
+  const popup = document.createElement("div");
+  popup.className = "score-popup";
+  popup.textContent = `+${points}`;
+  popup.style.left = el.style.left;
+  popup.style.top = el.style.top;
+  gameArea.appendChild(popup);
+  setTimeout(() => popup.remove(), 800);
+
+  // Hit effect
+  const effect = document.createElement("div");
+  effect.className = "hit-effect";
+  effect.textContent = `❄️ ${label}!`;
+  effect.style.left = el.style.left;
+  effect.style.top = el.style.top;
+  gameArea.appendChild(effect);
+  setTimeout(() => effect.remove(), 600);
+
+  // Remove target after animation
+  setTimeout(() => {
+    if (el.parentElement) {
+      el.remove();
+      targetElements = targetElements.filter(x => x !== el);
+    }
+  }, 350);
+}
+
+function updateScore() {
+  document.getElementById("hudScore").textContent = `Score: ${score}`;
+  document.getElementById("topScore").textContent = score;
+}
+
+function endGame() {
+  gameActive = false;
+  clearInterval(gameTimer);
+  clearInterval(targetSpawnTimer);
+  // Remove all targets
+  targetElements.forEach(t => t.remove());
+  targetElements = [];
+
+  // Show game over
+  document.getElementById("finalScore").textContent = `${score} points`;
+  const msg = score >= 300 ? "🏆 LEGENDARY! You're a snowball master!" :
+              score >= 200 ? "🥇 Excellent! You've got great aim!" :
+              score >= 100 ? "🥈 Nice! You're getting there!" :
+              score >= 50 ? "🥉 Good try! Keep practicing!" :
+              "❄️ Not bad for a first try!";
+  document.getElementById("finalMsg").textContent = msg;
+  document.getElementById("gameOverOverlay").classList.add("show");
+}
+
+// ===== PLAY AGAIN =====
+document.getElementById("playAgainBtn").addEventListener("click", () => {
+  document.getElementById("gameOverOverlay").classList.remove("show");
+  startGame();
+});
+
+// ===== SNOW BACKGROUND =====
+for (let i = 0; i < 25; i++) {
+  const s = document.createElement("div");
+  s.className = "snow";
+  s.textContent = ["❄","❅","❆","•","✦"][Math.floor(Math.random()*5)];
+  s.style.left = Math.random()*100 + "vw";
+  s.style.animationDuration = (Math.random()*8+6) + "s";
+  s.style.animationDelay = Math.random()*5 + "s";
+  s.style.fontSize = (Math.random()*0.7+0.45) + "rem";
+  document.body.appendChild(s);
+}
+
+// Heart trail
+document.addEventListener("pointerdown", (e) => {
+  if (e.target.closest(".game-area")) return;
+  const h = document.createElement("div");
+  h.className = "heart-trail";
+  h.textContent = ["❄","💫","⭐","🌟","💕"][Math.floor(Math.random()*5)];
+  h.style.left = e.clientX + "px";
+  h.style.top = e.clientY + "px";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 900);
+});
+</script>
+
+</body>
+</html>
