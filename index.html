@@ -996,6 +996,7 @@ function tutorialLater() {
 }
 
 /* PASSWORD GATE */
+/* PASSWORD GATE (har baar lock) */
 const lockScreen = document.getElementById("lockScreen");
 const lockInput = document.getElementById("lockInput");
 const lockBtn = document.getElementById("lockBtn");
@@ -1023,14 +1024,16 @@ const dpTaunts = [
 ];
 
 function tryUnlock() {
+  // 🔥 har baar fresh lock rakhne ke liye
+  try { localStorage.removeItem("haley_unlocked"); } catch(e) {}
+
   const val = lockInput.value.toLowerCase().replace(/\s+/g, " ").trim();
   if (val === SECRET_PASS) {
-    safeSet("haley_unlocked", "true");
     lockScreen.style.transition = "opacity .6s";
     lockScreen.style.opacity = "0";
     setTimeout(() => {
       lockScreen.style.display = "none";
-      showSection("s0");
+      showSection("s0"); // password sahi → Jumping Jacks
       for (let i = 0; i < 30; i++) {
         const h = document.createElement("div");
         h.className = "heart-trail";
@@ -1051,14 +1054,6 @@ function tryUnlock() {
 }
 lockBtn.addEventListener("click", tryUnlock);
 lockInput.addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
-
-setTimeout(() => {
-  if (safeGet("haley_unlocked") === "true") {
-    lockScreen.style.display = "none";
-    showSection("s0");
-  }
-}, 100);
-
 /* SNOW */
 for (let i = 0; i < 40; i++) {
   const s = document.createElement("div");
