@@ -13,7 +13,7 @@
   body {
     font-family:'Quicksand', 'Segoe UI', 'Poppins', sans-serif;
     background:linear-gradient(180deg,#e0f4ff 0%,#fde2e4 50%,#ffe5ec 100%);
-    color:#4a3f55; text-align:center; padding:18px 12px 80px;
+    color:#4a3f55; text-align:center; padding:18px 12px 90px;
     position:relative; overflow-y:auto;
   }
   .snow {
@@ -48,7 +48,7 @@
   }
   .section {
     position:relative; z-index:2;
-    background:rgba(255,255,255,0.9);
+    background:rgba(255,255,255,0.92);
     border:3px solid #ffd6e0; border-radius:26px;
     padding:22px 16px; margin:16px auto; max-width:480px;
     box-shadow:0 10px 30px rgba(255,182,193,0.35), 0 0 0 6px rgba(255,255,255,0.4);
@@ -68,115 +68,119 @@
   .btn.green { background:linear-gradient(135deg,#b8e994,#7ed6a5); color:#2d5a3d; box-shadow:0 5px 0 rgba(126,214,165,0.5); }
   .btn.blue { background:linear-gradient(135deg,#a8d8ff,#6bb8ff); color:#1f3d5c; box-shadow:0 5px 0 rgba(107,184,255,0.5); }
   .btn.red { background:linear-gradient(135deg,#ff8a8a,#ff4d4d); box-shadow:0 5px 0 rgba(255,77,77,0.5); }
+  .btn.small { padding:9px 16px; font-size:0.85rem; }
   .hidden { display:none !important; }
   .fade-in { animation:fadeIn .5s; }
   @keyframes fadeIn { from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:translateY(0)} }
 
+  /* PHONE FRAME */
   .phone-frame {
     background:linear-gradient(180deg,#1a1a2e,#2a1a3e);
     border:4px solid #ff6b9d; border-radius:26px;
-    padding:18px 14px; margin:14px 0; color:#fff;
+    padding:14px; margin:12px 0; color:#fff;
     box-shadow:0 8px 20px rgba(255,107,157,0.35);
   }
   .phone-screen {
-    background:linear-gradient(180deg,#0a0a1e,#1a1a3e);
-    border-radius:18px; padding:16px 12px; min-height:200px;
+    background:linear-gradient(180deg,#0f0c29,#1a1a3e);
+    border-radius:18px; padding:16px 12px;
     display:flex; flex-direction:column; justify-content:center;
     align-items:center;
   }
   .phone-avatar {
-    font-size:3.2rem; margin-bottom:8px;
+    font-size:3.2rem; margin-bottom:6px;
     animation:phoneBob 1.5s infinite alternate;
   }
   @keyframes phoneBob { from{transform:translateY(0)} to{transform:translateY(-6px)} }
   .phone-name {
-    font-weight:bold; font-size:0.9rem; color:#ffd93d;
-    letter-spacing:1px; margin-bottom:6px;
+    font-weight:bold; font-size:0.92rem; color:#ffd93d;
+    letter-spacing:1px; margin-bottom:4px;
   }
   .phone-status {
-    font-size:0.78rem; color:#7ed6a5; font-weight:bold;
-    margin-bottom:10px;
+    font-size:0.8rem; color:#7ed6a5; font-weight:bold;
   }
   .phone-status.calling { color:#ffd93d; animation:blink 1s infinite; }
   .phone-status.connected { color:#7ed6a5; }
   @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.35} }
 
-  .call-display {
-    background:rgba(255,255,255,0.08);
-    border-radius:12px; padding:12px 14px; margin:12px 0;
-    min-height:80px; text-align:left;
-    font-size:0.88rem; line-height:1.55;
-    color:#f0e5ff;
-  }
-  .call-display .speaker {
-    font-weight:bold; color:#ffd93d; font-size:0.82rem;
-    letter-spacing:0.5px; margin-bottom:4px;
-  }
-  .call-display .msg-line {
-    margin:6px 0; animation:msgFade .4s;
-  }
-  @keyframes msgFade { from{opacity:0; transform:translateX(-8px)} to{opacity:1; transform:translateX(0)} }
-
+  /* IVR MENU */
   .ivr-menu {
-    background:rgba(255,255,255,0.08);
-    border-radius:14px; padding:14px; margin:14px 0;
+    background:rgba(255,255,255,0.75);
+    border-radius:16px; padding:12px; margin:12px 0;
     text-align:left;
   }
   .ivr-option {
-    display:block; width:100%;
-    background:rgba(255,255,255,0.1); color:#fff;
-    border:2px solid #ffb6c1; border-radius:12px;
-    padding:12px 14px; margin:6px 0;
+    display:flex; align-items:center; width:100%;
+    background:#fff; color:#4a3f55;
+    border:3px solid #ffb6c1; border-radius:14px;
+    padding:12px 14px; margin:8px 0;
     font-family:inherit; font-weight:bold; font-size:0.92rem;
     cursor:pointer; text-align:left;
-    transition:transform .1s, background .2s;
-    box-shadow:0 3px 0 rgba(255,182,193,0.4);
+    transition:transform .1s, box-shadow .1s;
+    box-shadow:0 4px 0 #ffb6c1;
   }
-  .ivr-option:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(255,182,193,0.4); }
-  .ivr-option .ivr-num {
-    display:inline-block; background:#ffd93d; color:#5a4a6a;
-    width:26px; height:26px; border-radius:50%;
-    line-height:26px; text-align:center; font-weight:bold;
-    margin-right:10px; font-size:0.85rem;
-  }
-
-  .dial-pad {
-    display:grid; grid-template-columns:repeat(3,1fr); gap:8px;
-    max-width:240px; margin:12px auto;
-  }
-  .dial-btn {
-    background:linear-gradient(135deg,#fff,#fff5f8);
-    border:3px solid #ffb6c1; border-radius:16px;
-    padding:14px 8px; font-family:inherit;
-    font-weight:bold; font-size:1.4rem; color:#ff6b9d;
-    cursor:pointer; box-shadow:0 4px 0 #ffb6c1;
-    transition:transform .1s;
-  }
-  .dial-btn:active { transform:translateY(3px); box-shadow:0 1px 0 #ffb6c1; }
-  .dial-btn .dial-sub {
-    display:block; font-size:0.62rem; color:#8a7a9a;
-    letter-spacing:1px; margin-top:2px;
+  .ivr-option:active { transform:translateY(3px); box-shadow:0 1px 0 #ffb6c1; }
+  .ivr-num {
+    background:linear-gradient(135deg,#ff9ec4,#ff6b9d); color:#fff;
+    width:30px; height:30px; border-radius:50%;
+    display:inline-flex; align-items:center; justify-content:center;
+    font-weight:bold; margin-right:12px; font-size:0.9rem;
+    flex-shrink:0;
   }
 
+  /* TRANSCRIPT CALL DISPLAY */
+  .call-display {
+    background:#0f0c29;
+    border:3px solid #ff6b9d;
+    border-radius:18px; padding:14px; margin:12px 0;
+    min-height:260px; max-height:320px; overflow-y:auto;
+    text-align:left; font-size:0.88rem; line-height:1.5;
+    color:#f0e5ff;
+    box-shadow:inset 0 0 20px rgba(0,0,0,0.6);
+  }
+  .call-display::-webkit-scrollbar { width:6px; }
+  .call-display::-webkit-scrollbar-thumb { background:#ff6b9d; border-radius:10px; }
+
+  .chat-line {
+    margin:8px 0; padding:10px 12px;
+    border-radius:14px 14px 14px 4px;
+    background:rgba(255,255,255,0.1);
+    border-left:3px solid #ffd93d;
+    animation:lineSlide .35s;
+  }
+  @keyframes lineSlide {
+    from { opacity:0; transform:translateX(-10px); }
+    to { opacity:1; transform:translateX(0); }
+  }
+  .chat-line .speaker {
+    font-weight:bold; color:#ffd93d; font-size:0.74rem;
+    letter-spacing:0.5px; margin-bottom:3px;
+    text-transform:uppercase;
+  }
+  .chat-line .text {
+    color:#fff; font-weight:600;
+  }
+  .chat-line.user {
+    background:rgba(255,107,157,0.2);
+    border-left-color:#ff6b9d;
+  }
+  .chat-line.user .speaker { color:#ff9ec4; }
+
+  .typing-indicator {
+    display:inline-block; color:#ffd93d; font-weight:bold;
+    font-size:0.85rem; padding:6px 10px;
+    animation:blink 1s infinite;
+  }
+
+  /* RATING */
   .rating-row {
-    display:flex; justify-content:center; gap:10px;
-    margin:14px 0;
+    display:flex; justify-content:center; gap:10px; margin:14px 0;
   }
   .star {
-    font-size:2.2rem; cursor:pointer;
-    transition:transform .15s;
+    font-size:2.3rem; cursor:pointer;
+    transition:transform .15s, filter .15s;
     filter:grayscale(1);
   }
-  .star:hover, .star.lit { filter:grayscale(0); transform:scale(1.15); }
-
-  .transcript-box {
-    background:rgba(0,0,0,0.08); border-radius:14px;
-    padding:12px 14px; margin:12px 0; text-align:left;
-    font-size:0.86rem; line-height:1.6;
-    color:#5a4a6a;
-    max-height:200px; overflow-y:auto;
-  }
-  .transcript-box strong { color:#ff6b9d; }
+  .star.lit { filter:grayscale(0); transform:scale(1.18); }
 </style>
 </head>
 <body>
@@ -189,7 +193,7 @@
 <!-- STEP 1: WELCOME -->
 <div class="section" id="stepWelcome">
   <h2>🎧 Naman Customer Support</h2>
-  <p style="margin-bottom:12px;">Welcome to Naman Customer Support — your one-stop shop for compliments, taunts, and dramatic conversations.</p>
+  <p style="margin-bottom:12px;">Welcome to Naman Customer Support — your 24/7 hotline for compliments, roasts, drama complaints, and pet updates.</p>
   <div class="phone-frame">
     <div class="phone-screen">
       <div class="phone-avatar">📞</div>
@@ -197,7 +201,7 @@
       <div class="phone-status connected">● Available 24/7</div>
     </div>
   </div>
-  <p style="font-weight:bold;color:#ff6b9d;">Tap "Call" to connect. No wait time. No hold music. Just vibes.</p>
+  <p style="font-weight:bold;color:#ff6b9d;">Tap "Call" to connect. Zero wait time. Maximum vibes.</p>
   <button class="btn green" id="callBtn">📞 Call Support</button>
 </div>
 
@@ -214,7 +218,7 @@
   <p id="callingMsg" style="font-weight:bold;color:#ff6b9d;min-height:30px;margin-top:10px;">Establishing connection...</p>
 </div>
 
-<!-- STEP 3: MAIN IVR -->
+<!-- STEP 3: MAIN IVR MENU -->
 <div class="section hidden" id="stepIVR">
   <h2>🎧 Main Menu</h2>
   <div class="phone-frame">
@@ -224,38 +228,36 @@
       <div class="phone-status connected">● Connected</div>
     </div>
   </div>
-  <p style="font-weight:bold;color:#ff6b9d;margin:10px 0;">"Welcome! Press a number to continue:"</p>
+  <p style="font-weight:bold;color:#ff6b9d;margin:10px 0;">"Welcome, Haley! Press a number to continue:"</p>
   <div class="ivr-menu">
-    <button class="ivr-option" data-option="1"><span class="ivr-num">1</span>Compliments Department 💕</button>
-    <button class="ivr-option" data-option="2"><span class="ivr-num">2</span>Taunts & Roasts Department 😏</button>
-    <button class="ivr-option" data-option="3"><span class="ivr-num">3</span>Drama Complaint Department 🎭</button>
-    <button class="ivr-option" data-option="4"><span class="ivr-num">4</span>Darla's Customer Service 🐶</button>
-    <button class="ivr-option" data-option="5"><span class="ivr-num">5</span>Chubzz's Guinea Pig Line 🐹</button>
-    <button class="ivr-option" data-option="6"><span class="ivr-num">6</span>Speak to a Human 🧑</button>
-    <button class="ivr-option" data-option="0"><span class="ivr-num">0</span>Rate Your Experience ⭐</button>
-  </div>
-  <div class="call-display" id="ivrDisplay">
-    <div class="speaker">🎧 System:</div>
-    <div class="msg-line">Please select an option above.</div>
+    <button class="ivr-option" data-option="1"><span class="ivr-num">1</span> Compliments Department 💕</button>
+    <button class="ivr-option" data-option="2"><span class="ivr-num">2</span> Taunts & Roasts Department 😏</button>
+    <button class="ivr-option" data-option="3"><span class="ivr-num">3</span> Drama Complaint Department 🎭</button>
+    <button class="ivr-option" data-option="4"><span class="ivr-num">4</span> Darla's Customer Service 🐶</button>
+    <button class="ivr-option" data-option="5"><span class="ivr-num">5</span> Chubzz's Guinea Pig Line 🐹</button>
+    <button class="ivr-option" data-option="6"><span class="ivr-num">6</span> Speak to a Human / Santa 🎅</button>
+    <button class="ivr-option" data-option="0"><span class="ivr-num">0</span> Rate Your Experience ⭐</button>
   </div>
 </div>
 
-<!-- STEP 4: DEPARTMENT RESPONSE -->
+<!-- STEP 4: DEPARTMENT STREAMING CALL -->
 <div class="section hidden" id="stepDept">
   <h2 id="deptTitle">📞 Department</h2>
   <div class="phone-frame">
     <div class="phone-screen">
       <div class="phone-avatar" id="deptAvatar">📞</div>
       <div class="phone-name" id="deptName">DEPARTMENT</div>
-      <div class="phone-status connected">● Connected</div>
+      <div class="phone-status connected" id="deptStatus">● Live Call</div>
     </div>
   </div>
-  <div class="call-display" id="deptDisplay">
-    <div class="speaker">🎧 System:</div>
-    <div class="msg-line" id="deptIntro">Loading...</div>
+
+  <div class="call-display" id="deptDisplay"></div>
+
+  <div style="margin-top:8px;">
+    <button class="btn yellow small" id="skipLinesBtn">Skip to End ⏩</button>
+    <button class="btn blue small" id="deptBackBtn">⬅ Back to Menu</button>
+    <button class="btn green small hidden" id="deptRateBtn">Rate Call ⭐</button>
   </div>
-  <button class="btn yellow" id="deptNextBtn">Hear More 💬</button>
-  <button class="btn blue" id="deptBackBtn">⬅ Back to Menu</button>
 </div>
 
 <!-- STEP 5: RATING -->
@@ -280,21 +282,29 @@
     <div class="phone-screen">
       <div class="phone-avatar">📴</div>
       <div class="phone-name">CALL ENDED</div>
-      <div class="phone-status">Duration: 2m 47s</div>
+      <div class="phone-status">● Disconnected</div>
     </div>
   </div>
-  <div class="call-display">
-    <div class="speaker">🎧 System:</div>
-    <div class="msg-line">Thank you for calling Naman Support.</div>
-    <div class="msg-line">Your call was recorded for quality... and teasing purposes.</div>
-    <div class="msg-line">Have a dramatic day. 💕</div>
+  <div class="call-display" style="min-height:130px;">
+    <div class="chat-line">
+      <div class="speaker">🎧 System</div>
+      <div class="text">Thank you for calling Naman Support.</div>
+    </div>
+    <div class="chat-line">
+      <div class="speaker">🎧 System</div>
+      <div class="text">Your call was recorded for quality, teasing, and memory purposes.</div>
+    </div>
+    <div class="chat-line">
+      <div class="speaker">🎧 System</div>
+      <div class="text">Have a dramatic day, Haley! 💕</div>
+    </div>
   </div>
   <button class="btn green" id="callAgainBtn">📞 Call Again</button>
   <button class="btn blue" onclick="location.href='index.html'">Back to Home 🏠</button>
 </div>
 
 <script>
-// Snow
+// ===== SNOW =====
 for (let i = 0; i < 25; i++) {
   const s = document.createElement("div");
   s.className = "snow";
@@ -306,7 +316,7 @@ for (let i = 0; i < 25; i++) {
   document.body.appendChild(s);
 }
 
-// Heart trail
+// ===== HEART TRAIL =====
 document.addEventListener("pointerdown", (e) => {
   const h = document.createElement("div");
   h.className = "heart-trail";
@@ -325,32 +335,36 @@ function showStep(id) {
   setTimeout(() => el.scrollIntoView({behavior:"smooth", block:"center"}), 80);
 }
 
-// ===== STEP 1 → 2: CALLING =====
+// ===== CALLING FLOW =====
 document.getElementById("callBtn").addEventListener("click", () => {
   if (navigator.vibrate) navigator.vibrate(50);
   showStep("stepCalling");
-  document.getElementById("callingStatus").textContent = "Dialing...";
-  document.getElementById("callingMsg").textContent = "Establishing connection...";
+
+  const status = document.getElementById("callingStatus");
+  const msg = document.getElementById("callingMsg");
+
+  status.textContent = "Dialing...";
+  msg.textContent = "Establishing connection...";
 
   setTimeout(() => {
-    document.getElementById("callingStatus").textContent = "Ringing...";
-    document.getElementById("callingMsg").textContent = "Calling Naman Support...";
+    status.textContent = "Ringing...";
+    msg.textContent = "Calling Naman Support...";
   }, 800);
 
   setTimeout(() => {
-    document.getElementById("callingStatus").textContent = "Connecting...";
-    document.getElementById("callingMsg").textContent = "Almost there...";
+    status.textContent = "Connecting...";
+    msg.textContent = "Almost there...";
   }, 1600);
 
   setTimeout(() => {
-    document.getElementById("callingStatus").textContent = "● Connected";
-    document.getElementById("callingMsg").textContent = "Connected! Welcome to Naman Support 😏";
+    status.textContent = "● Connected";
+    msg.textContent = "Connected! Welcome to Naman Support 😏";
     if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
-    setTimeout(() => showStep("stepIVR"), 1000);
+    setTimeout(() => showStep("stepIVR"), 900);
   }, 2400);
 });
 
-// ===== DEPARTMENT DIALOGUES =====
+// ===== DEPARTMENTS DATA (25+ lines each, 100% English) =====
 const deptData = {
   "1": {
     title: "💕 Compliments Department",
@@ -359,29 +373,29 @@ const deptData = {
     lines: [
       "Thank you for calling the Compliments Department.",
       "Please hold while we search for a compliment...",
-      "Just kidding, we found 47. Let's go.",
+      "Just kidding! We already have 25 ready for you.",
       "You're the kind of friend everyone wishes they had 💖",
       "Your smile can fix anyone's bad day 😊",
       "You're effortlessly funny, caring, and irreplaceable ✨",
       "Your laugh is honestly contagious 😂",
-      "You make boring days feel fun 🎉",
+      "You make even the most boring days feel fun 🎉",
       "You're smarter than you give yourself credit for 🧠",
       "Your heart is pure gold 💛",
-      "You're the drama queen, but the best kind 🎭",
+      "You're the drama queen, but the absolute best kind 🎭",
       "Talking to you makes everything better 💬",
       "You're beautiful inside and out 💕",
-      "You're the friend who always shows up 🌟",
+      "You're the friend who always shows up when it matters 🌟",
       "Your energy lights up the whole room ☀️",
-      "You're stronger than you think 💪",
+      "You're much stronger than you think 💪",
       "You're the most loyal person we know 🛡️",
-      "You make people feel safe and happy 🏡",
+      "You make people feel safe, heard, and happy 🏡",
       "You're the kind of person people remember forever 🌠",
       "You're a walking ray of sunshine 🌞",
       "You're irreplaceable, Haley 💎",
       "You're a blessing in our lives 🙏",
       "You're our favorite person to talk to 💝",
-      "Thank you for calling. We meant every single word. 💕",
-      "Now please press back and try the Taunts Department for balance 😏"
+      "Honestly, the world is just better with you in it 🌍",
+      "Thank you for calling. We meant every single word. 💕"
     ]
   },
   "2": {
@@ -391,7 +405,7 @@ const deptData = {
     lines: [
       "Thank you for calling the Taunts Department.",
       "Please hold while we prepare our finest roasts...",
-      "Okay we're ready. Buckle up, Haley.",
+      "Okay, we're ready. Buckle up, Haley.",
       "You call it 'passionate.' We call it 'loud.' 😏",
       "You're not dramatic. You're just... very expressive. 🎭",
       "You have the memory of a goldfish, but with more attitude. 🐟",
@@ -408,10 +422,11 @@ const deptData = {
       "Your selfies take longer than most movies. 🎬",
       "You 'don't care about food' but somehow finish everyone's leftovers. 🍕",
       "You're cute, but you're a lot. 😂",
-      "You use 'literally' as punctuation. 📝",
-      "You love being the center of attention. We love it too. 💕",
-      "You threaten to leave every argument. Never once left. 🚪",
+      "You use the word 'literally' as punctuation. 📝",
+      "You love being the center of attention. And we love it too. 💕",
+      "You threaten to leave every argument. You never once leave. 🚪",
       "You're the only person who can turn a 'quick chat' into a 2-hour conversation. 💬",
+      "You are undefeated at dramatic exits that end with you coming right back. 🎭",
       "Thank you for listening. Now go argue with Naman about something. 😏"
     ]
   },
@@ -433,7 +448,17 @@ const deptData = {
       "File #8: 'Naman told everyone I'm a drama queen.' — File closed. It's true. 👑",
       "File #9: 'Naman never lets me win.' — He lets you win. You still lose. 😏",
       "File #10: 'Naman doesn't take me seriously.' — We're not taking this seriously either. 🎭",
-      "Your complaints have been processed and dismissed. 💕",
+      "File #11: 'I was not being dramatic.' — You literally just said that dramatically. 😂",
+      "File #12: 'Darla ignored me.' — Darla was sleeping. Dogs do that. 🐶",
+      "File #13: 'Chubzz didn't say hi.' — Chubzz said 'wheek.' That IS hi. 🐹",
+      "File #14: 'Nobody appreciates me.' — We literally have a whole website for you. 💻",
+      "File #15: 'I'm always right.' — Statistically impossible. Yet here you are. 📊",
+      "File #16: 'I don't exaggerate.' — You just said that 100 times louder than needed. 📢",
+      "File #17: 'I never overreact.' — You cried at a cookie commercial. 🍪😭",
+      "File #18: 'I'm not a drama queen.' — Exhibit A: Your acceptance speech. 🏆",
+      "File #19: 'I don't need attention.' — You literally called a support line. 📞",
+      "File #20: 'I'm calm.' — Your voice just hit a new pitch. 🎶",
+      "Your complaints have been processed and lovingly dismissed. 💕",
       "Please try the Compliments Department for a better experience. 💖",
       "Or call Naman directly. He's not picking up. Bye! 👋"
     ]
@@ -453,7 +478,7 @@ const deptData = {
       "Tail wagging at 1000 mph! 🐕💨",
       "Woof! (Translation: 'More cookies please.')",
       "Woof woof! (Translation: 'Naman is fine, but you're better.')",
-      "Woof! (Translation: 'Let's go for a walk.')",
+      "Woof! (Translation: 'Let's go for a walk. Right now. Please.')",
       "Woof woof! (Translation: 'I love you. Always.')",
       "Woof! (Translation: 'Belly rubs are acceptable payment.')",
       "Woof woof! (Translation: 'Chubzz agrees with me.')",
@@ -495,14 +520,19 @@ const deptData = {
       "Wheek! (Translation: 'I'm a happy little potato.')",
       "Wheek wheek! (Translation: 'This call has been 10/10.')",
       "Wheek! (Translation: 'Please call again. Bring lettuce.')",
+      "Wheek wheek! (Translation: 'If you're sad, I'll do a tiny spin.')",
+      "Wheek! (Translation: 'My tiny paws love you.')",
+      "Wheek wheek! (Translation: 'You're the best human chef.')",
+      "Wheek! (Translation: 'Chubzz seal of approval granted.')",
+      "Wheek wheek! (Translation: 'Five squeaks out of five.')",
       "Wheek wheek! (Translation: 'Chubzz out. Wheek.')",
       "Wheek! 🐹💕"
     ]
   },
   "6": {
-    title: "🧑 Speak to a Human",
-    name: "HUMAN AGENT",
-    avatar: "🧑",
+    title: "🎅 Speak to a Human / Santa",
+    name: "SANTA TRANSFER",
+    avatar: "🎅",
     lines: [
       "Please hold. We're connecting you to a human.",
       "Actually, we're connecting you to Naman.",
@@ -521,49 +551,125 @@ const deptData = {
       "Santa says: 'Please stop calling. I'm on vacation.'",
       "The elves say: 'We don't get paid enough for this.'",
       "The reindeer say: 'We don't get paid at all.'",
-      "Please try one of our other departments.",
-      "Or don't. Honestly, no pressure. 💕",
-      "Have a dramatic day. 👋"
+      "Mrs. Claus says: 'Santa, stop hiding from the phone.'",
+      "Santa says: 'Fine. Tell Haley she's the best. Now let me rest.'",
+      "The elves applaud.",
+      "One elf faints from relief.",
+      "Another elf starts singing.",
+      "The reindeer join in.",
+      "The workshop is now a choir.",
+      "Please try one of our other departments. Or don't. No pressure. 💕",
+      "Have a dramatic day, Haley. 👋"
     ]
   }
 };
 
+// ===== STREAMING LOGIC =====
+let streamTimer = null;
 let currentDept = null;
-let deptLineIdx = 0;
+let currentLineIndex = 0;
+let isStreaming = false;
 
-function openDept(option) {
-  currentDept = deptData[option];
-  if (!currentDept) return;
-  deptLineIdx = 0;
-  document.getElementById("deptTitle").textContent = currentDept.title;
-  document.getElementById("deptName").textContent = currentDept.name;
-  document.getElementById("deptAvatar").textContent = currentDept.avatar;
-  const display = document.getElementById("deptDisplay");
-  display.innerHTML = `<div class="speaker">🎧 ${currentDept.name}:</div>`;
-  document.getElementById("deptIntro").textContent = "";
-  document.getElementById("deptIntro").classList.remove("msg-line");
-  showStep("stepDept");
-  setTimeout(() => showNextLine(), 300);
+function clearStream() {
+  if (streamTimer) {
+    clearInterval(streamTimer);
+    streamTimer = null;
+  }
+  isStreaming = false;
 }
 
-function showNextLine() {
-  if (!currentDept) return;
+function appendChatLine(speaker, text, isUser) {
   const display = document.getElementById("deptDisplay");
-  if (deptLineIdx >= currentDept.lines.length) {
-    document.getElementById("deptNextBtn").textContent = "Line Ended ✅";
-    document.getElementById("deptNextBtn").disabled = true;
-    return;
-  }
-  const line = currentDept.lines[deptLineIdx];
   const div = document.createElement("div");
-  div.className = "msg-line";
-  div.textContent = line;
+  div.className = "chat-line" + (isUser ? " user" : "");
+  div.innerHTML = `<div class="speaker">${speaker}</div><div class="text">${text}</div>`;
   display.appendChild(div);
   display.scrollTop = display.scrollHeight;
-  deptLineIdx++;
-  if (navigator.vibrate) navigator.vibrate(20);
 }
 
+function openDept(key) {
+  const dept = deptData[key];
+  if (!dept) return;
+  clearStream();
+  currentDept = dept;
+  currentLineIndex = 0;
+  isStreaming = true;
+
+  // Set headers
+  document.getElementById("deptTitle").textContent = dept.title;
+  document.getElementById("deptName").textContent = dept.name;
+  document.getElementById("deptAvatar").textContent = dept.avatar;
+  document.getElementById("deptStatus").textContent = "● Live Call";
+
+  // Clear display and add user selection
+  const display = document.getElementById("deptDisplay");
+  display.innerHTML = "";
+  appendChatLine("📞 Haley (You)", `Pressed ${key} — ${dept.title}`, true);
+
+  // Hide rate button, show skip
+  document.getElementById("deptRateBtn").classList.add("hidden");
+  document.getElementById("skipLinesBtn").classList.remove("hidden");
+
+  // Show department step
+  showStep("stepDept");
+
+  // Start streaming lines
+  setTimeout(() => streamNextLine(), 500);
+}
+
+function streamNextLine() {
+  if (!isStreaming || !currentDept) return;
+
+  if (currentLineIndex >= currentDept.lines.length) {
+    finishDeptStream();
+    return;
+  }
+
+  const line = currentDept.lines[currentLineIndex];
+  appendChatLine(deptDataSpeaker(), line, false);
+  currentLineIndex++;
+
+  if (navigator.vibrate) navigator.vibrate(15);
+
+  // Schedule next line
+  const delay = 1100 + Math.random() * 300;
+  streamTimer = setTimeout(streamNextLine, delay);
+}
+
+function deptDataSpeaker() {
+  if (!currentDept) return "🎧 System";
+  return "🎧 " + currentDept.name;
+}
+
+function finishDeptStream() {
+  clearStream();
+  document.getElementById("skipLinesBtn").classList.add("hidden");
+  document.getElementById("deptRateBtn").classList.remove("hidden");
+  document.getElementById("deptStatus").textContent = "● Call Ended";
+  appendChatLine("🎧 System", "— End of department menu —", false);
+}
+
+document.getElementById("skipLinesBtn").addEventListener("click", () => {
+  if (!currentDept) return;
+  clearStream();
+  // Append all remaining lines immediately
+  while (currentLineIndex < currentDept.lines.length) {
+    appendChatLine(deptDataSpeaker(), currentDept.lines[currentLineIndex], false);
+    currentLineIndex++;
+  }
+  finishDeptStream();
+});
+
+document.getElementById("deptBackBtn").addEventListener("click", () => {
+  clearStream();
+  showStep("stepIVR");
+});
+
+document.getElementById("deptRateBtn").addEventListener("click", () => {
+  showStep("stepRate");
+});
+
+// ===== IVR OPTION CLICKS =====
 document.querySelectorAll(".ivr-option").forEach(btn => {
   btn.addEventListener("click", () => {
     const option = btn.dataset.option;
@@ -575,13 +681,6 @@ document.querySelectorAll(".ivr-option").forEach(btn => {
       openDept(option);
     }
   });
-});
-
-document.getElementById("deptNextBtn").addEventListener("click", showNextLine);
-document.getElementById("deptBackBtn").addEventListener("click", () => {
-  document.getElementById("deptNextBtn").disabled = false;
-  document.getElementById("deptNextBtn").textContent = "Hear More 💬";
-  showStep("stepIVR");
 });
 
 // ===== RATING =====
@@ -596,7 +695,7 @@ document.querySelectorAll("#ratingRow .star").forEach(star => {
     const msg = document.getElementById("ratingMsg");
     const feedback = {
       1: "One star? Ouch. Naman is hurt. 💔",
-      2: "Two stars? Okay we'll take it. 🙄",
+      2: "Two stars? Okay, we'll take it. 🙄",
       3: "Three stars. Fair. Very fair. 😊",
       4: "Four stars! Naman is blushing. 😊",
       5: "FIVE STARS?! Naman is calling his mom to tell her. 🥳"
@@ -611,14 +710,16 @@ document.getElementById("ratingSubmitBtn").addEventListener("click", () => {
   showStep("stepBye");
 });
 
-// ===== CALL AGAIN =====
+// ===== CALL AGAIN / RESET =====
 document.getElementById("callAgainBtn").addEventListener("click", () => {
+  clearStream();
   ratingValue = 0;
+  currentDept = null;
+  currentLineIndex = 0;
   document.querySelectorAll("#ratingRow .star").forEach(s => s.classList.remove("lit"));
   document.getElementById("ratingMsg").textContent = "";
   document.getElementById("ratingSubmitBtn").classList.add("hidden");
-  document.getElementById("deptNextBtn").disabled = false;
-  document.getElementById("deptNextBtn").textContent = "Hear More 💬";
+  document.getElementById("deptDisplay").innerHTML = "";
   showStep("stepWelcome");
 });
 </script>
