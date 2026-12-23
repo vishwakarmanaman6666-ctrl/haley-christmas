@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Escape Room 🔐</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { min-height:100%; overflow-x:hidden; touch-action:manipulation; }
+  body {
+    font-family:'Quicksand', 'Segoe UI', 'Poppins', sans-serif;
+    background:linear-gradient(180deg,#1a1a2e 0%,#2a1a3e 40%,#3a1a4e 100%);
+    color:#f0e5ff; text-align:center; padding:18px 12px 80px;
+    position:relative; overflow-y:auto; min-height:100vh;
+  }
+  .snow {
+    position:fixed; top:-10px; color:#fff; pointer-events:none;
+    font-size:1rem; opacity:.7; animation:fall linear infinite; z-index:1;
+  }
+  @keyframes fall { to { transform:translateY(110vh) rotate(360deg); } }
+  .heart-trail {
+    position:fixed; pointer-events:none; font-size:1.1rem;
+    animation:heartUp 1s ease-out forwards; z-index:9999;
+  }
+  @keyframes heartUp {
+    0% { transform:translate(-50%,-50%) scale(1); opacity:1; }
+    100% { transform:translate(-50%,-120%) scale(1.8); opacity:0; }
+  }
+  .top-bar {
+    max-width:480px; margin:0 auto 10px; display:flex;
+    justify-content:space-between; align-items:center;
+  }
+  .back-btn {
+    background:linear-gradient(135deg,#ff9ec4,#ff6b9d); color:#fff;
+    border:3px solid #fff; border-radius:30px; padding:8px 16px;
+    font-family:inherit; font-weight:bold; font-size:0.88rem;
+    cursor:pointer; box-shadow:0 4px 0 rgba(255,107,157,0.4);
+  }
+  .back-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(255,107,157,0.4); }
+  .clue-display {
+    background:rgba(255,255,255,0.12); border:2px solid #ffb6c1;
+    border-radius:30px; padding:8px 14px; font-weight:bold;
+    font-size:0.85rem; color:#ffd93d;
+  }
+  .section {
+    position:relative; z-index:2;
+    background:rgba(255,255,255,0.08);
+    border:3px solid #ff6b9d; border-radius:26px;
+    padding:22px 16px; margin:16px auto; max-width:480px;
+    box-shadow:0 10px 30px rgba(255,107,157,0.35), 0 0 0 6px rgba(255,255,255,0.05);
+    backdrop-filter:blur(8px);
+  }
+  h2 { font-size:1.3rem; margin-bottom:12px; color:#ffd93d; text-shadow:0 0 10px rgba(255,217,61,0.5); }
+  p { font-size:0.96rem; line-height:1.5; color:#e8dcff; }
+  .btn {
+    font-family:inherit; font-weight:700; font-size:1rem;
+    padding:12px 24px; border:3px solid #fff; border-radius:40px;
+    cursor:pointer; margin:7px 5px; transition:transform .1s, box-shadow .1s;
+    color:#fff; background:linear-gradient(135deg,#ff9ec4,#ff6b9d);
+    box-shadow:0 5px 0 rgba(255,107,157,0.4), 0 6px 12px rgba(0,0,0,0.3);
+  }
+  .btn:active { transform:translateY(4px); box-shadow:0 1px 0 rgba(255,107,157,0.4); }
+  .btn.yellow { background:linear-gradient(135deg,#ffe29a,#ffc94d); color:#5a4a6a; box-shadow:0 5px 0 rgba(255,201,77,0.5); }
+  .btn.green { background:linear-gradient(135deg,#b8e994,#7ed6a5); color:#2d5a3d; box-shadow:0 5px 0 rgba(126,214,165,0.5); }
+  .btn.blue { background:linear-gradient(135deg,#a8d8ff,#6bb8ff); color:#1f3d5c; box-shadow:0 5px 0 rgba(107,184,255,0.5); }
+  .hidden { display:none !important; }
+  .fade-in { animation:fadeIn .5s; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:translateY(0)} }
+
+  .story-box {
+    background:rgba(255,255,255,0.06); border-left:5px solid #ff6b9d;
+    border-radius:14px; padding:14px 16px; margin:12px 0;
+    text-align:left; font-size:0.88rem; color:#e8dcff;
+    line-height:1.6; white-space:pre-line;
+  }
+  .story-box strong { color:#ffd93d; }
+
+  /* RIDDLE OPTIONS */
+  .opt {
+    display:block; width:100%; margin:8px 0;
+    background:rgba(255,255,255,0.08); color:#fff;
+    border:3px solid #ffb6c1; border-radius:16px;
+    padding:14px 18px; font-family:inherit; font-weight:bold;
+    font-size:0.98rem; cursor:pointer; text-align:left;
+    transition:transform .1s, background .2s;
+    box-shadow:0 4px 0 rgba(255,182,193,0.4);
+  }
+  .opt:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(255,182,193,0.4); }
+  .opt.correct { background:linear-gradient(135deg,#b8e994,#7ed6a5); color:#2d5a3d; border-color:#7ed6a5; }
+  .opt.wrong { background:linear-gradient(135deg,#ff8a8a,#ff4d4d); border-color:#ff4d4d; }
+
+  /* COOKIE GRID */
+  .grid {
+    display:grid; grid-template-columns:repeat(5,1fr); gap:6px;
+    max-width:320px; margin:14px auto; padding:10px;
+    background:rgba(0,0,0,0.2); border-radius:16px;
+  }
+  .grid-cell {
+    aspect-ratio:1; background:rgba(255,255,255,0.1);
+    border:2px solid rgba(255,182,193,0.4); border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.6rem; cursor:pointer;
+    transition:transform .12s, background .2s;
+  }
+  .grid-cell:active { transform:scale(0.9); }
+  .grid-cell.found { background:linear-gradient(135deg,#b8e994,#7ed6a5); border-color:#7ed6a5; }
+  .grid-cell.wrong { background:linear-gradient(135deg,#ff8a8a,#ff4d4d); animation:shakeCell .3s; }
+  @keyframes shakeCell {
+    0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)}
+  }
+
+  /* SCRAMBLE */
+  .scramble-display {
+    font-size:2.2rem; font-weight:bold; letter-spacing:14px;
+    color:#ffd93d; text-shadow:0 0 12px rgba(255,217,61,0.6);
+    margin:14px 0; padding:14px;
+    background:rgba(0,0,0,0.25); border-radius:16px;
+  }
+  .scramble-options {
+    display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:12px 0;
+  }
+  .scramble-opt {
+    background:rgba(255,255,255,0.08); color:#fff;
+    border:3px solid #ffb6c1; border-radius:14px;
+    padding:14px 8px; font-family:inherit; font-weight:bold;
+    font-size:1rem; cursor:pointer; letter-spacing:2px;
+    box-shadow:0 4px 0 rgba(255,182,193,0.4);
+    transition:transform .1s;
+  }
+  .scramble-opt:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(255,182,193,0.4); }
+  .scramble-opt.correct { background:linear-gradient(135deg,#b8e994,#7ed6a5); color:#2d5a3d; border-color:#7ed6a5; }
+  .scramble-opt.wrong { background:linear-gradient(135deg,#ff8a8a,#ff4d4d); border-color:#ff4d4d; }
+
+  /* MEMORY */
+  .memory-display {
+    font-size:5rem; height:120px; display:flex;
+    align-items:center; justify-content:center;
+    background:rgba(0,0,0,0.25); border-radius:20px;
+    margin:14px 0; border:3px dashed #ffb6c1;
+    min-height:130px;
+  }
+  .memory-buttons {
+    display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:12px 0;
+  }
+  .memory-btn {
+    aspect-ratio:1; background:linear-gradient(135deg,#fff,#fff5f8);
+    border:3px solid #ffb6c1; border-radius:16px;
+    font-size:2rem; cursor:pointer;
+    box-shadow:0 4px 0 #ffb6c1; transition:transform .1s;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .memory-btn:active { transform:translateY(3px); box-shadow:0 1px 0 #ffb6c1; }
+  .memory-btn.lit { background:linear-gradient(135deg,#ffd93d,#ffb88c); border-color:#ffd93d; box-shadow:0 0 20px rgba(255,217,61,0.6); }
+  .memory-btn.wrong { background:linear-gradient(135deg,#ff8a8a,#ff4d4d); border-color:#ff4d4d; }
+
+  /* CLUE LIST */
+  .clue-list {
+    background:rgba(0,0,0,0.25); border-radius:14px; padding:14px;
+    margin:14px 0; text-align:left;
+  }
+  .clue-item {
+    display:inline-block; background:linear-gradient(135deg,#ffd93d,#ffb88c);
+    color:#5a4a6a; font-weight:bold; font-size:1.4rem;
+    width:42px; height:42px; border-radius:10px;
+    display:inline-flex; align-items:center; justify-content:center;
+    margin:4px; border:3px solid #fff;
+    box-shadow:0 4px 10px rgba(255,217,61,0.4);
+    animation:popIn .3s;
+  }
+  .clue-item.empty {
+    background:rgba(255,255,255,0.1); color:rgba(255,255,255,0.3);
+    border-color:rgba(255,182,193,0.3); box-shadow:none;
+  }
+  @keyframes popIn { from{transform:scale(0)} to{transform:scale(1)} }
+
+  /* DOOR INPUT */
+  .door-input {
+    font-family:inherit; font-size:1.8rem; font-weight:bold;
+    letter-spacing:16px; padding:16px 8px 16px 16px;
+    border:3px solid #ffd93d; border-radius:16px; outline:none;
+    width:100%; max-width:280px; text-align:center;
+    background:rgba(0,0,0,0.3); color:#ffd93d;
+    margin:14px 0;
+  }
+  .door-input:focus { border-color:#ffe29a; box-shadow:0 0 20px rgba(255,217,61,0.4); }
+
+  .msg {
+    min-height:44px; font-weight:bold; margin:10px 0; font-size:0.95rem; line-height:1.4;
+  }
+  .msg.good { color:#7ed6a5; }
+  .msg.bad { color:#ff8a8a; }
+  .msg.info { color:#ffd93d; }
+
+  .secret-clue {
+    background:linear-gradient(135deg,#ffd93d,#ffb88c);
+    color:#5a4a6a; border:4px double #fff;
+    border-radius:20px; padding:18px; margin:14px 0;
+    font-weight:bold; animation:popIn .5s;
+  }
+  .secret-clue .clue-label {
+    font-size:0.8rem; letter-spacing:1.5px; text-transform:uppercase;
+  }
+  .secret-clue .clue-digit {
+    font-size:3.2rem; margin:8px 0; text-shadow:2px 2px 0 rgba(255,255,255,0.5);
+  }
+  .secret-clue .clue-note {
+    font-size:0.85rem; font-style:italic; opacity:0.85;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button class="back-btn" onclick="location.href='index.html'">⬅ Back</button>
+  <div class="clue-display">🔑 <span id="clueCount">0</span>/4</div>
+</div>
+
+<!-- STEP 1: INTRO -->
+<div class="section" id="stepIntro">
+  <h2>🔐 Escape Room</h2>
+  <div class="story-box">You wake up in a strange, dim room.
+
+The door is locked. A single light flickers on. You look around — mirrors, cookies, scattered letters, glowing emojis.
+
+A voice echoes from somewhere above:
+
+<strong>"Welcome to the North Pole Escape Room, Haley. To escape, you must solve 4 puzzles. Each puzzle reveals a single digit. Collect all 4 digits, enter the code at the final door, and you're free."</strong>
+
+You look at the door — it has a 4-digit keypad.
+
+Four rooms. Four puzzles. Four digits.
+
+No time limit. No pressure. Just you, your wits, and maybe a bit of drama.
+
+Ready?
+
+Let's begin. 🎄</div>
+  <button class="btn green" id="enterBtn">Enter the Room 🚪</button>
+</div>
+
+<!-- STEP 2: PUZZLE 1 - MIRROR RIDDLE -->
+<div class="section hidden" id="stepPuzzle1">
+  <h2>🪞 Room 1: The Mirror Room</h2>
+  <div class="story-box">You step into a room filled with mirrors.
+
+Mirrors on the walls. Mirrors on the ceiling. Mirrors on the floor. Each one reflects a slightly different version of you.
+
+In the center, a single mirror stands on a pedestal. A riddle is etched into its frame:
+
+<strong>"I show you your reflection, but I never speak.
+I tell you the truth, but I never lie.
+I can make you smile, or make you cry.
+I am always there, but I am not alive."</strong>
+
+Below the riddle, four options glow faintly. Choose carefully.
+
+One wrong answer, and the mirror shatters. (Okay, maybe not literally. But it's a great dramatic touch.)</div>
+  <p style="font-weight:bold;color:#ffd93d;margin:12px 0;">What am I? 🤔</p>
+  <button class="opt" data-opt="Mirror">🪞 Mirror</button>
+  <button class="opt" data-opt="Window">🪟 Window</button>
+  <button class="opt" data-opt="Camera">📷 Camera</button>
+  <button class="opt" data-opt="Book">📖 Book</button>
+  <p class="msg" id="puzzle1Msg"></p>
+  <button class="btn yellow hidden" id="puzzle1NextBtn">Next Room ➡</button>
+</div>
+
+<!-- STEP 3: PUZZLE 2 - COOKIE GRID -->
+<div class="section hidden" id="stepPuzzle2">
+  <h2>🍪 Room 2: The Cookie Room</h2>
+  <div class="story-box">You enter a room that smells incredible.
+
+Every surface is covered in cookies. Cookies on shelves. Cookies on tables. Cookies stacked in neat rows. But something is... off.
+
+Among these 25 cookies, ONE is not like the others.
+
+The voice says: <strong>"Find the impostor. One of these is not a regular cookie."</strong>
+
+You look closely. Most are classic chocolate chip 🍪. But one... one is different. It's a fortune cookie 🥠 — sitting quietly, pretending to belong.
+
+Find it. Click it. The room will reward you.
+
+Take your time. But don't take too long — the cookies might get eaten. (Probably by Naman.)</div>
+  <p style="font-weight:bold;color:#ffd93d;">Find the odd cookie out! 👀</p>
+  <div class="grid" id="cookieGrid"></div>
+  <p class="msg" id="puzzle2Msg"></p>
+  <button class="btn yellow hidden" id="puzzle2NextBtn">Next Room ➡</button>
+</div>
+
+<!-- STEP 4: PUZZLE 3 - WORD SCRAMBLE -->
+<div class="section hidden" id="stepPuzzle3">
+  <h2>🎭 Room 3: The Drama Room</h2>
+  <div class="story-box">You walk into a room full of floating letters.
+
+They swirl around you dramatically. A spotlight shines on the center of the floor. Letters drop one by one:
+
+<strong>R · M · A · A · D</strong>
+
+The voice echoes: <strong>"Unscramble the letters. Find the word that defines Haley. Find the word that makes her who she is."</strong>
+
+You look at the letters. Five of them. You feel like you should know this one.
+
+Options float in front of you. Pick the right word.
+
+One of these is the answer. One is the truth. One is Haley's superpower.
+
+Choose wisely. Or dramatically. (Either works.)</div>
+  <div class="scramble-display">R M A A D</div>
+  <div class="scramble-options">
+    <button class="scramble-opt" data-word="DRAMA">DRAMA</button>
+    <button class="scramble-opt" data-word="RAMAD">RAMAD</button>
+    <button class="scramble-opt" data-word="MADAR">MADAR</button>
+    <button class="scramble-opt" data-word="DAMRA">DAMRA</button>
+  </div>
+  <p class="msg" id="puzzle3Msg"></p>
+  <button class="btn yellow hidden" id="puzzle3NextBtn">Next Room ➡</button>
+</div>
+
+<!-- STEP 5: PUZZLE 4 - MEMORY -->
+<div class="section hidden" id="stepPuzzle4">
+  <h2>🎵 Room 4: The Memory Room</h2>
+  <div class="story-box">The final room is dark. A single screen glows on the wall.
+
+<strong>"Watch carefully,"</strong> the voice says. <strong>"Repeat the sequence. One mistake and you start over."</strong>
+
+Four symbols will appear, one at a time. Memorize the order.
+
+Then — click them in the same order. Get it right, and the final clue is yours.
+
+Get it wrong... well, you'll just have to try again.
+
+Take a breath. Focus. You've got this.
+
+(Spoiler: you've got this.)</div>
+  <p class="msg info" id="puzzle4Status">Press start when you're ready!</p>
+  <div class="memory-display" id="memoryDisplay">❓</div>
+  <button class="btn green" id="memoryStartBtn">Start Sequence ▶</button>
+  <div class="memory-buttons hidden" id="memoryButtons">
+    <button class="memory-btn" data-idx="0">❄</button>
+    <button class="memory-btn" data-idx="1">🎁</button>
+    <button class="memory-btn" data-idx="2">🍪</button>
+    <button class="memory-btn" data-idx="3">🎄</button>
+  </div>
+  <p class="msg" id="puzzle4Msg"></p>
+  <button class="btn yellow hidden" id="puzzle4NextBtn">Go to Final Door 🚪</button>
+</div>
+
+<!-- STEP 6: FINAL DOOR -->
+<div class="section hidden" id="stepDoor">
+  <h2>🚪 The Final Door</h2>
+  <div class="story-box">You stand before the final door.
+
+It's tall. It's dark. It has a keypad glowing with a golden light.
+
+You've collected all 4 digits. Now combine them.
+
+<strong>"Enter the 4-digit code to escape,"</strong> the voice says. <strong>"The digits are yours. The order is the order you found them. Trust the journey. Trust yourself."</strong>
+
+You look at your clues:
+
+💛 The mirror revealed one digit.
+💛 The cookie hunt revealed one digit.
+💛 The scrambled letters revealed one digit.
+💛 The memory sequence revealed one digit.
+
+Four digits. One code. One door. One way out.
+
+What do you enter?</div>
+  <div class="clue-list" id="clueList">
+    <span class="clue-item empty">?</span>
+    <span class="clue-item empty">?</span>
+    <span class="clue-item empty">?</span>
+    <span class="clue-item empty">?</span>
+  </div>
+  <input type="text" class="door-input" id="doorCode" maxlength="4" placeholder="____" inputmode="numeric" autocomplete="off">
+  <br>
+  <button class="btn green" id="doorSubmitBtn">Unlock 🔓</button>
+  <p class="msg" id="doorMsg"></p>
+</div>
+
+<!-- STEP 7: ESCAPE -->
+<div class="section hidden" id="stepEscape">
+  <h2>🎉 You Escaped!</h2>
+  <div class="story-box">The door swings open. Bright light floods the room.
+
+You step through. You're free.
+
+Outside, the world is warm. The snow is falling gently. A voice says:
+
+<strong>"Well done, Haley. You solved every puzzle. You escaped the room. Not that anyone doubted you — you're a drama queen AND a genius. What a combination."</strong>
+
+You smile. Of course you did it. You always do.
+
+The code was <strong>2512</strong> — December 25th. Christmas. The most magical day of the year.
+
+And you found it all on your own. Every digit. Every puzzle. Every step.
+
+You are officially an Escape Room champion. 🏆
+
+Now — go celebrate. Maybe with some cookies. 🍪</div>
+  <button class="btn green" id="replayBtn">Play Again 🔄</button>
+  <button class="btn blue" onclick="location.href='index.html'">Back to Home 🏠</button>
+</div>
+
+<script>
+// ===== STATE =====
+const FINAL_CODE = "2512";
+const clueDigits = [];
+let memorySequence = [1, 2, 3, 0]; // 🎁 🍪 🎄 ❄
+let memoryEmojis = ["❄", "🎁", "🍪", "🎄"];
+let memoryPlayerInput = [];
+let memoryActive = false;
+let memoryShowing = false;
+
+// Snow
+for (let i = 0; i < 25; i++) {
+  const s = document.createElement("div");
+  s.className = "snow";
+  s.textContent = ["❄","❅","❆","•","✦"][Math.floor(Math.random()*5)];
+  s.style.left = Math.random()*100 + "vw";
+  s.style.animationDuration = (Math.random()*8+6) + "s";
+  s.style.animationDelay = Math.random()*5 + "s";
+  s.style.fontSize = (Math.random()*0.7+0.45) + "rem";
+  document.body.appendChild(s);
+}
+
+// Heart trail
+document.addEventListener("pointerdown", (e) => {
+  const h = document.createElement("div");
+  h.className = "heart-trail";
+  h.textContent = ["✨","💫","⭐","🌟","💕","🔐"][Math.floor(Math.random()*6)];
+  h.style.left = e.clientX + "px";
+  h.style.top = e.clientY + "px";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 900);
+});
+
+function showStep(id) {
+  document.querySelectorAll(".section").forEach(s => s.classList.add("hidden"));
+  const el = document.getElementById(id);
+  el.classList.remove("hidden");
+  el.classList.add("fade-in");
+  setTimeout(() => el.scrollIntoView({behavior:"smooth", block:"center"}), 80);
+}
+
+function updateClueCount() {
+  document.getElementById("clueCount").textContent = clueDigits.length;
+  const items = document.querySelectorAll("#clueList .clue-item");
+  items.forEach((item, i) => {
+    if (clueDigits[i] !== undefined) {
+      item.textContent = clueDigits[i];
+      item.classList.remove("empty");
+    } else {
+      item.textContent = "?";
+      item.classList.add("empty");
+    }
+  });
+}
+
+function revealClue(digit, note) {
+  clueDigits.push(digit);
+  updateClueCount();
+  // Show secret clue box
+  const box = document.createElement("div");
+  box.className = "secret-clue";
+  box.innerHTML = `
+    <div class="clue-label">🔑 CLUE REVEALED</div>
+    <div class="clue-digit">${digit}</div>
+    <div class="clue-note">${note}</div>
+  `;
+  // Insert before the next button of current section
+  const active = document.querySelector(".section:not(.hidden)");
+  if (active) {
+    const btn = active.querySelector(".btn.yellow, .btn.green");
+    if (btn) btn.parentNode.insertBefore(box, btn);
+    else active.appendChild(box);
+  }
+  if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+}
+
+// ===== STEP 1: INTRO =====
+document.getElementById("enterBtn").addEventListener("click", () => {
+  if (navigator.vibrate) navigator.vibrate(50);
+  showStep("stepPuzzle1");
+});
+
+// ===== STEP 2: PUZZLE 1 — MIRROR RIDDLE =====
+let puzzle1Solved = false;
+document.querySelectorAll("#stepPuzzle1 .opt").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (puzzle1Solved) return;
+    const answer = btn.dataset.opt;
+    const msg = document.getElementById("puzzle1Msg");
+    if (answer === "Mirror") {
+      puzzle1Solved = true;
+      btn.classList.add("correct");
+      msg.className = "msg good";
+      msg.textContent = "✅ Correct! The mirror knows you well.";
+      if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+      setTimeout(() => {
+        revealClue(2, "The mirror never lies. Remember this digit.");
+        document.getElementById("puzzle1NextBtn").classList.remove("hidden");
+      }, 700);
+    } else {
+      btn.classList.add("wrong");
+      msg.className = "msg bad";
+      msg.textContent = "❌ Not quite. Try again, drama queen.";
+      setTimeout(() => btn.classList.remove("wrong"), 500);
+      if (navigator.vibrate) navigator.vibrate(100);
+    }
+  });
+});
+document.getElementById("puzzle1NextBtn").addEventListener("click", () => {
+  showStep("stepPuzzle2");
+});
+
+// ===== STEP 3: PUZZLE 2 — COOKIE GRID =====
+const cookieGrid = document.getElementById("cookieGrid");
+const oddIndex = 12; // middle cell
+for (let i = 0; i < 25; i++) {
+  const cell = document.createElement("div");
+  cell.className = "grid-cell";
+  cell.textContent = i === oddIndex ? "🥠" : "🍪";
+  cell.addEventListener("click", () => {
+    if (puzzle2Solved) return;
+    const msg = document.getElementById("puzzle2Msg");
+    if (i === oddIndex) {
+      puzzle2Solved = true;
+      cell.classList.add("found");
+      msg.className = "msg good";
+      msg.textContent = "✅ Found it! A fortune cookie hiding among chocolate chip.";
+      if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+      setTimeout(() => {
+        revealClue(5, "The odd cookie revealed itself. Remember this digit.");
+        document.getElementById("puzzle2NextBtn").classList.remove("hidden");
+      }, 700);
+    } else {
+      cell.classList.add("wrong");
+      msg.className = "msg bad";
+      msg.textContent = "❌ That's just a regular cookie. Keep looking!";
+      setTimeout(() => cell.classList.remove("wrong"), 500);
+      if (navigator.vibrate) navigator.vibrate(80);
+    }
+  });
+  cookieGrid.appendChild(cell);
+}
+let puzzle2Solved = false;
+
+document.getElementById("puzzle2NextBtn").addEventListener("click", () => {
+  showStep("stepPuzzle3");
+});
+
+// ===== STEP 4: PUZZLE 3 — WORD SCRAMBLE =====
+let puzzle3Solved = false;
+document.querySelectorAll(".scramble-opt").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (puzzle3Solved) return;
+    const word = btn.dataset.word;
+    const msg = document.getElementById("puzzle3Msg");
+    if (word === "DRAMA") {
+      puzzle3Solved = true;
+      btn.classList.add("correct");
+      msg.className = "msg good";
+      msg.textContent = "✅ DRAMA! Of course. It's your superpower.";
+      if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+      setTimeout(() => {
+        revealClue(1, "Drama is your superpower. Remember this digit.");
+        document.getElementById("puzzle3NextBtn").classList.remove("hidden");
+      }, 700);
+    } else {
+      btn.classList.add("wrong");
+      msg.className = "msg bad";
+      msg.textContent = "❌ Not quite. Try another one.";
+      setTimeout(() => btn.classList.remove("wrong"), 500);
+      if (navigator.vibrate) navigator.vibrate(80);
+    }
+  });
+});
+document.getElementById("puzzle3NextBtn").addEventListener("click", () => {
+  showStep("stepPuzzle4");
+});
+
+// ===== STEP 5: PUZZLE 4 — MEMORY =====
+let puzzle4Solved = false;
+const memoryDisplay = document.getElementById("memoryDisplay");
+const memoryButtons = document.getElementById("memoryButtons");
+const memoryStatus = document.getElementById("puzzle4Status");
+const memoryStartBtn = document.getElementById("memoryStartBtn");
+const puzzle4Msg = document.getElementById("puzzle4Msg");
+
+memoryStartBtn.addEventListener("click", async () => {
+  if (memoryActive || puzzle4Solved) return;
+  memoryActive = true;
+  memoryShowing = true;
+  memoryStartBtn.classList.add("hidden");
+  memoryPlayerInput = [];
+  puzzle4Msg.textContent = "";
+  memoryButtons.classList.add("hidden");
+  memoryStatus.textContent = "Watch carefully...";
+  memoryStatus.className = "msg info";
+
+  // Show sequence one by one
+  for (let i = 0; i < memorySequence.length; i++) {
+    await new Promise(r => setTimeout(r, 600));
+    const emoji = memoryEmojis[memorySequence[i]];
+    memoryDisplay.textContent = emoji;
+    memoryDisplay.style.background = "rgba(255,217,61,0.3)";
+    if (navigator.vibrate) navigator.vibrate(40);
+    await new Promise(r => setTimeout(r, 700));
+    memoryDisplay.textContent = "❓";
+    memoryDisplay.style.background = "rgba(0,0,0,0.25)";
+    await new Promise(r => setTimeout(r, 200));
+  }
+
+  memoryShowing = false;
+  memoryStatus.textContent = "Now repeat the sequence! 👇";
+  memoryStatus.className = "msg info";
+  memoryButtons.classList.remove("hidden");
+});
+
+memoryButtons.querySelectorAll(".memory-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (memoryShowing || !memoryActive || puzzle4Solved) return;
+    const idx = parseInt(btn.dataset.idx);
+    memoryPlayerInput.push(idx);
+    btn.classList.add("lit");
+    if (navigator.vibrate) navigator.vibrate(30);
+    setTimeout(() => btn.classList.remove("lit"), 200);
+
+    const pos = memoryPlayerInput.length - 1;
+    if (memoryPlayerInput[pos] !== memorySequence[pos]) {
+      // Wrong
+      memoryActive = false;
+      memoryPlayerInput = [];
+      puzzle4Msg.className = "msg bad";
+      puzzle4Msg.textContent = "❌ Not quite. Press start to try again.";
+      memoryStatus.textContent = "Mistake detected!";
+      memoryButtons.classList.add("hidden");
+      memoryStartBtn.classList.remove("hidden");
+      if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+      return;
+    }
+
+    if (memoryPlayerInput.length === memorySequence.length) {
+      // Correct!
+      puzzle4Solved = true;
+      memoryActive = false;
+      puzzle4Msg.className = "msg good";
+      puzzle4Msg.textContent = "✅ Perfect! You remembered the sequence!";
+      memoryButtons.classList.add("hidden");
+      if (navigator.vibrate) navigator.vibrate([80, 40, 80, 40, 120]);
+      setTimeout(() => {
+        revealClue(2, "Memory is your weapon. Remember this digit.");
+        document.getElementById("puzzle4NextBtn").classList.remove("hidden");
+      }, 700);
+    }
+  });
+});
+
+document.getElementById("puzzle4NextBtn").addEventListener("click", () => {
+  updateClueCount();
+  showStep("stepDoor");
+});
+
+// ===== STEP 6: FINAL DOOR =====
+document.getElementById("doorSubmitBtn").addEventListener("click", () => {
+  const input = document.getElementById("doorCode").value.trim();
+  const msg = document.getElementById("doorMsg");
+  if (input === FINAL_CODE) {
+    msg.className = "msg good";
+    msg.textContent = "✅ The door unlocks! You're free!";
+    if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
+    // Celebration confetti
+    for (let i = 0; i < 40; i++) {
+      setTimeout(() => {
+        const h = document.createElement("div");
+        h.className = "heart-trail";
+        h.textContent = ["🎉","🎊","✨","💕","⭐","🔑","🎄"][Math.floor(Math.random()*7)];
+        h.style.left = Math.random()*window.innerWidth + "px";
+        h.style.top = Math.random()*window.innerHeight + "px";
+        h.style.position = "fixed";
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 1400);
+      }, i * 30);
+    }
+    setTimeout(() => showStep("stepEscape"), 1500);
+  } else {
+    msg.className = "msg bad";
+    msg.textContent = "❌ Wrong code. Check your clues and try again.";
+    document.getElementById("doorCode").style.animation = "shakeCell .3s";
+    setTimeout(() => document.getElementById("doorCode").style.animation = "", 300);
+    if (navigator.vibrate) navigator.vibrate(150);
+  }
+});
+
+// Allow Enter key to submit
+document.getElementById("doorCode").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") document.getElementById("doorSubmitBtn").click();
+});
+
+// ===== STEP 7: REPLAY =====
+document.getElementById("replayBtn").addEventListener("click", () => {
+  // Reset everything
+  puzzle1Solved = false;
+  puzzle2Solved = false;
+  puzzle3Solved = false;
+  puzzle4Solved = false;
+  clueDigits.length = 0;
+  memoryPlayerInput = [];
+  memoryActive = false;
+  memoryShowing = false;
+
+  // Reset puzzle 1
+  document.querySelectorAll("#stepPuzzle1 .opt").forEach(b => {
+    b.classList.remove("correct", "wrong");
+  });
+  document.getElementById("puzzle1Msg").textContent = "";
+  document.getElementById("puzzle1NextBtn").classList.add("hidden");
+
+  // Reset puzzle 2
+  document.querySelectorAll("#cookieGrid .grid-cell").forEach(c => {
+    c.classList.remove("found", "wrong");
+  });
+  document.getElementById("puzzle2Msg").textContent = "";
+  document.getElementById("puzzle2NextBtn").classList.add("hidden");
+
+  // Reset puzzle 3
+  document.querySelectorAll(".scramble-opt").forEach(b => {
+    b.classList.remove("correct", "wrong");
+  });
+  document.getElementById("puzzle3Msg").textContent = "";
+  document.getElementById("puzzle3NextBtn").classList.add("hidden");
+
+  // Reset puzzle 4
+  document.getElementById("puzzle4Msg").textContent = "";
+  document.getElementById("puzzle4NextBtn").classList.add("hidden");
+  memoryDisplay.textContent = "❓";
+  memoryDisplay.style.background = "rgba(0,0,0,0.25)";
+  memoryStartBtn.classList.remove("hidden");
+  memoryButtons.classList.add("hidden");
+  memoryStatus.textContent = "Press start when you're ready!";
+  memoryStatus.className = "msg info";
+
+  // Reset final door
+  document.getElementById("doorCode").value = "";
+  document.getElementById("doorMsg").textContent = "";
+
+  // Remove secret clue boxes
+  document.querySelectorAll(".secret-clue").forEach(b => b.remove());
+
+  // Reset clue display
+  updateClueCount();
+
+  showStep("stepIntro");
+});
+</script>
+
+</body>
+</html>
