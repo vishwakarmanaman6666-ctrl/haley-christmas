@@ -1467,14 +1467,16 @@ const wCtx = wheelCanvas.getContext("2d");
 const spinBtn = document.getElementById("spinBtn");
 const wheelResult = document.getElementById("wheelResult");
 const wheelPrizes = [
-  "☕ 1 Coffee / Ice-cream Treat",
-  "🎬 Your favorite movie",
-  "🙇 I'll agree with you without arguing",
-  "🎤 Unlimited Rant Session",
+  "☕ Coffee Treat",
+  "🎬 Movie Night",
+  "🙇 Agree With You",
+  "🎤 Rant Session",
   "🍕 Pizza Party",
-  "💌 A handmade letter"
+  "💌 Handmade Letter"
 ];
 const wheelColors = ["#ff9ec4","#ffd93d","#b8e994","#a8d8ff","#c8a8e8","#ffb88c"];
+let currentWheelRot = 0;
+
 function drawWheel(rotation = 0) {
   const cx = wheelCanvas.width / 2;
   const cy = wheelCanvas.height / 2;
@@ -1496,30 +1498,43 @@ function drawWheel(rotation = 0) {
     wCtx.rotate(i * slice + slice/2 + rotation);
     wCtx.textAlign = "right";
     wCtx.fillStyle = "#5a4a6a";
-    wCtx.font = "bold 16px Quicksand, sans-serif";
-    wCtx.fillText(wheelPrizes[i].split(" ").slice(0,2).join(" "), r - 15, 6);
+    wCtx.font = "bold 14px Quicksand, sans-serif";
+    wCtx.fillText(prize, r - 12, 5);   // 👈 full naam, truncate nahi
     wCtx.restore();
   });
 }
-drawWheel();
+drawWheel(0);
+
+// ✅ Pointer TOP (270°) pe hai, isliye sahi formula:
+function getPrizeAtPointer(rotation) {
+  const twoPi = Math.PI * 2;
+  const slice = twoPi / wheelPrizes.length;
+  const pointerAngle = (3 * Math.PI) / 2;               // top = 270°
+  let rel = (pointerAngle - rotation) % twoPi;
+  if (rel < 0) rel += twoPi;
+  const idx = Math.floor(rel / slice) % wheelPrizes.length;
+  return { idx, prize: wheelPrizes[idx] };
+}
+
 let spinning = false;
 spinBtn.addEventListener("click", () => {
   if (spinning) return;
   spinning = true;
   spinBtn.textContent = "Spinning...";
-  let rot = 0;
-  const targetRot = Math.PI * 2 * 5 + Math.random() * Math.PI * 2;
+  const startRot = currentWheelRot;
+  const targetRot = startRot + Math.PI * 2 * 5 + Math.random() * Math.PI * 2;
   const start = performance.now();
   const duration = 3500;
   function animate(now) {
     const t = Math.min((now - start) / duration, 1);
     const eased = 1 - Math.pow(1 - t, 3);
-    rot = targetRot * eased;
-    drawWheel(rot);
+    currentWheelRot = startRot + (targetRot - startRot) * eased;
+    drawWheel(currentWheelRot);
     if (t < 1) requestAnimationFrame(animate);
     else {
-      const prizeIndex = Math.floor(((Math.PI * 2 - (rot % (Math.PI * 2))) / (Math.PI * 2)) * wheelPrizes.length) % wheelPrizes.length;
-      wheelResult.textContent = "🎉 You won: " + wheelPrizes[prizeIndex];
+      const { prize } = getPrizeAtPointer(currentWheelRot);
+      console.log("Rotation:", currentWheelRot, "→ Prize:", prize); // debug
+      wheelResult.textContent = "🎉 You won: " + prize;
       spinning = false;
       spinBtn.textContent = "Spin again";
       setTimeout(() => showSection("s10"), 1800);
