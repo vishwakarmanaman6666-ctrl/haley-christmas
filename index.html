@@ -1604,10 +1604,10 @@ spinBtn.addEventListener("click", () => {
     else {
       const { prize } = getPrizeAtPointer(currentWheelRot);
       console.log("Rotation:", currentWheelRot, "→ Prize:", prize); // debug
-      wheelResult.textContent = "🎉 You won: " + prize;
+            wheelResult.textContent = "🎉 You won: " + prize;
       spinning = false;
       spinBtn.textContent = "Spin again";
-      setTimeout(() => showSection("s10"), 1800);
+      showClaimPopup(prize);
     }
   }
   requestAnimationFrame(animate);
