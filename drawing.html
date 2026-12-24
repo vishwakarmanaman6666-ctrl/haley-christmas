@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Haley's Art Scrapbook 🎨📖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body {
+    min-height:100vh; overflow-x:hidden; touch-action:pan-y;
+    font-family:'Quicksand', 'Segoe UI', sans-serif;
+    background:linear-gradient(180deg,#f3e5f5 0%,#ffeef2 50%,#fff8e6 100%);
+    color:#4a3f55;
+  }
+  body {
+    display:flex; flex-direction:column; align-items:center;
+    padding:14px 12px 40px; position:relative;
+  }
+
+  .snow {
+    position:fixed; top:-10px; color:#fff; pointer-events:none;
+    font-size:0.9rem; opacity:0.75; animation:fall linear infinite; z-index:0;
+  }
+  @keyframes fall { to { transform:translateY(110vh) rotate(360deg); } }
+
+  .top-bar {
+    width:100%; max-width:430px; z-index:10;
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:12px;
+  }
+  .back-btn {
+    background:linear-gradient(135deg,#c8a8e8,#9b6dd1); color:#fff;
+    border:3px solid #fff; border-radius:30px; padding:8px 16px;
+    font-family:inherit; font-weight:700; font-size:0.86rem;
+    cursor:pointer; box-shadow:0 4px 0 rgba(155,109,209,0.4);
+  }
+  .back-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(155,109,209,0.4); }
+  .page-badge {
+    background:#fff; border:2px solid #e8d4f5; border-radius:30px;
+    padding:6px 14px; font-weight:700; font-size:0.82rem; color:#9b6dd1;
+    box-shadow:0 3px 10px rgba(200,168,232,0.25);
+  }
+  .book-scene {
+  position:relative; z-index:5;
+  width:100%; max-width:390px;
+  height:560px;
+  perspective:1500px;
+  margin:4px auto;
+  user-select:none;
+}
+.book-cover-bg {
+  position:absolute; inset:8px -6px -8px -6px;
+  background:linear-gradient(135deg,#b88ce0,#8a56c4);
+  border-radius:18px;
+  box-shadow:0 18px 40px rgba(110,70,160,0.35), inset 0 0 0 3px rgba(255,255,255,0.25);
+  z-index:0;
+}
+.book-spine {
+  position:absolute; top:10px; bottom:-8px; left:-4px; width:14px;
+  background:linear-gradient(180deg,#7c4bb5,#5e3394);
+  border-radius:12px 4px 4px 12px;
+  z-index:6;
+  box-shadow:2px 0 6px rgba(0,0,0,0.2);
+}
+.pages {
+  position:relative; width:100%; height:100%;
+  transform-style:preserve-3d;
+}
+.page {
+  position:absolute; inset:0;
+  background:linear-gradient(135deg,#fffdf9 0%,#fff7fa 100%);
+  border-radius:6px 18px 18px 6px;
+  border:2px solid #f0dce8;
+  box-shadow:0 10px 28px rgba(150,100,170,0.22), inset 14px 0 24px -14px rgba(155,109,209,0.28);
+  padding:18px 16px 16px 24px;
+  display:flex; flex-direction:column; align-items:center;
+  transform-origin:left center;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  transition:transform 0.7s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.45s ease;
+  overflow:hidden;
+}
+.page::before {
+  content:""; position:absolute; inset:0;
+  background:repeating-linear-gradient(180deg, transparent 0 28px, rgba(200,168,232,0.11) 28px 29px);
+  pointer-events:none;
+}
+.page.flipped {
+  transform:rotateY(-175deg);
+  opacity:0;
+  pointer-events:none;
+}
+.page.active {
+  z-index:5;
+  opacity:1;
+  transform:rotateY(0deg);
+}
+.page.below {
+  z-index:2;
+  opacity:1;
+  transform:rotateY(0deg);
+}
+.page.flipping-forward {
+  z-index:8;
+  transform:rotateY(-165deg);
+  opacity:0.2;
+}
+.page.flipping-back {
+  z-index:8;
+  transform:rotateY(0deg);
+  opacity:1;
+}
+    .page-num {
+    align-self:flex-end;
+    font-size:0.75rem; font-weight:700; color:#b296c9;
+    letter-spacing:1px; margin-bottom:6px;
+    background:#f9f0ff; padding:2px 10px; border-radius:20px;
+    border:1px solid #e8d4f5;
+  }
+  .photo-frame {
+    width:100%; height:330px;
+    background:#fff;
+    border:6px solid #fff;
+    border-radius:10px;
+    box-shadow:0 8px 20px rgba(120,80,150,0.22), 0 0 0 2px #f3e1ee;
+    overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+    position:relative;
+    transform:rotate(-1deg);
+    margin-bottom:14px;
+  }
+  .photo-frame img {
+    width:100%; height:100%;
+    object-fit:contain;
+    background:#fdf8fc;
+    display:block;
+  }
+  .page-title {
+    font-family:'Caveat', cursive;
+    font-size:1.55rem; font-weight:700; color:#9b6dd1;
+    margin-bottom:4px; text-align:center;
+    text-shadow:1px 1px 0 #fff;
+  }
+  .page-caption {
+    font-size:0.84rem; color:#6b587a; line-height:1.45;
+    text-align:center; font-weight:600;
+    padding:0 6px;
+    font-style:italic;
+  }
+  .controls {
+    width:100%; max-width:390px;
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:16px; z-index:10;
+    gap:10px;
+  }
+  .nav-btn {
+    flex:1;
+    background:linear-gradient(135deg,#c8a8e8,#9b6dd1); color:#fff;
+    border:3px solid #fff; border-radius:30px; padding:12px 14px;
+    font-family:inherit; font-weight:700; font-size:0.95rem;
+    cursor:pointer; box-shadow:0 5px 0 rgba(155,109,209,0.4);
+    transition:transform 0.1s, opacity 0.2s;
+  }
+  .nav-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(155,109,209,0.4); }
+  .nav-btn:disabled { opacity:0.4; pointer-events:none; }
+  .swipe-hint {
+    font-size:0.78rem; color:#9b6dd1; font-weight:700;
+    margin-top:10px; opacity:0.85;
+  }
+</style>
+</head>
+  <body>
+
+<div class="top-bar">
+  <button class="back-btn" onclick="location.href='index.html'">⬅ Back</button>
+  <div class="page-badge">🎨 Page <span id="pageIndicator">1</span> of 64</div>
+</div>
+
+<div class="book-scene" id="bookScene">
+  <div class="book-cover-bg"></div>
+  <div class="book-spine"></div>
+  <div class="pages" id="pagesContainer"></div>
+</div>
+
+<div class="controls">
+  <button class="nav-btn" id="prevBtn">⬅ Previous</button>
+  <button class="nav-btn" id="nextBtn">Next ➡</button>
+</div>
+<div class="swipe-hint">👆 Swipe left or right to turn the page</div>
+
+<script>
+// Generate file names: 1.jpg to 12.jpg, 13.png to 64.png
+function getFileName(num) {
+  if (num <= 12) return num + ".jpg";
+  return num + ".png";
+}
+
+const totalPhotos = 64;
+const pagesContainer = document.getElementById("pagesContainer");
+const pageIndicator = document.getElementById("pageIndicator");
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+
+let currentPage = 0;
+let isFlipping = false;
+
+// Cute titles for drawings book
+const titles = [
+  "Purple Marker Magic", "Little Craft", "Matching Bracelets", "Handmade With Love",
+  "Sketch 5", "Sketch 6", "Sketch 7", "Sketch 8",
+  "Artwork 9", "Artwork 10", "Artwork 11", "Artwork 12",
+  "Creative Page 13", "Creative Page 14", "Creative Page 15", "Creative Page 16",
+  "Drawing 17", "Drawing 18", "Drawing 19", "Drawing 20",
+  "Masterpiece 21", "Masterpiece 22", "Masterpiece 23", "Masterpiece 24",
+  "Sketchbook 25", "Sketchbook 26", "Sketchbook 27", "Sketchbook 28",
+  "Made With Heart 29", "Made With Heart 30", "Made With Heart 31", "Made With Heart 32",
+  "Doodle 33", "Doodle 34", "Doodle 35", "Doodle 36",
+  "Art Page 37", "Art Page 38", "Art Page 39", "Art Page 40",
+  "Haley's Creation 41", "Haley's Creation 42", "Haley's Creation 43", "Haley's Creation 44",
+  "Special Sketch 45", "Special Sketch 46", "Special Sketch 47", "Special Sketch 48",
+  "Cute Drawing 49", "Cute Drawing 50", "Cute Drawing 51", "Cute Drawing 52",
+  "Handmade 53", "Handmade 54", "Handmade 55", "Handmade 56",
+  "Art Memory 57", "Art Memory 58", "Art Memory 59", "Art Memory 60",
+  "Final Touch 61", "Final Touch 62", "Final Touch 63", "Forever Art 64"
+];
+
+// Create all 64 pages
+for (let i = 1; i <= totalPhotos; i++) {
+  const page = document.createElement("div");
+  page.className = "page";
+  page.dataset.index = i - 1;
+  const fileName = getFileName(i);
+  const pageTitle = titles[i - 1] || ("Drawing " + i);
+
+  page.innerHTML = `
+    <div class="page-num">Page ${i} / ${totalPhotos}</div>
+    <div class="photo-frame">
+      <img src="${fileName}" alt="Drawing ${i}" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<div style=\\'padding:20px; color:#9b6dd1; font-weight:bold; text-align:center;\\'>🎨<br>Photo ${fileName}<br>not found in folder</div>';">
+    </div>
+    <div class="page-title">${pageTitle}</div>
+    <div class="page-caption">A little piece of art made by Haley, kept forever by Naman.</div>
+  `;
+  pagesContainer.appendChild(page);
+}
+
+const allPages = document.querySelectorAll(".page");
+  function updateBookUI() {
+  allPages.forEach((p, idx) => {
+    p.classList.remove("flipped", "active", "below");
+    if (idx < currentPage) {
+      p.classList.add("flipped");
+    } else if (idx === currentPage) {
+      p.classList.add("active");
+    } else {
+      p.classList.add("below");
+      // keep hidden under active page so flipping works smoothly
+    }
+  });
+  pageIndicator.textContent = currentPage + 1;
+  prevBtn.disabled = currentPage === 0;
+  nextBtn.disabled = currentPage === totalPhotos - 1;
+}
+
+function goNext() {
+  if (isFlipping || currentPage >= totalPhotos - 1) return;
+  isFlipping = true;
+  const flippingPage = allPages[currentPage];
+  flippingPage.classList.add("flipping-forward");
+
+  setTimeout(() => {
+    flippingPage.classList.remove("flipping-forward");
+    currentPage++;
+    updateBookUI();
+    isFlipping = false;
+  }, 650);
+}
+
+function goPrev() {
+  if (isFlipping || currentPage <= 0) return;
+  isFlipping = true;
+  currentPage--;
+  const targetPage = allPages[currentPage];
+  targetPage.classList.remove("flipped", "below");
+  targetPage.classList.add("active", "flipping-back");
+
+  setTimeout(() => {
+    targetPage.classList.remove("flipping-back");
+    updateBookUI();
+    isFlipping = false;
+  }, 650);
+}
+
+nextBtn.addEventListener("click", goNext);
+prevBtn.addEventListener("click", goPrev);
+
+// Touch Swipe Support
+let touchStartX = 0;
+let touchStartY = 0;
+const scene = document.getElementById("bookScene");
+
+scene.addEventListener("touchstart", (e) => {
+  touchStartX = e.changedTouches[0].screenX;
+  touchStartY = e.changedTouches[0].screenY;
+}, {passive:true});
+
+scene.addEventListener("touchend", (e) => {
+  const diffX = e.changedTouches[0].screenX - touchStartX;
+  const diffY = e.changedTouches[0].screenY - touchStartY;
+  if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 45) {
+    if (diffX < 0) goNext();
+    else goPrev();
+  }
+}, {passive:true});
+
+// Keyboard arrows for desktop testing
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight") goNext();
+  if (e.key === "ArrowLeft") goPrev();
+});
+
+// Initial setup
+updateBookUI();
+
+// Soft snow background
+for (let i = 0; i < 20; i++) {
+  const s = document.createElement("div");
+  s.className = "snow";
+  s.textContent = ["❄","❅","❆","•","✦"][Math.floor(Math.random()*5)];
+  s.style.left = Math.random()*100 + "vw";
+  s.style.animationDuration = (Math.random()*8+6) + "s";
+  s.style.animationDelay = Math.random()*5 + "s";
+  s.style.fontSize = (Math.random()*0.7+0.45) + "rem";
+  document.body.appendChild(s);
+}
+</script>
+
+</body>
+</html>
