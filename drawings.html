@@ -176,7 +176,7 @@
 
 <div class="top-bar">
   <button class="back-btn" onclick="location.href='index.html'">⬅ Back</button>
-  <div class="page-badge">🎨 Page <span id="pageIndicator">1</span> of 64</div>
+  <div class="page-badge">🎨 Page <span id="pageIndicator">1</span> of 65</div>
 </div>
 
 <div class="book-scene" id="bookScene">
@@ -198,7 +198,7 @@ function getFileName(num) {
   return num + ".png";
 }
 
-const totalPhotos = 64;
+const totalPhotos = 65;
 const pagesContainer = document.getElementById("pagesContainer");
 const pageIndicator = document.getElementById("pageIndicator");
 const prevBtn = document.getElementById("prevBtn");
@@ -245,7 +245,19 @@ for (let i = 1; i <= totalPhotos; i++) {
   `;
   pagesContainer.appendChild(page);
 }
-
+// 65th Special Screenshot Page
+const extraPage = document.createElement("div");
+extraPage.className = "page";
+extraPage.dataset.index = 64;
+extraPage.innerHTML = `
+  <div class="page-num">Page 65 / 65</div>
+  <div class="photo-frame">
+    <img src="Screenshot_2026-12-24-07-53-40-297_com.miui.gallery.png" alt="Special Memory" loading="lazy">
+  </div>
+  <div class="page-title">Special Memory</div>
+  <div class="page-caption">A little moment captured and kept forever.</div>
+`;
+pagesContainer.appendChild(extraPage);
 const allPages = document.querySelectorAll(".page");
   function updateBookUI() {
   allPages.forEach((p, idx) => {
