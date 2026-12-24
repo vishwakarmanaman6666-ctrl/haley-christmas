@@ -1081,13 +1081,14 @@ function tryUnlock() {
 
   const val = lockInput.value.toLowerCase().replace(/\s+/g, " ").trim();
   if (val === SECRET_PASS) {
+    try { sessionStorage.setItem("haley_unlocked", "true"); } catch(e) {}
+
     lockScreen.style.transition = "opacity .6s";
     lockScreen.style.opacity = "0";
     setTimeout(() => {
       lockScreen.style.display = "none";
-      
-      // 🔥 Password sahi -> pehle Time Capsule popup pe bhejo
-      if (safeGet("haley_capsule_seen") !== "true") {
+
+      if (sessionStorage.getItem("haley_capsule_seen") !== "true") {
         window.location.href = "timecapsule-popup.html";
       } else {
         showSection("s0");
@@ -1113,6 +1114,20 @@ function tryUnlock() {
 }
 lockBtn.addEventListener("click", tryUnlock);
 lockInput.addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
+
+/* Check on page load: agar already unlocked + capsule seen, to seedha s0 dikhao */
+setTimeout(() => {
+  if (sessionStorage.getItem("haley_unlocked") === "true") {
+    lockScreen.style.display = "none";
+    lockScreen.style.opacity = "0";
+    if (sessionStorage.getItem("haley_capsule_seen") !== "true") {
+      window.location.href = "timecapsule-popup.html";
+    } else {
+      showSection("s0");
+    }
+  }
+}, 100);
+
 /* SNOW */
 for (let i = 0; i < 40; i++) {
   const s = document.createElement("div");
@@ -1137,6 +1152,7 @@ document.addEventListener("pointerdown", (e) => {
 
 function showSection(id) {
   const el = document.getElementById(id);
+  if (!el) return;
   el.classList.remove("hidden");
   el.classList.add("fade-in");
   setTimeout(() => el.scrollIntoView({behavior:"smooth", block:"center"}), 100);
