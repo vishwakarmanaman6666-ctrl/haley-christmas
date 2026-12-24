@@ -43,77 +43,77 @@
     padding:6px 14px; font-weight:700; font-size:0.82rem; color:#9b6dd1;
     box-shadow:0 3px 10px rgba(200,168,232,0.25);
   }
+
   .book-scene {
-  position:relative; z-index:5;
-  width:100%; max-width:390px;
-  height:560px;
-  perspective:1500px;
-  margin:4px auto;
-  user-select:none;
-}
-.book-cover-bg {
-  position:absolute; inset:8px -6px -8px -6px;
-  background:linear-gradient(135deg,#b88ce0,#8a56c4);
-  border-radius:18px;
-  box-shadow:0 18px 40px rgba(110,70,160,0.35), inset 0 0 0 3px rgba(255,255,255,0.25);
-  z-index:0;
-}
-.book-spine {
-  position:absolute; top:10px; bottom:-8px; left:-4px; width:14px;
-  background:linear-gradient(180deg,#7c4bb5,#5e3394);
-  border-radius:12px 4px 4px 12px;
-  z-index:6;
-  box-shadow:2px 0 6px rgba(0,0,0,0.2);
-}
-.pages {
-  position:relative; width:100%; height:100%;
-  transform-style:preserve-3d;
-}
-.page {
-  position:absolute; inset:0;
-  background:linear-gradient(135deg,#fffdf9 0%,#fff7fa 100%);
-  border-radius:6px 18px 18px 6px;
-  border:2px solid #f0dce8;
-  box-shadow:0 10px 28px rgba(150,100,170,0.22), inset 14px 0 24px -14px rgba(155,109,209,0.28);
-  padding:18px 16px 16px 24px;
-  display:flex; flex-direction:column; align-items:center;
-  transform-origin:left center;
-  backface-visibility:hidden;
-  -webkit-backface-visibility:hidden;
-  transition:transform 0.7s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.45s ease;
-  overflow:hidden;
-}
-.page::before {
-  content:""; position:absolute; inset:0;
-  background:repeating-linear-gradient(180deg, transparent 0 28px, rgba(200,168,232,0.11) 28px 29px);
-  pointer-events:none;
-}
-.page.flipped {
-  transform:rotateY(-175deg);
-  opacity:0;
-  pointer-events:none;
-}
-.page.active {
-  z-index:5;
-  opacity:1;
-  transform:rotateY(0deg);
-}
-.page.below {
-  z-index:2;
-  opacity:1;
-  transform:rotateY(0deg);
-}
-.page.flipping-forward {
-  z-index:8;
-  transform:rotateY(-165deg);
-  opacity:0.2;
-}
-.page.flipping-back {
-  z-index:8;
-  transform:rotateY(0deg);
-  opacity:1;
-}
-    .page-num {
+    position:relative; z-index:5;
+    width:100%; max-width:390px;
+    height:560px;
+    perspective:1500px;
+    margin:4px auto;
+    user-select:none;
+  }
+  .book-cover-bg {
+    position:absolute; inset:8px -6px -8px -6px;
+    background:linear-gradient(135deg,#b88ce0,#8a56c4);
+    border-radius:18px;
+    box-shadow:0 18px 40px rgba(110,70,160,0.35), inset 0 0 0 3px rgba(255,255,255,0.25);
+    z-index:0;
+  }
+  .book-spine {
+    position:absolute; top:10px; bottom:-8px; left:-4px; width:14px;
+    background:linear-gradient(180deg,#7c4bb5,#5e3394);
+    border-radius:12px 4px 4px 12px;
+    z-index:6;
+    box-shadow:2px 0 6px rgba(0,0,0,0.2);
+  }
+
+  .pages {
+    position:relative; width:100%; height:100%;
+  }
+
+  /* EACH PAGE: default hidden so only current page shows */
+  .page {
+    position:absolute; inset:0;
+    background:linear-gradient(135deg,#fffdf9 0%,#fff7fa 100%);
+    border-radius:6px 18px 18px 6px;
+    border:2px solid #f0dce8;
+    box-shadow:0 10px 28px rgba(150,100,170,0.22), inset 14px 0 24px -14px rgba(155,109,209,0.28);
+    padding:18px 16px 16px 24px;
+    display:flex; flex-direction:column; align-items:center;
+    transform-origin:left center;
+    transition:transform 0.65s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.4s ease;
+    overflow:hidden;
+
+    /* 🔥 Important fix: default hide all pages */
+    opacity:0;
+    pointer-events:none;
+    transform:rotateY(-15deg) scale(0.98);
+    z-index:1;
+  }
+  .page::before {
+    content:""; position:absolute; inset:0;
+    background:repeating-linear-gradient(180deg, transparent 0 28px, rgba(200,168,232,0.11) 28px 29px);
+    pointer-events:none;
+  }
+
+  /* Active page = visible */
+  .page.active {
+    opacity:1;
+    pointer-events:auto;
+    transform:rotateY(0deg) scale(1);
+    z-index:5;
+  }
+
+  /* Flipping out forward */
+  .page.flip-out {
+    z-index:8;
+    opacity:0;
+    transform:rotateY(-160deg) scale(0.96);
+    pointer-events:none;
+  }
+
+  /* Page num */
+  .page-num {
     align-self:flex-end;
     font-size:0.75rem; font-weight:700; color:#b296c9;
     letter-spacing:1px; margin-bottom:6px;
@@ -150,6 +150,7 @@
     padding:0 6px;
     font-style:italic;
   }
+
   .controls {
     width:100%; max-width:390px;
     display:flex; justify-content:space-between; align-items:center;
@@ -172,7 +173,7 @@
   }
 </style>
 </head>
-  <body>
+<body>
 
 <div class="top-bar">
   <button class="back-btn" onclick="location.href='index.html'">⬅ Back</button>
@@ -192,22 +193,16 @@
 <div class="swipe-hint">👆 Swipe left or right to turn the page</div>
 
 <script>
-// Generate file names: 1.jpg to 12.jpg, 13.png to 64.png
-function getFileName(num) {
-  if (num <= 12) return num + ".jpg";
-  return num + ".png";
-}
-
-const totalPhotos = 65;
+const totalPhotos = 64;
 const pagesContainer = document.getElementById("pagesContainer");
 const pageIndicator = document.getElementById("pageIndicator");
 const prevBtn = document.getElementById("prevBtn");
 const nextBtn = document.getElementById("nextBtn");
 
-let currentPage = 0;
-let isFlipping = false;
+function getFileName(num) {
+  return num <= 12 ? num + ".jpg" : num + ".png";
+}
 
-// Cute titles for drawings book
 const titles = [
   "Purple Marker Magic", "Little Craft", "Matching Bracelets", "Handmade With Love",
   "Sketch 5", "Sketch 6", "Sketch 7", "Sketch 8",
@@ -227,7 +222,7 @@ const titles = [
   "Final Touch 61", "Final Touch 62", "Final Touch 63", "Forever Art 64"
 ];
 
-// Create all 64 pages
+// Build 64 main pages
 for (let i = 1; i <= totalPhotos; i++) {
   const page = document.createElement("div");
   page.className = "page";
@@ -236,7 +231,7 @@ for (let i = 1; i <= totalPhotos; i++) {
   const pageTitle = titles[i - 1] || ("Drawing " + i);
 
   page.innerHTML = `
-    <div class="page-num">Page ${i} / ${totalPhotos}</div>
+    <div class="page-num">Page ${i} / 65</div>
     <div class="photo-frame">
       <img src="${fileName}" alt="Drawing ${i}" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<div style=\\'padding:20px; color:#9b6dd1; font-weight:bold; text-align:center;\\'>🎨<br>Photo ${fileName}<br>not found in folder</div>';">
     </div>
@@ -245,70 +240,65 @@ for (let i = 1; i <= totalPhotos; i++) {
   `;
   pagesContainer.appendChild(page);
 }
-// 65th Special Screenshot Page
+
+// 65th extra screenshot page
 const extraPage = document.createElement("div");
 extraPage.className = "page";
 extraPage.dataset.index = 64;
 extraPage.innerHTML = `
   <div class="page-num">Page 65 / 65</div>
   <div class="photo-frame">
-    <img src="Screenshot_2026-12-24-07-53-40-297_com.miui.gallery.png" alt="Special Memory" loading="lazy">
+    <img src="Screenshot_2026-12-24-07-53-40-297_com.miui.gallery.png" alt="Special Memory" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<div style=\\'padding:20px; color:#9b6dd1; font-weight:bold; text-align:center;\\'>🎨<br>Screenshot not found in folder</div>';">
   </div>
   <div class="page-title">Special Memory</div>
   <div class="page-caption">A little moment captured and kept forever.</div>
 `;
 pagesContainer.appendChild(extraPage);
+
 const allPages = document.querySelectorAll(".page");
-  function updateBookUI() {
-  allPages.forEach((p, idx) => {
-    p.classList.remove("flipped", "active", "below");
-    if (idx < currentPage) {
-      p.classList.add("flipped");
-    } else if (idx === currentPage) {
+const totalPages = allPages.length; // 65
+
+let currentPage = 0;
+let isFlipping = false;
+
+function showPage(index) {
+  allPages.forEach((p, i) => {
+    p.classList.remove("active", "flip-out");
+    if (i === index) {
       p.classList.add("active");
-    } else {
-      p.classList.add("below");
-      // keep hidden under active page so flipping works smoothly
     }
   });
-  pageIndicator.textContent = currentPage + 1;
-  prevBtn.disabled = currentPage === 0;
-  nextBtn.disabled = currentPage === totalPhotos - 1;
+  pageIndicator.textContent = index + 1;
+  prevBtn.disabled = index === 0;
+  nextBtn.disabled = index === totalPages - 1;
 }
 
 function goNext() {
-  if (isFlipping || currentPage >= totalPhotos - 1) return;
+  if (isFlipping || currentPage >= totalPages - 1) return;
   isFlipping = true;
-  const flippingPage = allPages[currentPage];
-  flippingPage.classList.add("flipping-forward");
+  const oldPage = allPages[currentPage];
+  oldPage.classList.remove("active");
+  oldPage.classList.add("flip-out");
 
   setTimeout(() => {
-    flippingPage.classList.remove("flipping-forward");
     currentPage++;
-    updateBookUI();
+    showPage(currentPage);
     isFlipping = false;
-  }, 650);
+  }, 450);
 }
 
 function goPrev() {
   if (isFlipping || currentPage <= 0) return;
   isFlipping = true;
   currentPage--;
-  const targetPage = allPages[currentPage];
-  targetPage.classList.remove("flipped", "below");
-  targetPage.classList.add("active", "flipping-back");
-
-  setTimeout(() => {
-    targetPage.classList.remove("flipping-back");
-    updateBookUI();
-    isFlipping = false;
-  }, 650);
+  showPage(currentPage);
+  setTimeout(() => { isFlipping = false; }, 450);
 }
 
 nextBtn.addEventListener("click", goNext);
 prevBtn.addEventListener("click", goPrev);
 
-// Touch Swipe Support
+// Touch swipe support
 let touchStartX = 0;
 let touchStartY = 0;
 const scene = document.getElementById("bookScene");
@@ -327,16 +317,16 @@ scene.addEventListener("touchend", (e) => {
   }
 }, {passive:true});
 
-// Keyboard arrows for desktop testing
+// Keyboard support
 document.addEventListener("keydown", (e) => {
   if (e.key === "ArrowRight") goNext();
   if (e.key === "ArrowLeft") goPrev();
 });
 
-// Initial setup
-updateBookUI();
+// Initial show
+showPage(0);
 
-// Soft snow background
+// Snow
 for (let i = 0; i < 20; i++) {
   const s = document.createElement("div");
   s.className = "snow";
