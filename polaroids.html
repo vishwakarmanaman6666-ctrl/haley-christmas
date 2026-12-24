@@ -131,6 +131,8 @@
     box-shadow:0 2px 6px rgba(0,0,0,0.2);
     z-index:5;
   }
+
+  /* MODAL FIX: No overlap */
   .modal-backdrop {
     position:fixed; inset:0; z-index:2000;
     background:rgba(0,0,0,0.88);
@@ -141,7 +143,7 @@
   .modal-backdrop.show { display:flex; }
   .modal-polaroid {
     background:#fff;
-    padding:16px 16px 60px 16px;
+    padding:16px 16px 24px 16px;
     border-radius:4px;
     max-width:340px; width:100%;
     box-shadow:0 20px 60px rgba(0,0,0,0.5);
@@ -172,7 +174,7 @@
   .modal-polaroid .modal-caption {
     font-family:'Caveat', cursive;
     font-size:1.5rem; color:#4a3f55; font-weight:700;
-    margin-bottom:8px; line-height:1.2;
+    margin-bottom:6px; line-height:1.2;
   }
   .modal-polaroid .modal-date {
     font-size:0.78rem; color:#8a7a9a; font-weight:bold;
@@ -183,7 +185,7 @@
     text-align:left; padding:10px 12px;
     background:rgba(255,240,245,0.7);
     border-radius:10px; border-left:3px solid #ff6b9d;
-    margin-bottom:8px;
+    margin-bottom:10px;
     white-space:pre-line;
   }
   .modal-polaroid .modal-close {
@@ -198,15 +200,18 @@
     z-index:10;
   }
   .modal-polaroid .modal-close:active { transform:translateY(2px); box-shadow:0 1px 0 rgba(255,77,109,0.4); }
+  
+  /* FIXED: Relative instead of absolute so it never overlaps paragraph */
   .modal-polaroid .modal-deco {
-    position:absolute;
-    bottom:20px; left:0; right:0;
+    position:relative;
+    margin-top:12px;
     text-align:center;
     font-family:'Caveat', cursive;
     font-size:1.3rem;
     color:#ff6b9d;
     font-weight:700;
   }
+
   .progress-bar {
     height:16px; background:#ffe5ec; border-radius:20px;
     border:2px solid #ffb6c1; overflow:hidden; margin:10px 0;
@@ -222,7 +227,7 @@
 
 <div class="top-bar">
   <button class="back-btn" onclick="location.href='index.html'">⬅ Back</button>
-  <div class="polaroid-count">📸 <span id="countDisplay">0</span>/<span id="totalDisplay">0</span> seen</div>
+  <div class="polaroid-count">📸 <span id="countDisplay">0</span>/<span id="totalDisplay">19</span> seen</div>
 </div>
 
 <div class="section">
@@ -238,7 +243,7 @@
 
 <div class="section hidden" id="completeSection">
   <h2>🎉 All Memories Unlocked!</h2>
-  <p style="font-weight:bold;color:#ff6b9d;margin:10px 0;">You have seen all our memories. Every single one. 💕</p>
+  <p style="font-weight:bold;color:#ff6b9d;margin:10px 0;">You have seen all 19 of our memories. Every single one. 💕</p>
   <p style="font-size:0.9rem;line-height:1.6;">These are not just photos. They are moments. The laughs, the fights, the drama, the inside jokes. Every single one matters. Every single one is us.</p>
   <button class="btn green" id="restartBtn">View Again 🔄</button>
   <button class="btn blue" onclick="location.href='index.html'">Back to Home 🏠</button>
@@ -257,7 +262,6 @@
 
 <script>
 const memories = [
-  // ===== ALL PHOTO / VIDEO MEMORIES =====
   {
     emoji: "🌸", c1: "#ffe5ec", c2: "#ffd6e0",
     caption: "Flowers from Grandparents' Home",
@@ -658,152 +662,6 @@ Honestly, it was one of the cutest things ever. A tiny video that made me feel s
 Every time I watch this tiny clip, I remember how thoughtful you are. You never miss a chance to make someone feel special in your own dramatic and goofy way.
 
 Thank you for making my birthday so memorable, Haley. This two second clip is a forever memory. 🎉💕`
-  },
-
-  // ===== PURANI 24 EMOJI MEMORIES =====
-  {
-    emoji: "🍪", c1: "#ffd6e0", c2: "#ffe5ec",
-    caption: "The Cookie Incident",
-    date: "Late night, 3 AM",
-    story: "You swore you weren't hungry. Then I found you on the kitchen floor, surrounded by twelve empty cookie boxes. You said the cookies were 'sleepwalking.' I let it slide. Darla didn't."
-  },
-  {
-    emoji: "🤼", c1: "#e8fbe8", c2: "#d4f5d4",
-    caption: "Wrestling Match Round 1",
-    date: "The Infamous Duel",
-    story: "I won. You disputed. The referee is still in therapy. The mirror has filed a formal complaint. Naman says it's 'just a game.' Haley says 'justice will be served.' It's been 6 months."
-  },
-  {
-    emoji: "🎭", c1: "#f5e8ff", c2: "#e8d4f5",
-    caption: "Drama Queen 5th Year",
-    date: "The Award Ceremony",
-    story: "Your acceptance speech lasted 22 minutes. Three elves fell asleep. One was escorted out. You took 14 bows. You thanked 'the mirror that always believed in you.' Iconic behavior. Truly."
-  },
-  {
-    emoji: "🪞", c1: "#fff5e6", c2: "#ffe5ec",
-    caption: "The Mirror Selfie",
-    date: "Every single day",
-    story: "Your mirror has its own Instagram. It has 47,000 followers. It's more popular than you. Don't tell Naman, he'll get jealous."
-  },
-  {
-    emoji: "🐶", c1: "#fff0f5", c2: "#ffd6e0",
-    caption: "Darla's First Cookie",
-    date: "Unknown date, well remembered",
-    story: "She wagged her tail for 47 minutes straight. Had to take a break. Then continued wagging. Darla has since described this as 'the best day of my life.' Chubzz was unavailable for comment."
-  },
-  {
-    emoji: "🐹", c1: "#fff5e6", c2: "#ffe5ec",
-    caption: "Chubzz Says Wheek",
-    date: "Every day",
-    story: "Chubzz's first word was 'wheek.' His second word was 'wheek.' His third word was 'lettuce.' We're still working on his vocabulary. He's a very good boy."
-  },
-  {
-    emoji: "🎤", c1: "#fff5e6", c2: "#ffe5ec",
-    caption: "The Karaoke Disaster",
-    date: "One Unforgettable Night",
-    story: "You sang 'I Will Always Love You' at 2 AM. Darla howled. Chubzz hid. I applauded. Naman said 'we should have known.' The neighbors filed a noise complaint. It was worth it."
-  },
-  {
-    emoji: "💕", c1: "#ffd6e0", c2: "#ffe5ec",
-    caption: "First Time We Met",
-    date: "The Beginning",
-    story: "You were loud. I was quiet. You said something dramatic. I laughed. That was it. That was the moment. Everything after was just us. Making memories. Being dramatic. Being weird. Being us."
-  },
-  {
-    emoji: "🎄", c1: "#e8fbe8", c2: "#d4f5d4",
-    caption: "Christmas Tree Fight",
-    date: "The Annual Battle",
-    story: "You wanted pink ornaments. I wanted red. We compromised. The tree is now sparkly pink. The neighbors think it's cute. Santa says 'whatever makes you happy.'"
-  },
-  {
-    emoji: "🍫", c1: "#fff0f5", c2: "#ffd6e0",
-    caption: "The Chocolate Incident",
-    date: "One Warm Evening",
-    story: "You found a chocolate bar. Then another. Then another. By the end, you had eaten 3.5 bars. You claimed 'half a bar doesn't count.' I disagreed. You argued. I lost. You always win arguments."
-  },
-  {
-    emoji: "🎮", c1: "#fff5e6", c2: "#ffe5ec",
-    caption: "Game Night Victory",
-    date: "The One Time Naman Won",
-    story: "Naman won one (1) game. One. He still brings it up. 'Remember that time I won?' Yes, Naman. We remember. It was last week. And it took you 3 tries."
-  },
-  {
-    emoji: "🌸", c1: "#ffd6e0", c2: "#ffe5ec",
-    caption: "Spring Picnic",
-    date: "Some Warm Sunday",
-    story: "You brought snacks. I brought snacks. Darla brought nothing. Chubzz brought lettuce. We ate everything. We talked for hours. We laughed. It was perfect. It was simple. It was us."
-  },
-  {
-    emoji: "🎬", c1: "#f5e8ff", c2: "#e8d4f5",
-    caption: "Movie Night Marathon",
-    date: "One Rainy Evening",
-    story: "We watched 3 movies. You cried at 2. The third was about a dog, so technically you cried at 3. The popcorn ran out. The tissues ran out. The tears did not."
-  },
-  {
-    emoji: "🦄", c1: "#fff5e6", c2: "#ffe5ec",
-    caption: "The Unicorn Phase",
-    date: "The Unicorn Phase",
-    story: "For one glorious month, everything you owned was unicorn themed. Shirt: unicorn. Phone case: unicorn. Notebook: unicorn. Even your birthday cake had a unicorn on it. It was magical. It was ridiculous. It was perfect."
-  },
-  {
-    emoji: "🎵", c1: "#e0f4ff", c2: "#c8e7ff",
-    caption: "Our Playlist",
-    date: "Every Day Since Then",
-    story: "Every song reminds me of you. Every single one. Even the bad ones. Especially the bad ones. Because you'd laugh at them. And I'd laugh with you."
-  },
-  {
-    emoji: "🍕", c1: "#fff5e6", c2: "#ffe5ec",
-    caption: "Pizza Night",
-    date: "The First of Many",
-    story: "You wanted pineapple. I said no. You said yes. We compromised: half pineapple. You ate the whole thing anyway. I pretended not to notice. Darla got the leftovers. Everyone was happy."
-  },
-  {
-    emoji: "🎂", c1: "#ffd6e0", c2: "#ffe5ec",
-    caption: "The Birthday Surprise",
-    date: "Your Special Day",
-    story: "We planned it for weeks. You cried. You laughed. You said 'this is too much.' It wasn't. It was perfect. It was exactly what you deserved. You deserve everything. Every single thing."
-  },
-  {
-    emoji: "📸", c1: "#fff5e6", c2: "#ffe5ec",
-    caption: "The Selfie Marathon",
-    date: "Every Time We Meet",
-    story: "You took 47 selfies. We kept 3. You said 'the others were blurry.' They were all blurry. It's fine. The 3 we kept are perfect. They're you. They're us."
-  },
-  {
-    emoji: "💬", c1: "#fff0f5", c2: "#ffd6e0",
-    caption: "The 2 AM Conversations",
-    date: "Countless Nights",
-    story: "You called at 2 AM. You said 'I can't sleep.' I said 'me neither.' We talked until 4 AM. About everything. About nothing. About us. It was perfect. It always is."
-  },
-  {
-    emoji: "❄️", c1: "#e0f4ff", c2: "#c8e7ff",
-    caption: "First Snow Together",
-    date: "Some Winter Day",
-    story: "You threw a snowball at me. It missed. You threw another. Missed again. Then I threw one. It hit you. You said 'that's cheating.' It wasn't. You're just bad at throwing. I'm sorry. I had to say it."
-  },
-  {
-    emoji: "🌟", c1: "#fff5e6", c2: "#ffe5ec",
-    caption: "Star Gazing",
-    date: "One Beautiful Night",
-    story: "You said 'I wish I had a million wishes.' I said 'You have one wish.' You said 'I wish for a million wishes.' We laughed for 5 minutes. Then you said 'I wish for this. Right now.' That was the best wish."
-  },
-  {
-    emoji: "🎨", c1: "#f5e8ff", c2: "#e8d4f5",
-    caption: "The Art Project",
-    date: "One Messy Afternoon",
-    story: "You painted a picture. It was... abstract. You said 'it's a self-portrait.' I said 'it looks like a potato.' You said 'I'm a dramatic potato.' I said 'yes you are.' It's still hanging on the wall."
-  },
-  {
-    emoji: "🌈", c1: "#fff5e6", c2: "#ffe5ec",
-    caption: "Rainbow Day",
-    date: "After the Storm",
-    story: "There was a rainbow. You said 'that's us.' I said 'what?' You said 'that's us. All the colors. Some messy, some beautiful. All together. That's us.' I said nothing. I just held your hand. It was enough."
-  },
-  {
-    emoji: "💝", c1: "#ffd6e0", c2: "#ffe5ec",
-    caption: "The Bracelet",
-    date: "The Gift",
-    story: "You made it. By hand. With your own fingers. You gave it to me. You said 'it's not much.' It's everything. It's the most valuable thing I own. It's priceless. You're priceless."
   }
 ];
 
