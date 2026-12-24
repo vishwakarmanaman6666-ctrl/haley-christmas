@@ -15,6 +15,7 @@
     background:linear-gradient(180deg,#fff5e6 0%,#fde2e4 50%,#ffe5ec 100%);
     color:#4a3f55; text-align:center; padding:18px 12px 80px;
     position:relative; overflow-y:auto;
+    overscroll-behavior-y: contain;
   }
   .snow {
     position:fixed; top:-10px; color:#fff; pointer-events:none;
@@ -48,11 +49,10 @@
   }
   .section {
     position:relative; z-index:2;
-    background:rgba(255,255,255,0.85);
+    background:rgba(255,255,255,0.88);
     border:3px solid #ffd6e0; border-radius:26px;
     padding:20px 16px; margin:16px auto; max-width:480px;
     box-shadow:0 10px 30px rgba(255,182,193,0.35), 0 0 0 6px rgba(255,255,255,0.4);
-    backdrop-filter:blur(6px);
   }
   h2 { font-size:1.3rem; margin-bottom:10px; color:#ff6b9d; text-shadow:1px 1px 0 #fff; }
   p { font-size:0.96rem; line-height:1.5; color:#5a4a6a; }
@@ -70,7 +70,6 @@
   .fade-in { animation:fadeIn .5s; }
   @keyframes fadeIn { from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:translateY(0)} }
 
-  /* POLAROID GRID */
   .polaroid-grid {
     display:grid; grid-template-columns:repeat(2, 1fr); gap:14px;
     margin:14px 0;
@@ -102,9 +101,13 @@
     position:relative;
     overflow:hidden;
   }
+  .polaroid .photo img,
+  .polaroid .photo video {
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
   .polaroid .photo::after {
     content:""; position:absolute; top:0; left:0; right:0; bottom:0;
-    background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4) 0%, transparent 60%);
+    background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.25) 0%, transparent 60%);
     pointer-events:none;
   }
   .polaroid .caption {
@@ -126,32 +129,26 @@
     align-items:center; justify-content:center;
     border:2px solid #fff;
     box-shadow:0 2px 6px rgba(0,0,0,0.2);
+    z-index:5;
   }
-
-  /* MODAL */
   .modal-backdrop {
     position:fixed; inset:0; z-index:2000;
-    background:rgba(0,0,0,0.85);
-    display:none;
-    align-items:center; justify-content:center;
-    padding:20px;
-    backdrop-filter:blur(4px);
+    background:rgba(0,0,0,0.88);
+    display:none; align-items:center; justify-content:center;
+    padding:20px; backdrop-filter:blur(4px);
     animation:fadeIn .3s;
   }
   .modal-backdrop.show { display:flex; }
-
   .modal-polaroid {
     background:#fff;
     padding:16px 16px 60px 16px;
     border-radius:4px;
-    max-width:340px;
-    width:100%;
+    max-width:340px; width:100%;
     box-shadow:0 20px 60px rgba(0,0,0,0.5);
     transform:rotate(-1.5deg);
     position:relative;
     animation:polaroidIn .5s;
-    max-height:90vh;
-    overflow-y:auto;
+    max-height:90vh; overflow-y:auto;
   }
   @keyframes polaroidIn {
     from { transform:rotate(-15deg) scale(0.7); opacity:0; }
@@ -167,37 +164,27 @@
     position:relative;
     overflow:hidden;
   }
-  .modal-polaroid .modal-photo::after {
-    content:""; position:absolute; inset:0;
-    background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4) 0%, transparent 60%);
-    pointer-events:none;
+  .modal-polaroid .modal-photo img,
+  .modal-polaroid .modal-photo video {
+    width:100%; height:100%; object-fit:contain; display:block;
+    background:#111;
   }
   .modal-polaroid .modal-caption {
     font-family:'Caveat', cursive;
-    font-size:1.5rem;
-    color:#4a3f55;
-    font-weight:700;
-    margin-bottom:8px;
-    line-height:1.2;
+    font-size:1.5rem; color:#4a3f55; font-weight:700;
+    margin-bottom:8px; line-height:1.2;
   }
   .modal-polaroid .modal-date {
-    font-size:0.78rem;
-    color:#8a7a9a;
-    font-weight:bold;
-    letter-spacing:1px;
-    text-transform:uppercase;
-    margin-bottom:8px;
+    font-size:0.78rem; color:#8a7a9a; font-weight:bold;
+    letter-spacing:1px; text-transform:uppercase; margin-bottom:8px;
   }
   .modal-polaroid .modal-story {
-    font-size:0.88rem;
-    color:#5a4a6a;
-    line-height:1.55;
-    text-align:left;
-    padding:10px 12px;
+    font-size:0.88rem; color:#5a4a6a; line-height:1.55;
+    text-align:left; padding:10px 12px;
     background:rgba(255,240,245,0.7);
-    border-radius:10px;
-    border-left:3px solid #ff6b9d;
+    border-radius:10px; border-left:3px solid #ff6b9d;
     margin-bottom:8px;
+    white-space:pre-line;
   }
   .modal-polaroid .modal-close {
     position:absolute;
@@ -211,7 +198,6 @@
     z-index:10;
   }
   .modal-polaroid .modal-close:active { transform:translateY(2px); box-shadow:0 1px 0 rgba(255,77,109,0.4); }
-
   .modal-polaroid .modal-deco {
     position:absolute;
     bottom:20px; left:0; right:0;
@@ -221,7 +207,6 @@
     color:#ff6b9d;
     font-weight:700;
   }
-
   .progress-bar {
     height:16px; background:#ffe5ec; border-radius:20px;
     border:2px solid #ffb6c1; overflow:hidden; margin:10px 0;
@@ -237,14 +222,14 @@
 
 <div class="top-bar">
   <button class="back-btn" onclick="location.href='index.html'">⬅ Back</button>
-  <div class="polaroid-count">📸 <span id="countDisplay">0</span>/24 seen</div>
+  <div class="polaroid-count">📸 <span id="countDisplay">0</span>/<span id="totalDisplay">0</span> seen</div>
 </div>
 
 <div class="section">
   <h2>📸 Memory Polaroids</h2>
-  <p>Tap each polaroid to reveal the memory behind it. Every picture tells a story — some sweet, some silly, all yours. 💕</p>
+  <p>Tap each polaroid to reveal the memory behind it. Every picture tells a story. Some sweet, some silly, all yours. 💕</p>
   <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-  <p id="progressMsg" style="font-weight:bold;color:#ff6b9d;min-height:24px;">0 / 24 memories unlocked</p>
+  <p id="progressMsg" style="font-weight:bold;color:#ff6b9d;min-height:24px;">0 memories unlocked</p>
 </div>
 
 <div class="section">
@@ -253,13 +238,12 @@
 
 <div class="section hidden" id="completeSection">
   <h2>🎉 All Memories Unlocked!</h2>
-  <p style="font-weight:bold;color:#ff6b9d;margin:10px 0;">You've seen all 24 memories. Every single one. 💕</p>
-  <p style="font-size:0.9rem;line-height:1.6;">These aren't just photos. They're moments. The laughs, the fights, the drama, the inside jokes. Every single one matters. Every single one is us.</p>
+  <p style="font-weight:bold;color:#ff6b9d;margin:10px 0;">You have seen all our memories. Every single one. 💕</p>
+  <p style="font-size:0.9rem;line-height:1.6;">These are not just photos. They are moments. The laughs, the fights, the drama, the inside jokes. Every single one matters. Every single one is us.</p>
   <button class="btn green" id="restartBtn">View Again 🔄</button>
   <button class="btn blue" onclick="location.href='index.html'">Back to Home 🏠</button>
 </div>
 
-<!-- MODAL -->
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal-polaroid" id="modalPolaroid">
     <button class="modal-close" onclick="closeModal()">✖</button>
@@ -272,8 +256,285 @@
 </div>
 
 <script>
-// ===== MEMORIES (24 polaroids) =====
 const memories = [
+  // ===== 12 PHOTO MEMORIES =====
+  {
+    emoji: "🌸", c1: "#ffe5ec", c2: "#ffd6e0",
+    caption: "Flowers from Grandparents' Home",
+    date: "A Memory That Stays",
+    image: "flowers.jpg",
+    story: `You sent me this photo when you were at your grandparents' house.
+
+I looked at it for a long time. Not just the flowers, but what they meant.
+
+Warm orange roses. Deep red lilies. Little yellow blooms scattered in between. The kind of flowers that do not try to be perfect. They just feel real.
+
+And that is exactly what grandparents' homes feel like. A place where time slows down. Where you are not a drama queen, not the funny one, not the strong one. Just their grandchild.
+
+When you shared this with me, I felt like you let me into a moment. A quiet one. A warm one.
+
+I do not know how long these flowers will last. But the memory will stay, because it is yours, and you shared it with me.
+
+Thank you for showing me your world, Haley. Even the small pieces. Especially the small pieces. Those are the ones that matter the most. 💕`
+  },
+  {
+    emoji: "🍪", c1: "#fff5e6", c2: "#ffe5ec",
+    caption: "The Cookie From Mom",
+    date: "Early Morning Before Work",
+    image: "cookies.jpg",
+    story: `Your mom gave you this cookie early in the morning before you went to work.
+
+Look at what it says. On one side, Other Vet Techs is just a normal little pony. On the other side, YOU is a full rainbow unicorn doing a pole dance.
+
+Honestly, your mom knows you better than anyone.
+
+She did not just hand you a random snack before a shift. She handed you a whole reminder. That you are not like everyone else. That you are a little extra, a little dramatic, a little magical, and that is exactly why she loves you.
+
+Moms have this quiet way of seeing who we really are, even when we are half asleep in the morning, rushing out the door for work.
+
+And this one? She saw a unicorn.
+
+Haley, you are so lucky to have a mom who gets you like that. A mom who gives you a cookie that basically says, go be your magical, dramatic self today.
+
+This is not just a cookie. It is proof that you are loved, understood, and seen every single morning.
+
+And whoever made that cookie was onto something. 🦄💕`
+  },
+  {
+    emoji: "🔥", c1: "#fff0f5", c2: "#ffe4ec",
+    caption: "100 Snapstreak Complete",
+    date: "The Day We Hit 100",
+    image: "snapchat100.jpg",
+    story: `We actually did it. One hundred days in a row on Snapchat.
+
+I still remember when it was just day one. Sending random photos just to keep it alive. And somehow, without even realizing it, it turned into a whole routine. A daily thing that became ours.
+
+Hundred days of random updates. Hundred days of silly selfies. Hundred days of making sure neither of us forgot the streak, even on the busiest days.
+
+And then this day happened. That glowing 100 right between us with the rainbow fire. The virtual bunny slippers. Matching white sweaters. It looked ridiculous and perfect at the same time.
+
+People might say a streak is just a number on an app. But for us, it was never about the number. It was about showing up for each other every single day. Even when we were tired, even when we were busy, even when we had absolutely nothing new to say.
+
+We still showed up.
+
+One hundred days of proving that this friendship is a daily priority.
+
+And honestly? I would do another hundred with you in a heartbeat. 🐰🔥💯`
+  },
+  {
+    emoji: "🥚", c1: "#f0f8ff", c2: "#ffffff",
+    caption: "The Unique Egg",
+    date: "A Random Day",
+    image: "egg.jpg",
+    story: `You sent me this photo because you thought the egg looked nice.
+
+Just an ordinary morning, an ordinary kitchen, and then you stopped. Because this egg had a slightly different shape. A little more round, a little more unique than the others.
+
+And your first thought was to take a photo and show it to me.
+
+I love that about you. You notice the tiny things. The things most people would just walk past without a second look. You find little bits of magic in normal places and you want to share them.
+
+It is just an egg. But it is not really about the egg.
+
+It is about the fact that something caught your eye and you thought of me. It is about those random mid day messages that have no big reason behind them except that we are friends.
+
+Those small updates are my favorite kind of conversations. No drama, no big news, just you being you and wanting me to see what you saw.
+
+You made an egg feel special just by noticing it. That is a superpower.
+
+Never stop sharing these tiny things with me, Haley. Those are the memories that stay forever. 🥚✨`
+  },
+  {
+    emoji: "🎨", c1: "#f5e8ff", c2: "#e8d4f5",
+    caption: "The Purple Marker Portrait",
+    date: "Made in School",
+    image: "naman.jpg",
+    story: `You drew me while you were at school.
+
+Just a purple marker and a blank sheet of paper, but you looked at me closely enough to put it down on paper. The hair, the eyebrows, the eyes, the little details. You actually sat there and drew my face.
+
+When you sent this to me, I did not just like it. I loved it.
+
+In fact, I loved it so much that I made it my phone wallpaper. Every time I unlock my screen, I see this drawing. A little reminder that someone out there thinks about me even in the middle of a school day.
+
+People walk around with celebrity photos or aesthetic quotes as their wallpapers. Mine is a hand drawn portrait made by my best friend with a purple marker.
+
+That says everything.
+
+You did not have to be a professional artist. You did not have to make it perfect. The fact that you thought of me and spent your time drawing my face means more than anything money could buy.
+
+I am keeping this forever, Haley. And my wallpaper is never changing. 🎨💜`
+  },
+  {
+    emoji: "🦄", c1: "#fff0f5", c2: "#ffe4ec",
+    caption: "The Unfinished Unicorn",
+    date: "Craft Day",
+    image: "unicorn.jpg",
+    story: `You were making a little unicorn inside a cardboard box.
+
+A white unicorn head with a bright pink mane and a tiny rainbow horn. It was sitting right there in the middle of that brown box, looking like it belonged to a magical world.
+
+You sent me this photo while you were making it.
+
+And honestly, I never even found out if you finished it or not. Maybe it stayed half done. Maybe it turned into something completely different. Maybe it is still sitting in that box somewhere.
+
+But that is what makes this memory so special.
+
+It is not about a finished masterpiece. It is about a small moment in the middle of creating something. A moment you stopped to share with me.
+
+Look at that unicorn. It is simple, bright, and a little sassy with that pink hair. It looks exactly like something you would make.
+
+Whenever I look at this photo, I wonder what happened to it. Did it get glued to something? Did you finish the body? Or did you get distracted halfway and move on to the next big idea, like always?
+
+Either way, this little unicorn is staying with me forever. 🦄💕`
+  },
+  {
+    emoji: "🥞", c1: "#fff5e6", c2: "#ffe0b2",
+    caption: "The Healthy Pancake",
+    date: "Early Morning Cooking",
+    image: "pancake.jpg",
+    story: `You were making a pancake in the morning and sent me this photo.
+
+Look at that thing. It takes up the entire pan. Golden brown on top, thick, and looking like a proper homemade breakfast.
+
+And then you told me it is a healthy pancake.
+
+Honestly, I do not know what kind of health secret you put inside it, but if this is what healthy food looks like, then I fully support it. It looks less like a diet meal and more like a giant warm hug in a pan.
+
+I love that you thought to take a photo and share it with me while you were cooking. Most people just sit down and eat without saying a word, but you wanted me to see what you made.
+
+It is such a simple morning thing, making breakfast, but somehow when you share it with me, it becomes a whole memory.
+
+You cooking in the kitchen, flipping a massive pancake, and proudly calling it healthy. That is such a Haley moment.
+
+Now I am always going to wonder how it actually tasted. I hope it was as good as it looks in this picture. 🥞💕`
+  },
+  {
+    emoji: "🐶", c1: "#f0f8ff", c2: "#ffffff",
+    caption: "Darla In Her Little Shirt",
+    date: "When She Was Not Feeling Well",
+    image: "darla.jpg",
+    story: `Darla was not feeling well, and honestly, I was really worried about her too.
+
+When someone who is always so full of energy and tail wags suddenly gets quiet, you feel it immediately. The whole house feels a little too still. You just want them to be okay.
+
+Then you sent me this photo.
+
+There she is, lying on the bed in that little white shirt. Even though she was not feeling her best, look how cute she still looked. Those big ears, that calm expression, and a tiny white T-shirt wrapped around her.
+
+It made me smile in the middle of worrying about her.
+
+It is funny how pets do that. Even when they are not well, they find a way to look cute and make us feel a little lighter. Seeing her resting there in her little shirt gave me some comfort.
+
+I am so glad she is better now. And I am so glad you sent me this. It reminds me of how much we both care about her.
+
+She is not just a dog, she is family. And she looked adorable even on a rough day. 🐶💕`
+  },
+  {
+    emoji: "🎸", c1: "#fff5e6", c2: "#ffe0b2",
+    caption: "The Wolf Guitar",
+    date: "A Random Share",
+    image: "guitar.jpg",
+    story: `You sent me this photo of a guitar.
+
+Just sitting there on a newspaper print bedsheet, wood finish shining, with those black wolf stickers on the body and that fancy floral pattern on the pickguard.
+
+Honestly, it looks really cool. It has that calm, indie, slightly mysterious vibe. Like something that belongs in a quiet room where someone plays soft chords late at night.
+
+I always love it when you send me random things like this. It does not need a big story behind it. You saw it, it looked nice, and you wanted me to see it too.
+
+Sometimes I wonder what kind of songs would be played on this guitar. Something slow? Something dramatic? Or maybe just random noise while figuring out the strings?
+
+Knowing you, it would definitely be something with a lot of feeling and a little bit of extra drama.
+
+Every time I look at this photo, it reminds me of how we share even the smallest pieces of our day with each other. And somehow, a simple guitar photo becomes a whole memory.
+
+Keep sending me random things like this. I love seeing the world through your eyes. 🎸✨`
+  },
+  {
+    emoji: "🧸", c1: "#fff5e6", c2: "#ffe0b2",
+    caption: "Its Us",
+    date: "A Little Reminder",
+    image: "itsus.jpg",
+    story: `You sent me this photo and simply said, its us.
+
+Two tiny little bear figurines sitting side by side on a wooden table. One is a soft light yellow with white cheeks, and the other is a warm brown with a tiny yellow hat. Both smiling in their own quiet way.
+
+Looking at them together, I completely understood what you meant.
+
+They look like two completely different personalities, yet they fit right next to each other like they belong together. One a little bright and dramatic, the other calm and steady. Just like us.
+
+You did not need a long paragraph to explain it. Just two words and a picture, and it hit right in the heart.
+
+It is such a simple thing, just small toys on a table, but when you said it is us, it instantly became one of my favorite photos.
+
+Every time I look at those two little bears, I see our friendship. Simple, cute, a little goofy, and always side by side no matter what.
+
+Thank you for seeing us in the smallest things, Haley. We really are like this. 🧸💕`
+  },
+  {
+    emoji: "💝", c1: "#ffe4ec", c2: "#ffd6e0",
+    caption: "The Matching Bracelets",
+    date: "Handmade With Love",
+    image: "spiderman.jpg",
+    story: `You made these matching bracelets for both of us.
+
+One with black beads and one with white beads, and both of them have those little orange accents running through them. Sitting right inside that red heart with the black spiderweb pattern, they look like a proper piece of art.
+
+The fact that you sat down, picked out the beads, and made two matching ones so we could both wear them means everything to me.
+
+It is not just a bracelet. It is proof that we are connected. That wherever we are, we are carrying a little piece of each other.
+
+That black and white contrast fits us so well. Different from each other, yet matching in all the right places. And those tiny orange beads holding it all together like the little moments that make our friendship special.
+
+You did not have to do this. You could have bought anything from a store, but instead you made it with your own hands. That effort and that thought is priceless.
+
+Every time I look at these bracelets, I am going to remember that someone out there cares enough to make something permanent for us.
+
+Thank you for making these, Haley. I am never taking mine off. 💝`
+  },
+  {
+    emoji: "🦋", c1: "#fff8e1", c2: "#ffe5ec",
+    caption: "The Two Butterflies",
+    date: "A Moment In Nature",
+    image: "butterfly.jpg",
+    story: `You sent me this photo of two butterflies sitting together on the ground and told me, this is us.
+
+Look at them. One has soft yellow and black wings with tiny orange accents. The other is darker, with deep black wings glowing with bright orange and blue spots. Completely different colors, completely different patterns, yet sitting right next to each other in perfect harmony.
+
+They look like two totally different souls who somehow ended up in the same frame and decided to stay.
+
+That is exactly what we are. We do not look the same, we do not think the same, and we definitely do not react to things the same way. But somehow, side by side, everything feels balanced.
+
+You always notice these little things in nature and connect them to us. A pair of flowers, two little bears, two bracelets, and now two butterflies. It shows how much our friendship means to you.
+
+Most people would just walk past two butterflies on the ground. But you stopped, took a picture, and thought of me.
+
+Whenever I see this photo, I will remember that even the smallest creatures in the world remind you of us.
+
+Different wings, same journey. That is us, Haley. 🦋💕`
+  },
+  {
+    emoji: "🐹", c1: "#fff5e6", c2: "#ffe0b2",
+    caption: "Chubzz In Action",
+    date: "A Little Video Memory",
+    video: "chubz.mp4",
+    story: `You sent me this little video of Chubzz.
+
+Our tiny little guinea pig, just being himself. No filter, no big drama, just pure cute energy.
+
+Watching him move around and do his little guinea pig things always makes me smile. He is so small, yet he takes up such a big space in our hearts.
+
+Chubzz is not just a pet. He is part of our little family. He is the one who listens when we talk, the one who never judges, and the one who reminds us to slow down and enjoy the simple things.
+
+Whenever we are having a busy or stressful day, one look at Chubzz is enough to make everything feel lighter.
+
+This little clip might seem simple, but it is a memory I am going to keep forever. Because it is a piece of our everyday life together.
+
+Thank you for sharing Chubzz with me, Haley. He is officially my favorite little potato. 🐹💕`
+  },
+
+  // ===== PURANI 24 EMOJI MEMORIES =====
   {
     emoji: "🍪", c1: "#ffd6e0", c2: "#ffe5ec",
     caption: "The Cookie Incident",
@@ -282,7 +543,7 @@ const memories = [
   },
   {
     emoji: "🤼", c1: "#e8fbe8", c2: "#d4f5d4",
-    caption: "Wrestling Match — Round 1",
+    caption: "Wrestling Match Round 1",
     date: "The Infamous Duel",
     story: "I won. You disputed. The referee is still in therapy. The mirror has filed a formal complaint. Naman says it's 'just a game.' Haley says 'justice will be served.' It's been 6 months."
   },
@@ -296,7 +557,7 @@ const memories = [
     emoji: "🪞", c1: "#fff5e6", c2: "#ffe5ec",
     caption: "The Mirror Selfie",
     date: "Every single day",
-    story: "Your mirror has its own Instagram. It has 47,000 followers. It's more popular than you. Don't tell Naman — he'll get jealous."
+    story: "Your mirror has its own Instagram. It has 47,000 followers. It's more popular than you. Don't tell Naman, he'll get jealous."
   },
   {
     emoji: "🐶", c1: "#fff0f5", c2: "#ffd6e0",
@@ -306,7 +567,7 @@ const memories = [
   },
   {
     emoji: "🐹", c1: "#fff5e6", c2: "#ffe5ec",
-    caption: "Chubzz Says 'Wheek'",
+    caption: "Chubzz Says Wheek",
     date: "Every day",
     story: "Chubzz's first word was 'wheek.' His second word was 'wheek.' His third word was 'lettuce.' We're still working on his vocabulary. He's a very good boy."
   },
@@ -320,7 +581,7 @@ const memories = [
     emoji: "💕", c1: "#ffd6e0", c2: "#ffe5ec",
     caption: "First Time We Met",
     date: "The Beginning",
-    story: "You were loud. I was quiet. You said something dramatic. I laughed. That was it. That was the moment. Everything after was just... us. Making memories. Being dramatic. Being weird. Being us."
+    story: "You were loud. I was quiet. You said something dramatic. I laughed. That was it. That was the moment. Everything after was just us. Making memories. Being dramatic. Being weird. Being us."
   },
   {
     emoji: "🎄", c1: "#e8fbe8", c2: "#d4f5d4",
@@ -355,7 +616,7 @@ const memories = [
   {
     emoji: "🦄", c1: "#fff5e6", c2: "#ffe5ec",
     caption: "The Unicorn Phase",
-    date: "The 'Unicorn Phase'",
+    date: "The Unicorn Phase",
     story: "For one glorious month, everything you owned was unicorn themed. Shirt: unicorn. Phone case: unicorn. Notebook: unicorn. Even your birthday cake had a unicorn on it. It was magical. It was ridiculous. It was perfect."
   },
   {
@@ -420,18 +681,26 @@ const memories = [
   }
 ];
 
-// ===== RENDER POLAROIDS =====
 const grid = document.getElementById("polaroidGrid");
 let openedCount = 0;
 const openedSet = new Set();
+document.getElementById("totalDisplay").textContent = memories.length;
 
 memories.forEach((m, i) => {
   const card = document.createElement("div");
   card.className = "polaroid";
   card.dataset.idx = i;
+  
+  let mediaHtml = `<span>${m.emoji}</span>`;
+  if (m.image) {
+    mediaHtml = `<img src="${m.image}" alt="${m.caption}" loading="lazy" decoding="async" onerror="this.style.display='none'; this.parentElement.innerHTML='<span>${m.emoji}</span>';">`;
+  } else if (m.video) {
+    mediaHtml = `<video src="${m.video}" muted loop playsinline autoplay onerror="this.style.display='none'; this.parentElement.innerHTML='<span>${m.emoji}</span>';"></video>`;
+  }
+
   card.innerHTML = `
     <div class="photo" style="--c1:${m.c1}; --c2:${m.c2};">
-      <span>${m.emoji}</span>
+      ${mediaHtml}
     </div>
     <div class="caption">${m.caption}</div>
   `;
@@ -441,16 +710,38 @@ memories.forEach((m, i) => {
 
 function openMemory(idx) {
   const m = memories[idx];
-  document.getElementById("modalPhoto").innerHTML = `<span>${m.emoji}</span>`;
-  document.getElementById("modalPhoto").style.setProperty("--c1", m.c1);
-  document.getElementById("modalPhoto").style.setProperty("--c2", m.c2);
+  const photoEl = document.getElementById("modalPhoto");
+  photoEl.style.setProperty("--c1", m.c1);
+  photoEl.style.setProperty("--c2", m.c2);
+  photoEl.innerHTML = "";
+
+  if (m.image) {
+    const img = document.createElement("img");
+    img.src = m.image;
+    img.alt = m.caption;
+    img.onerror = () => { photoEl.innerHTML = `<span>${m.emoji}</span>`; };
+    photoEl.appendChild(img);
+  } else if (m.video) {
+    const vid = document.createElement("video");
+    vid.src = m.video;
+    vid.controls = true;
+    vid.autoplay = true;
+    vid.loop = true;
+    vid.muted = false;
+    vid.playsInline = true;
+    vid.onerror = () => { photoEl.innerHTML = `<span>${m.emoji}</span>`; };
+    photoEl.appendChild(vid);
+  } else {
+    photoEl.innerHTML = `<span>${m.emoji}</span>`;
+  }
+
   document.getElementById("modalCaption").textContent = m.caption;
   document.getElementById("modalDate").textContent = m.date;
   document.getElementById("modalStory").textContent = m.story;
   document.getElementById("modalDeco").textContent = "📸 " + memories.length + " memories. Still counting.";
   document.getElementById("modalBackdrop").classList.add("show");
   if (navigator.vibrate) navigator.vibrate(40);
-  // Mark as opened
+
   if (!openedSet.has(idx)) {
     openedSet.add(idx);
     openedCount++;
@@ -470,26 +761,25 @@ function openMemory(idx) {
 
 function closeModal() {
   document.getElementById("modalBackdrop").classList.remove("show");
+  const vid = document.querySelector("#modalPhoto video");
+  if (vid) vid.pause();
 }
 
-// Click outside modal to close
 document.getElementById("modalBackdrop").addEventListener("click", (e) => {
   if (e.target.id === "modalBackdrop") closeModal();
 });
 
-// Restart
 document.getElementById("restartBtn").addEventListener("click", () => {
   openedSet.clear();
   openedCount = 0;
   document.getElementById("countDisplay").textContent = "0";
   document.getElementById("progressFill").style.width = "0%";
-  document.getElementById("progressMsg").textContent = "0 / 24 memories unlocked";
+  document.getElementById("progressMsg").textContent = "0 memories unlocked";
   document.getElementById("completeSection").classList.add("hidden");
   document.querySelectorAll(".polaroid").forEach(p => p.classList.remove("opened"));
   window.scrollTo({top: 0, behavior: "smooth"});
 });
 
-// Snow
 for (let i = 0; i < 25; i++) {
   const s = document.createElement("div");
   s.className = "snow";
@@ -501,7 +791,6 @@ for (let i = 0; i < 25; i++) {
   document.body.appendChild(s);
 }
 
-// Heart trail
 document.addEventListener("pointerdown", (e) => {
   const h = document.createElement("div");
   h.className = "heart-trail";
