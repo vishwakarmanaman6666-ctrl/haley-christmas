@@ -2276,6 +2276,43 @@ document.getElementById("jjNoBtn").addEventListener("click", () => {
   }, 1200);
 });
 </script>
+ <!-- Jigsaw Puzzle Floating Button (Bottom Right Corner) -->
+<a href="puzzle.html" class="floating-puzzle-btn" title="Jigsaw Puzzle">
+  🧩
+  <span>Puzzle</span>
+</a>
+<style>
+  .floating-puzzle-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9998;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ff9ec4, #ff6b9d);
+    color: #fff;
+    text-decoration: none;
+    border: 3px solid #fff;
+    box-shadow: 0 4px 0 rgba(255,107,157,0.5), 0 6px 16px rgba(0,0,0,0.2);
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .floating-puzzle-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 rgba(255,107,157,0.5), 0 3px 8px rgba(0,0,0,0.2);
+  }
+  .floating-puzzle-btn span {
+    font-size: 0.58rem;
+    line-height: 1;
+    margin-top: 2px;
+  }
+</style>
 
 </body>
 </html>
