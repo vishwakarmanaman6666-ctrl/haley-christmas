@@ -9,8 +9,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { min-height:100%; overflow-x:hidden; touch-action:manipulation; }
+    html {
+    min-height:100%;
+    overflow-x:hidden;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
   body {
+    min-height:100vh;
+    font-family:'Quicksand', 'Segoe UI', 'Poppins', sans-serif;
+    background:linear-gradient(180deg,#f5e8ff 0%,#fde2e4 50%,#ffe5ec 100%);
+    color:#4a3f55; text-align:center; padding:18px 12px 80px;
+    position:relative;
+    overflow-x:hidden;
+    touch-action:pan-y;
+  }
+ body {
     font-family:'Quicksand', 'Segoe UI', 'Poppins', sans-serif;
     background:linear-gradient(180deg,#fde2e4 0%,#e2f0cb 35%,#c8e7ff 70%,#ffe5ec 100%);
     color:#4a3f55; text-align:center; padding:18px 12px 70px;
