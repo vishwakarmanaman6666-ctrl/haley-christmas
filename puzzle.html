@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cow Jigsaw Puzzle 🧩🐄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { overflow-x:hidden; overflow-y:auto; -webkit-text-size-adjust:100%; scroll-behavior:smooth; }
+  body {
+    font-family:'Quicksand', 'Segoe UI', 'Poppins', sans-serif;
+    background:linear-gradient(180deg,#fff5e6 0%,#fde2e4 50%,#ffe5ec 100%);
+    color:#4a3f55; text-align:center; padding:18px 12px 90px;
+    position:relative; min-height:100vh; min-height:100dvh;
+  }
+
+  .snow {
+    position:fixed; top:-10px; color:#fff; pointer-events:none;
+    font-size:1rem; opacity:.85; animation:fall linear infinite; z-index:1;
+    text-shadow:0 0 6px rgba(255,255,255,0.8);
+  }
+  @keyframes fall { to { transform:translateY(110vh) rotate(360deg); } }
+
+  .heart-trail {
+    position:fixed; pointer-events:none; font-size:1.1rem;
+    animation:heartUp 1s ease-out forwards; z-index:9999;
+  }
+  @keyframes heartUp {
+    0% { transform:translate(-50%,-50%) scale(1); opacity:1; }
+    100% { transform:translate(-50%,-120%) scale(1.8); opacity:0; }
+  }
+
+  .top-bar {
+    max-width:480px; margin:0 auto 12px; display:flex;
+    justify-content:space-between; align-items:center; gap:10px;
+  }
+  .back-btn {
+    background:linear-gradient(135deg,#ff9ec4,#ff6b9d); color:#fff;
+    border:3px solid #fff; border-radius:30px; padding:8px 16px;
+    font-family:inherit; font-weight:bold; font-size:0.88rem;
+    cursor:pointer; box-shadow:0 4px 0 rgba(255,107,157,0.4);
+  }
+  .back-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(255,107,157,0.4); }
+
+  .section {
+    position:relative; z-index:2;
+    background:rgba(255,255,255,0.9);
+    border:3px solid #ffd6e0; border-radius:26px;
+    padding:18px 14px; margin:0 auto 16px; max-width:480px;
+    box-shadow:0 10px 30px rgba(255,182,193,0.35), 0 0 0 6px rgba(255,255,255,0.45);
+  }
+  h2 { font-size:1.28rem; margin-bottom:8px; color:#ff6b9d; text-shadow:1px 1px 0 #fff; }
+  p { font-size:0.9rem; line-height:1.5; color:#5a4a6a; }
+
+  /* Difficulty */
+  .diff-bar { display:flex; justify-content:center; gap:8px; margin:12px 0 10px; }
+  .diff-btn {
+    flex:1; max-width:130px; padding:9px 6px; border-radius:22px;
+    border:2px solid #ffd6e0; background:#fff; color:#8a7a9a;
+    font-family:inherit; font-weight:700; font-size:0.8rem;
+    cursor:pointer; transition:all .2s;
+  }
+  .diff-btn.active {
+    background:linear-gradient(135deg,#ff9ec4,#ff6b9d); color:#fff;
+    border-color:#fff; box-shadow:0 4px 0 rgba(255,107,157,0.4);
+    transform:translateY(-1px);
+  }
+  .diff-btn:active { transform:translateY(1px); }
+
+  /* Stats */
+  .stats-bar {
+    display:flex; justify-content:center; gap:10px; margin:4px 0 12px;
+  }
+  .stat-pill {
+    background:#fff0f5; border:2px solid #ffd6e0; border-radius:20px;
+    padding:5px 14px; font-size:0.8rem; font-weight:700; color:#ff6b9d;
+  }
+
+  /* Canvas board */
+  .board-wrap {
+    position:relative; display:flex; justify-content:center;
+    margin:0 auto;
+  }
+  #puzzleCanvas {
+    display:block; border-radius:18px; touch-action:none;
+    background:#fff8fa; cursor:grab;
+    box-shadow:0 8px 24px rgba(255,107,157,0.22), inset 0 0 0 2px #ffe0ea;
+    max-width:100%;
+  }
+  #puzzleCanvas.dragging { cursor:grabbing; }
+
+  /* Win overlay */
+  .win-overlay {
+    position:absolute; inset:0; border-radius:18px;
+    background:rgba(255,245,250,0.94);
+    display:flex; flex-direction:column; align-items:center;
+    justify-content:center; padding:18px; text-align:center;
+    animation:fadeIn .4s; z-index:10;
+    backdrop-filter:blur(4px);
+  }
+  .win-overlay h3 { font-size:1.35rem; color:#ff6b9d; margin-bottom:6px; }
+  .win-overlay p { font-size:0.86rem; color:#5a4a6a; margin-bottom:14px; }
+  .hidden { display:none !important; }
+  @keyframes fadeIn { from{opacity:0; transform:scale(0.96)} to{opacity:1; transform:scale(1)} }
+
+  /* Controls */
+  .controls {
+    display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:14px;
+  }
+  .ctrl-btn {
+    padding:10px 18px; border-radius:28px; border:3px solid #fff;
+    background:linear-gradient(135deg,#ff9ec4,#ff6b9d); color:#fff;
+    font-family:inherit; font-weight:700; font-size:0.85rem;
+    cursor:pointer; box-shadow:0 4px 0 rgba(255,107,157,0.4);
+    transition:transform .1s, box-shadow .1s;
+  }
+  .ctrl-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(255,107,157,0.4); }
+  .ctrl-btn.blue {
+    background:linear-gradient(135deg,#a8d8ff,#6bb8ff); color:#1f3d5c;
+    box-shadow:0 4px 0 rgba(107,184,255,0.5);
+  }
+  .ctrl-btn.green {
+    background:linear-gradient(135deg,#b8e994,#7ed6a5); color:#2d5a3d;
+    box-shadow:0 4px 0 rgba(126,214,165,0.5);
+  }
+
+  /* Sound toggle */
+  .sound-toggle {
+    position:fixed; bottom:20px; right:20px;
+    width:52px; height:52px; border-radius:50%;
+    border:3px solid #fff;
+    background:linear-gradient(135deg,#a8d8ff,#6bb8ff);
+    color:#fff; font-size:1.3rem;
+    cursor:pointer; z-index:1500;
+    box-shadow:0 4px 0 rgba(107,184,255,0.5), 0 6px 16px rgba(0,0,0,0.15);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .sound-toggle:active { transform:translateY(3px); }
+  .sound-toggle.muted {
+    background:linear-gradient(135deg,#c9c9d4,#8e8e9e);
+    box-shadow:0 4px 0 rgba(142,142,158,0.5);
+  }
+
+  .hint-text {
+    margin-top:10px; font-size:0.78rem; color:#8a7a9a; font-weight:600;
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button class="back-btn" onclick="location.href='index.html'">⬅ Back</button>
+  <div class="stat-pill">🐄 Cow Jigsaw</div>
+</div>
+
+<div class="section">
+  <h2>🧩 Cow Jigsaw Puzzle</h2>
+  <p>Drag a piece to swap, or tap two pieces to swap them. Put the cow back together! 🐄</p>
+
+  <div class="diff-bar">
+    <button class="diff-btn active" data-grid="4">Easy<br>4×4</button>
+    <button class="diff-btn" data-grid="5">Medium<br>5×5</button>
+    <button class="diff-btn" data-grid="7">Hard<br>7×7</button>
+  </div>
+
+  <div class="stats-bar">
+    <span class="stat-pill">⏱️ <span id="timeEl">00:00</span></span>
+    <span class="stat-pill">🔀 <span id="movesEl">0</span> moves</span>
+  </div>
+
+  <div class="board-wrap" id="boardWrap">
+    <canvas id="puzzleCanvas"></canvas>
+    <div class="win-overlay hidden" id="winOverlay">
+      <h3>🎉 Puzzle Solved!</h3>
+      <p id="winMsg">You put the cow back together! 🐄💕</p>
+      <button class="ctrl-btn green" id="playAgainBtn">Play Again 🔄</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="ctrl-btn blue" id="peekBtn">👁️ Peek</button>
+    <button class="ctrl-btn" id="shuffleBtn">Shuffle 🔄</button>
+  </div>
+
+  <p class="hint-text">Tip: Hard mode (7×7) has 49 pieces — take your time! 😏</p>
+</div>
+
+<button class="sound-toggle" id="soundToggle" title="Toggle sound">🔊</button>
+
+<script>
+/* ===== SOUND ENGINE ===== */
+let audioCtx = null;
+let soundEnabled = true;
+
+function ensureAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch (e) { return; }
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function playTone(freq, duration, type = "sine", volume = 0.1, delay = 0) {
+  if (!soundEnabled) return;
+  ensureAudio();
+  if (!audioCtx) return;
+  try {
+    const start = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(volume, start + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(start);
+    osc.stop(start + duration + 0.05);
+  } catch (e) {}
+}
+
+const sounds = {
+  click: () => playTone(880, 0.07, "sine", 0.09),
+  pick:  () => playTone(660, 0.06, "triangle", 0.08),
+  swap:  () => { playTone(620, 0.06, "triangle", 0.08); playTone(820, 0.08, "sine", 0.08, 0.04); },
+  win:   () => {
+    playTone(523, 0.14, "sine", 0.12);
+    playTone(659, 0.14, "sine", 0.12, 0.12);
+    playTone(784, 0.14, "sine", 0.12, 0.24);
+    playTone(1047, 0.38, "sine", 0.12, 0.36);
+  }
+};
+
+const soundToggle = document.getElementById("soundToggle");
+soundToggle.addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  soundToggle.textContent = soundEnabled ? "🔊" : "🔇";
+  soundToggle.classList.toggle("muted", !soundEnabled);
+  if (soundEnabled) sounds.click();
+});
+
+/* ===== PUZZLE STATE ===== */
+const IMAGE_SRC = "cow.jpg";
+
+const state = {
+  grid: 4,
+  rows: 4,
+  cols: 4,
+  pieces: [],
+  boardSize: 320,
+  cell: 80,
+  pad: 34,
+  dpr: 1,
+  img: null,
+  selected: null,
+  dragging: null,
+  pointerMoved: false,
+  startX: 0,
+  startY: 0,
+  dragOffX: 0,
+  dragOffY: 0,
+  moves: 0,
+  seconds: 0,
+  timer: null,
+  solved: false,
+  peeking: false
+};
+
+const canvas = document.getElementById("puzzleCanvas");
+const ctx = canvas.getContext("2d");
+const boardWrap = document.getElementById("boardWrap");
+const timeEl = document.getElementById("timeEl");
+const movesEl = document.getElementById("movesEl");
+const winOverlay = document.getElementById("winOverlay");
+const winMsg = document.getElementById("winMsg");
+
+/* ===== LOAD IMAGE ===== */
+function loadImage() {
+  const img = new Image();
+  img.onload = () => {
+    state.img = img;
+    setupPuzzle();
+  };
+  img.onerror = () => {
+    // Fallback: draw a cute cow placeholder so puzzle still works
+    const fb = document.createElement("canvas");
+    fb.width = 600; fb.height = 600;
+    const c = fb.getContext("2d");
+    const g = c.createLinearGradient(0, 0, 600, 600);
+    g.addColorStop(0, "#fff5e6");
+    g.addColorStop(1, "#ffd6e0");
+    c.fillStyle = g;
+    c.fillRect(0, 0, 600, 600);
+    c.font = "220px sans-serif";
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText("🐄", 300, 310);
+    state.img = fb;
+    setupPuzzle();
+  };
+  img.src = IMAGE_SRC;
+}
+
+/* ===== JIGSAW EDGE ===== */
+function traceEdge(c, x0, y0, x1, y1, tab) {
+  const dx = x1 - x0, dy = y1 - y0;
+  const len = Math.hypot(dx, dy);
+  if (!tab) {
+    c.lineTo(x1, y1);
+    return;
+  }
+  const nx = -dy / len;
+  const ny = dx / len;
+  const t = tab * 0.22; // knob depth factor
+
+  const P = (u, v) => [
+    x0 + dx * u + nx * len * v * t,
+    y0 + dy * u + ny * len * v * t
+  ];
+
+  let p = P(0.36, 0);
+  c.lineTo(p[0], p[1]);
+
+  let c1 = P(0.36, 0.05), c2 = P(0.30, 0.10), e = P(0.34, 0.16);
+  c.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], e[0], e[1]);
+
+  c1 = P(0.38, 0.24); c2 = P(0.62, 0.24); e = P(0.66, 0.16);
+  c.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], e[0], e[1]);
+
+  c1 = P(0.70, 0.10); c2 = P(0.64, 0.05); e = P(0.64, 0);
+  c.bezierCurveTo(c1[0], c1[1], c2[0], c2[1], e[0], e[1]);
+
+  c.lineTo(x1, y1);
+}
+
+function buildPiecePath(c, pad, cell, tabs) {
+  const x0 = pad, y0 = pad, x1 = pad + cell, y1 = pad + cell;
+  c.beginPath();
+  c.moveTo(x0, y0);
+  traceEdge(c, x0, y0, x1, y0, tabs.top);
+  traceEdge(c, x1, y0, x1, y1, tabs.right);
+  traceEdge(c, x1, y1, x0, y1, tabs.bottom);
+  traceEdge(c, x0, y1, x0, y0, tabs.left);
+  c.closePath();
+}
+
+/* ===== SETUP ===== */
+function setupPuzzle() {
+  clearInterval(state.timer);
+  winOverlay.classList.add("hidden");
+  state.solved = false;
+  state.selected = null;
+  state.dragging = null;
+  state.peeking = false;
+  state.moves = 0;
+  state.seconds = 0;
+  movesEl.textContent = "0";
+  timeEl.textContent = "00:00";
+
+  const n = state.grid;
+  state.rows = n;
+  state.cols = n;
+
+  // Responsive board size
+  const wrapWidth = Math.min(440, window.innerWidth - 56);
+  state.boardSize = Math.min(360, wrapWidth);
+  state.cell = state.boardSize / n;
+  state.pad = state.cell * 0.45;
+  state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  const total = state.boardSize + state.pad * 2;
+  canvas.style.width = total + "px";
+  canvas.style.height = total + "px";
+  canvas.width = Math.round(total * state.dpr);
+  canvas.height = Math.round(total * state.dpr);
+
+  // Generate shared edges
+  const V = []; // vertical boundaries: between row r-1 and r
+  for (let r = 0; r <= n; r++) {
+    V[r] = [];
+    for (let c = 0; c < n; c++) {
+      V[r][c] = (r === 0 || r === n) ? 0 : (Math.random() < 0.5 ? 1 : -1);
+    }
+  }
+  const H = []; // horizontal boundaries: between col c-1 and c
+  for (let r = 0; r < n; r++) {
+    H[r] = [];
+    for (let c = 0; c <= n; c++) {
+      H[r][c] = (c === 0 || c === n) ? 0 : (Math.random() < 0.5 ? 1 : -1);
+    }
+  }
+
+  state.pieces = [];
+
+  const img = state.img;
+  const iw = img.width || img.naturalWidth;
+  const ih = img.height || img.naturalHeight;
+  const srcSize = Math.min(iw, ih);
+  const baseSX = (iw - srcSize) / 2;
+  const baseSY = (ih - srcSize) / 2;
+
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const tabs = {
+        top: r === 0 ? 0 : -V[r][c],
+        bottom: r === n - 1 ? 0 : V[r + 1][c],
+        left: c === 0 ? 0 : -H[r][c],
+        right: c === n - 1 ? 0 : H[r][c + 1]
+      };
+
+      const pCanvas = document.createElement("canvas");
+      pCanvas.width = Math.round((state.cell + state.pad * 2) * state.dpr);
+      pCanvas.height = Math.round((state.cell + state.pad * 2) * state.dpr);
+      const pCtx = pCanvas.getContext("2d");
+      pCtx.scale(state.dpr, state.dpr);
+
+      buildPiecePath(pCtx, state.pad, state.cell, tabs);
+      pCtx.save();
+      pCtx.clip();
+
+      const sx = baseSX + (c / n) * srcSize;
+      const sy = baseSY + (r / n) * srcSize;
+      const sw = srcSize / n;
+      const sh = srcSize / n;
+
+      pCtx.drawImage(img, sx, sy, sw, sh, state.pad, state.pad, state.cell, state.cell);
+
+      // Subtle border for piece separation
+      pCtx.strokeStyle = "rgba(255,255,255,0.65)";
+      pCtx.lineWidth = 1.4;
+      buildPiecePath(pCtx, state.pad, state.cell, tabs);
+      pCtx.stroke();
+      pCtx.restore();
+
+      state.pieces.push({
+        id: r * n + c,
+        correctRow: r,
+        correctCol: c,
+        row: r,
+        col: c,
+        tabs,
+        canvas: pCanvas
+      });
+    }
+  }
+
+  // Shuffle
+  const positions = state.pieces.map((_, i) => i);
+  do {
+    for (let i = positions.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [positions[i], positions[j]] = [positions[j], positions[i]];
+    }
+  } while (positions.every((p, i) => p === i));
+
+  state.pieces.forEach((p, i) => {
+    p.row = Math.floor(positions[i] / n);
+    p.col = positions[i] % n;
+  });
+
+  draw();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(state.timer);
+  state.timer = setInterval(() => {
+    if (state.solved) return;
+    state.seconds++;
+    const m = String(Math.floor(state.seconds / 60)).padStart(2, "0");
+    const s = String(state.seconds % 60).padStart(2, "0");
+    timeEl.textContent = `${m}:${s}`;
+  }, 1000);
+}
+
+/* ===== DRAW ===== */
+function draw() {
+  const total = state.boardSize + state.pad * 2;
+  ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+  ctx.clearRect(0, 0, total, total);
+
+  // Board bg
+  ctx.fillStyle = "#fff8fa";
+  ctx.fillRect(0, 0, total, total);
+
+  // Draw pieces sorted: dragged on top
+  const sorted = [...state.pieces].sort((a, b) => {
+    if (a === state.dragging) return 1;
+    if (b === state.dragging) return -1;
+    return 0;
+  });
+
+  const n = state.cols;
+  sorted.forEach(p => {
+    if (p === state.dragging) return;
+    // Piece canvas has pad around base cell.
+    // Base cell top-left in board coords = pad + col*cell - pad = col*cell
+    const drawX = p.col * state.cell;
+    const drawY = p.row * state.cell;
+    ctx.drawImage(p.canvas, drawX, drawY, state.cell + state.pad * 2, state.cell + state.pad * 2);
+  });
+
+  // Selected outline
+  if (state.selected) {
+    const p = state.selected;
+    ctx.save();
+    ctx.strokeStyle = "#ff6b9d";
+    ctx.lineWidth = 4;
+    ctx.setLineDash([7, 5]);
+    const x = state.pad + p.col * state.cell + 3;
+    const y = state.pad + p.row * state.cell + 3;
+    ctx.strokeRect(x, y, state.cell - 6, state.cell - 6);
+    ctx.restore();
+  }
+
+  // Dragged piece follows pointer
+  if (state.dragging) {
+    const p = state.dragging;
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.35)";
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 6;
+    const drawX = state.startX - state.dragOffX;
+    const drawY = state.startY - state.dragOffY;
+    ctx.drawImage(p.canvas, drawX, drawY, state.cell + state.pad * 2, state.cell + state.pad * 2);
+    ctx.restore();
+  }
+}
+
+/* ===== POINTER HELPERS ===== */
+function getCanvasPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const total = state.boardSize + state.pad * 2;
+  const scaleX = total / rect.width;
+  const scaleY = total / rect.height;
+  return {
+    x: (e.clientX - rect.left) * scaleX,
+    y: (e.clientY - rect.top) * scaleY
+  };
+}
+
+function getCellAt(x, y) {
+  const col = Math.floor((x - state.pad) / state.cell);
+  const row = Math.floor((y - state.pad) / state.cell);
+  if (col < 0 || col >= state.cols || row < 0 || row >= state.rows) return null;
+  return { row, col };
+}
+
+function getPieceAt(row, col) {
+  return state.pieces.find(p => p.row === row && p.col === col) || null;
+}
+
+/* ===== INTERACTION ===== */
+canvas.addEventListener("pointerdown", (e) => {
+  if (state.solved || state.peeking) return;
+  e.preventDefault();
+  canvas.setPointerCapture(e.pointerId);
+
+  const pos = getCanvasPos(e);
+  const cellPos = getCellAt(pos.x, pos.y);
+  if (!cellPos) return;
+
+  const piece = getPieceAt(cellPos.row, cellPos.col);
+  if (!piece) return;
+
+  state.startX = pos.x;
+  state.startY = pos.y;
+  state.pointerMoved = false;
+  state.dragging = piece;
+
+  // Offset of pointer from base cell top-left (which in board coords is pad + col*cell - pad = col*cell)
+  state.dragOffX = pos.x - (piece.col * state.cell);
+  state.dragOffY = pos.y - (piece.row * state.cell);
+
+  sounds.pick();
+  draw();
+});
+
+canvas.addEventListener("pointermove", (e) => {
+  if (!state.dragging || state.solved) return;
+  e.preventDefault();
+  const pos = getCanvasPos(e);
+  const dist = Math.hypot(pos.x - state.startX, pos.y - state.startY);
+  if (dist > 10 || state.pointerMoved) {
+    state.pointerMoved = true;
+    state.startX = pos.x;
+    state.startY = pos.y;
+    canvas.classList.add("dragging");
+    draw();
+  }
+});
+
+canvas.addEventListener("pointerup", (e) => {
+  canvas.classList.remove("dragging");
+  if (!state.dragging || state.solved) return;
+
+  const dragged = state.dragging;
+  state.dragging = null;
+  const pos = getCanvasPos(e);
+
+  if (state.pointerMoved) {
+    // Drop to target cell
+    const target = getCellAt(pos.x, pos.y);
+    if (target) {
+      const targetPiece = getPieceAt(target.row, target.col);
+      if (targetPiece && targetPiece !== dragged) {
+        swapPieces(dragged, targetPiece);
+      }
+    }
+    state.selected = null;
+    draw();
+  } else {
+    // Tap-to-select / swap
+    if (!state.selected) {
+      state.selected = dragged;
+      draw();
+    } else if (state.selected === dragged) {
+      state.selected = null;
+      draw();
+    } else {
+      const first = state.selected;
+      state.selected = null;
+      swapPieces(first, dragged);
+      draw();
+    }
+  }
+});
+
+canvas.addEventListener("pointercancel", () => {
+  canvas.classList.remove("dragging");
+  state.dragging = null;
+  draw();
+});
+
+function swapPieces(a, b) {
+  const r1 = a.row, c1 = a.col;
+  a.row = b.row; a.col = b.col;
+  b.row = r1; b.col = c1;
+
+  state.moves++;
+  movesEl.textContent = state.moves;
+  sounds.swap();
+  if (navigator.vibrate) navigator.vibrate(15);
+
+  checkWin();
+}
+
+function checkWin() {
+  const solved = state.pieces.every(p => p.row === p.correctRow && p.col === p.correctCol);
+  if (!solved) return;
+
+  state.solved = true;
+  clearInterval(state.timer);
+  sounds.win();
+  if (navigator.vibrate) navigator.vibrate([40, 40, 80]);
+
+  const m = String(Math.floor(state.seconds / 60)).padStart(2, "0");
+  const s = String(state.seconds % 60).padStart(2, "0");
+  const diffName = state.grid === 4 ? "Easy (4×4)" : state.grid === 5 ? "Medium (5×5)" : "Hard (7×7)";
+
+  winMsg.textContent = `${diffName} solved in ${state.moves} moves and ${m}:${s}! You put the cow back together 🐄💕`;
+
+  setTimeout(() => winOverlay.classList.remove("hidden"), 300);
+}
+
+/* ===== PEEK ===== */
+const peekBtn = document.getElementById("peekBtn");
+let peekReleaseTimer = null;
+
+function showOriginal(show) {
+  state.peeking = show;
+  if (!show) {
+    draw();
+    return;
+  }
+  const total = state.boardSize + state.pad * 2;
+  ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+  ctx.clearRect(0, 0, total, total);
+  ctx.fillStyle = "#fff8fa";
+  ctx.fillRect(0, 0, total, total);
+
+  const img = state.img;
+  const iw = img.width || img.naturalWidth;
+  const ih = img.height || img.naturalHeight;
+  const srcSize = Math.min(iw, ih);
+  const sx = (iw - srcSize) / 2;
+  const sy = (ih - srcSize) / 2;
+
+  ctx.drawImage(img, sx, sy, srcSize, srcSize, state.pad, state.pad, state.boardSize, state.boardSize);
+
+  // Label
+  ctx.fillStyle = "rgba(255,107,157,0.95)";
+  ctx.font = "bold 15px Quicksand, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("👁️ Original Photo", total / 2, 22);
+}
+
+peekBtn.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  if (!state.img || state.solved) return;
+  showOriginal(true);
+  clearTimeout(peekReleaseTimer);
+  peekReleaseTimer = setTimeout(() => {
+    if (state.peeking) showOriginal(false);
+  }, 2200);
+});
+peekBtn.addEventListener("pointerup", () => {
+  clearTimeout(peekReleaseTimer);
+  if (state.peeking) showOriginal(false);
+});
+peekBtn.addEventListener("pointerleave", () => {
+  clearTimeout(peekReleaseTimer);
+  if (state.peeking) showOriginal(false);
+});
+peekBtn.addEventListener("pointercancel", () => {
+  clearTimeout(peekReleaseTimer);
+  if (state.peeking) showOriginal(false);
+});
+
+/* ===== DIFFICULTY BUTTONS ===== */
+document.querySelectorAll(".diff-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".diff-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.grid = parseInt(btn.dataset.grid, 10);
+    sounds.click();
+    if (state.img) setupPuzzle();
+  });
+});
+
+/* ===== SHUFFLE / PLAY AGAIN ===== */
+document.getElementById("shuffleBtn").addEventListener("click", () => {
+  sounds.click();
+  if (state.img) setupPuzzle();
+});
+document.getElementById("playAgainBtn").addEventListener("click", () => {
+  sounds.click();
+  if (state.img) setupPuzzle();
+});
+
+/* ===== SNOW ===== */
+for (let i = 0; i < 22; i++) {
+  const s = document.createElement("div");
+  s.className = "snow";
+  s.textContent = ["❄","❅","❆","•","✦"][Math.floor(Math.random() * 5)];
+  s.style.left = Math.random() * 100 + "vw";
+  s.style.animationDuration = (Math.random() * 8 + 6) + "s";
+  s.style.animationDelay = Math.random() * 5 + "s";
+  s.style.fontSize = (Math.random() * 0.7 + 0.45) + "rem";
+  document.body.appendChild(s);
+}
+
+/* ===== HEART TRAIL ===== */
+document.addEventListener("pointerdown", (e) => {
+  const h = document.createElement("div");
+  h.className = "heart-trail";
+  h.textContent = ["✨","💫","⭐","🌟","💕","🧩"][Math.floor(Math.random() * 6)];
+  h.style.left = e.clientX + "px";
+  h.style.top = e.clientY + "px";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 900);
+});
+
+/* ===== START ===== */
+loadImage();
+</script>
+
+</body>
+</html>
