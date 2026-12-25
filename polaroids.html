@@ -9,20 +9,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  
-  /* FIXED NATURAL MOBILE SCROLL */
-  html, body {
-    min-height: 100%;
+
+  /* ===== SCROLL FIX ===== */
+  html {
     overflow-x: hidden;
-    touch-action: manipulation;
-    -webkit-overflow-scrolling: touch;
+    overflow-y: auto;
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
   }
   body {
     font-family:'Quicksand', 'Segoe UI', 'Poppins', sans-serif;
     background:linear-gradient(180deg,#fff5e6 0%,#fde2e4 50%,#ffe5ec 100%);
-    color:#4a3f55; text-align:center; padding:18px 12px 80px;
+    color:#4a3f55; text-align:center; padding:18px 12px 100px;
     position:relative;
-    overflow-y:auto;
+    min-height:100vh;
+    min-height:100dvh;
   }
 
   .snow {
@@ -31,6 +32,7 @@
     text-shadow:0 0 6px rgba(255,255,255,0.8);
   }
   @keyframes fall { to { transform:translateY(110vh) rotate(360deg); } }
+
   .heart-trail {
     position:fixed; pointer-events:none; font-size:1.1rem;
     animation:heartUp 1s ease-out forwards; z-index:9999;
@@ -39,9 +41,10 @@
     0% { transform:translate(-50%,-50%) scale(1); opacity:1; }
     100% { transform:translate(-50%,-120%) scale(1.8); opacity:0; }
   }
+
   .top-bar {
     max-width:480px; margin:0 auto 10px; display:flex;
-    justify-content:space-between; align-items:center;
+    justify-content:space-between; align-items:center; gap:10px;
   }
   .back-btn {
     background:linear-gradient(135deg,#ff9ec4,#ff6b9d); color:#fff;
@@ -55,6 +58,7 @@
     padding:8px 14px; font-weight:bold; font-size:0.85rem; color:#ff6b9d;
     box-shadow:0 3px 10px rgba(255,107,157,0.2);
   }
+
   .section {
     position:relative; z-index:2;
     background:rgba(255,255,255,0.88);
@@ -64,6 +68,7 @@
   }
   h2 { font-size:1.3rem; margin-bottom:10px; color:#ff6b9d; text-shadow:1px 1px 0 #fff; }
   p { font-size:0.96rem; line-height:1.5; color:#5a4a6a; }
+
   .btn {
     font-family:inherit; font-weight:700; font-size:1rem;
     padding:12px 24px; border:3px solid #fff; border-radius:40px;
@@ -74,6 +79,7 @@
   .btn:active { transform:translateY(4px); box-shadow:0 1px 0 rgba(255,107,157,0.4); }
   .btn.green { background:linear-gradient(135deg,#b8e994,#7ed6a5); color:#2d5a3d; box-shadow:0 5px 0 rgba(126,214,165,0.5); }
   .btn.blue { background:linear-gradient(135deg,#a8d8ff,#6bb8ff); color:#1f3d5c; box-shadow:0 5px 0 rgba(107,184,255,0.5); }
+
   .hidden { display:none !important; }
   .fade-in { animation:fadeIn .5s; }
   @keyframes fadeIn { from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:translateY(0)} }
@@ -83,15 +89,10 @@
     margin:14px 0;
   }
   .polaroid {
-    background:#fff;
-    padding:10px 10px 36px 10px;
-    border-radius:4px;
+    background:#fff; padding:10px 10px 36px 10px; border-radius:4px;
     box-shadow:0 6px 16px rgba(0,0,0,0.18), 0 1px 0 rgba(0,0,0,0.05);
-    cursor:pointer;
-    transform:rotate(var(--rot, 0deg));
-    transition:transform .3s, box-shadow .3s;
-    position:relative;
-    text-align:center;
+    cursor:pointer; transform:rotate(var(--rot, 0deg));
+    transition:transform .3s, box-shadow .3s; position:relative; text-align:center;
   }
   .polaroid:nth-child(odd) { --rot: -2deg; }
   .polaroid:nth-child(even) { --rot: 2deg; }
@@ -102,12 +103,9 @@
 
   .polaroid .photo {
     background:linear-gradient(135deg,var(--c1,#ffd6e0),var(--c2,#ffe5ec));
-    aspect-ratio:1;
-    border-radius:2px;
+    aspect-ratio:1; border-radius:2px;
     display:flex; align-items:center; justify-content:center;
-    font-size:3rem;
-    position:relative;
-    overflow:hidden;
+    font-size:3rem; position:relative; overflow:hidden;
   }
   .polaroid .photo img,
   .polaroid .photo video {
@@ -119,61 +117,59 @@
     pointer-events:none;
   }
   .polaroid .caption {
-    position:absolute;
-    bottom:8px; left:0; right:0;
-    font-family:'Caveat', cursive;
-    font-size:1rem;
-    color:#4a3f55;
-    font-weight:700;
-    padding:0 6px;
-    line-height:1.2;
+    position:absolute; bottom:8px; left:0; right:0;
+    font-family:'Caveat', cursive; font-size:1rem;
+    color:#4a3f55; font-weight:700; padding:0 6px; line-height:1.2;
   }
   .polaroid.opened::before {
-    content:"👁";
-    position:absolute; top:-6px; right:-6px;
-    background:#7ed6a5; color:#fff;
-    width:22px; height:22px; border-radius:50%;
-    font-size:0.7rem; display:flex;
-    align-items:center; justify-content:center;
-    border:2px solid #fff;
-    box-shadow:0 2px 6px rgba(0,0,0,0.2);
-    z-index:5;
+    content:"👁"; position:absolute; top:-6px; right:-6px;
+    background:#7ed6a5; color:#fff; width:22px; height:22px; border-radius:50%;
+    font-size:0.7rem; display:flex; align-items:center; justify-content:center;
+    border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,0.2); z-index:5;
   }
 
+  /* ===== MODAL ===== */
   .modal-backdrop {
     position:fixed; inset:0; z-index:2000;
     background:rgba(0,0,0,0.88);
     display:none; align-items:center; justify-content:center;
     padding:20px; backdrop-filter:blur(4px);
     overflow-y:auto;
-    -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
     animation:fadeIn .3s;
   }
   .modal-backdrop.show { display:flex; }
+
   .modal-polaroid {
-    background:#fff;
-    padding:16px 16px 24px 16px;
-    border-radius:4px;
+    background:#fff; padding:16px 16px 20px 16px; border-radius:4px;
     max-width:340px; width:100%;
     box-shadow:0 20px 60px rgba(0,0,0,0.5);
     transform:rotate(-1.5deg);
     position:relative;
     animation:polaroidIn .5s;
     max-height:88vh; overflow-y:auto;
+    overscroll-behavior:contain;
   }
   @keyframes polaroidIn {
     from { transform:rotate(-15deg) scale(0.7); opacity:0; }
     to { transform:rotate(-1.5deg) scale(1); opacity:1; }
   }
+
+  .modal-counter {
+    position:absolute; top:14px; left:14px;
+    background:rgba(255,107,157,0.95); color:#fff;
+    padding:4px 10px; border-radius:20px;
+    font-size:0.72rem; font-weight:bold;
+    letter-spacing:0.5px; z-index:10;
+    box-shadow:0 2px 6px rgba(0,0,0,0.2);
+  }
+
   .modal-polaroid .modal-photo {
     background:linear-gradient(135deg,var(--c1),var(--c2));
-    aspect-ratio:1;
-    border-radius:2px;
+    aspect-ratio:1; border-radius:2px;
     display:flex; align-items:center; justify-content:center;
-    font-size:6rem;
-    margin-bottom:12px;
-    position:relative;
-    overflow:hidden;
+    font-size:6rem; margin-bottom:12px;
+    position:relative; overflow:hidden;
   }
   .modal-polaroid .modal-photo img,
   .modal-polaroid .modal-photo video {
@@ -181,9 +177,8 @@
     background:#111;
   }
   .modal-polaroid .modal-caption {
-    font-family:'Caveat', cursive;
-    font-size:1.5rem; color:#4a3f55; font-weight:700;
-    margin-bottom:6px; line-height:1.2;
+    font-family:'Caveat', cursive; font-size:1.5rem;
+    color:#4a3f55; font-weight:700; margin-bottom:6px; line-height:1.2;
   }
   .modal-polaroid .modal-date {
     font-size:0.78rem; color:#8a7a9a; font-weight:bold;
@@ -194,30 +189,64 @@
     text-align:left; padding:10px 12px;
     background:rgba(255,240,245,0.7);
     border-radius:10px; border-left:3px solid #ff6b9d;
-    margin-bottom:10px;
-    white-space:pre-line;
+    margin-bottom:10px; white-space:pre-line;
   }
   .modal-polaroid .modal-close {
-    position:absolute;
-    top:12px; right:12px;
+    position:absolute; top:12px; right:12px;
     background:#ff4d6d; color:#fff;
     border:2px solid #fff; border-radius:50%;
     width:32px; height:32px;
     font-weight:bold; font-size:1rem;
-    cursor:pointer;
-    box-shadow:0 3px 0 rgba(255,77,109,0.4);
-    z-index:10;
+    cursor:pointer; box-shadow:0 3px 0 rgba(255,77,109,0.4);
+    z-index:15;
   }
   .modal-polaroid .modal-close:active { transform:translateY(2px); box-shadow:0 1px 0 rgba(255,77,109,0.4); }
+
   .modal-polaroid .modal-deco {
-    position:relative;
-    margin-top:12px;
-    text-align:center;
-    font-family:'Caveat', cursive;
-    font-size:1.3rem;
-    color:#ff6b9d;
-    font-weight:700;
+    position:relative; margin-top:12px; text-align:center;
+    font-family:'Caveat', cursive; font-size:1.2rem;
+    color:#ff6b9d; font-weight:700;
   }
+
+  .modal-nav-bar {
+    display:flex; gap:10px; margin-top:14px;
+  }
+  .modal-nav-btn {
+    flex:1; padding:10px 12px;
+    border:3px solid #fff; border-radius:30px;
+    background:linear-gradient(135deg,#ff9ec4,#ff6b9d);
+    color:#fff; font-family:inherit; font-weight:bold;
+    font-size:0.88rem; cursor:pointer;
+    box-shadow:0 4px 0 rgba(255,107,157,0.4);
+    transition:transform .1s, box-shadow .1s;
+  }
+  .modal-nav-btn:active {
+    transform:translateY(3px);
+    box-shadow:0 1px 0 rgba(255,107,157,0.4);
+  }
+  .modal-nav-btn:disabled {
+    opacity:0.35; cursor:not-allowed;
+    transform:none; box-shadow:0 4px 0 rgba(255,107,157,0.4);
+  }
+
+  /* ===== SOUND TOGGLE ===== */
+  .sound-toggle {
+    position:fixed; bottom:20px; right:20px;
+    width:52px; height:52px; border-radius:50%;
+    border:3px solid #fff;
+    background:linear-gradient(135deg,#a8d8ff,#6bb8ff);
+    color:#fff; font-size:1.3rem;
+    cursor:pointer; z-index:1500;
+    box-shadow:0 4px 0 rgba(107,184,255,0.5), 0 6px 16px rgba(0,0,0,0.15);
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .1s, box-shadow .1s, opacity .2s;
+  }
+  .sound-toggle:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(107,184,255,0.5), 0 3px 8px rgba(0,0,0,0.15); }
+  .sound-toggle.muted {
+    background:linear-gradient(135deg,#c9c9d4,#8e8e9e);
+    box-shadow:0 4px 0 rgba(142,142,158,0.5), 0 6px 16px rgba(0,0,0,0.15);
+  }
+
   .progress-bar {
     height:16px; background:#ffe5ec; border-radius:20px;
     border:2px solid #ffb6c1; overflow:hidden; margin:10px 0;
@@ -232,7 +261,7 @@
 <body>
 
 <div class="top-bar">
-  <button class="back-btn" onclick="location.href='index.html'">⬅ Back</button>
+  <button class="back-btn" onclick="goBack()">⬅ Back</button>
   <div class="polaroid-count">📸 <span id="countDisplay">0</span>/<span id="totalDisplay">19</span> seen</div>
 </div>
 
@@ -252,21 +281,29 @@
   <p style="font-weight:bold;color:#ff6b9d;margin:10px 0;">You have seen all 19 of our memories. Every single one. 💕</p>
   <p style="font-size:0.9rem;line-height:1.6;">These are not just photos. They are moments. The laughs, the fights, the drama, the inside jokes. Every single one matters. Every single one is us.</p>
   <button class="btn green" id="restartBtn">View Again 🔄</button>
-  <button class="btn blue" onclick="location.href='index.html'">Back to Home 🏠</button>
+  <button class="btn blue" onclick="goBack()">Back to Home 🏠</button>
 </div>
 
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal-polaroid" id="modalPolaroid">
-    <button class="modal-close" onclick="closeModal()">✖</button>
+    <div class="modal-counter" id="modalCounter"></div>
+    <button class="modal-close" id="modalClose" aria-label="Close">✖</button>
     <div class="modal-photo" id="modalPhoto"></div>
     <div class="modal-caption" id="modalCaption"></div>
     <div class="modal-date" id="modalDate"></div>
     <div class="modal-story" id="modalStory"></div>
     <div class="modal-deco" id="modalDeco"></div>
+    <div class="modal-nav-bar">
+      <button class="modal-nav-btn" id="modalPrev">‹ Prev</button>
+      <button class="modal-nav-btn" id="modalNext">Next ›</button>
+    </div>
   </div>
 </div>
 
+<button class="sound-toggle" id="soundToggle" title="Toggle sound">🔊</button>
+
 <script>
+/* ===== MEMORY DATA ===== */
 const memories = [
   {
     emoji: "🌸", c1: "#ffe5ec", c2: "#ffd6e0",
@@ -667,9 +704,68 @@ Thank you for making my birthday so memorable, Haley. This two second clip is a 
   }
 ];
 
+/* ===== SOUND ENGINE ===== */
+let audioCtx = null;
+let soundEnabled = true;
+
+function ensureAudio() {
+  if (!audioCtx) {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (e) { return; }
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function playTone(freq, duration, type = "sine", volume = 0.12, delay = 0) {
+  if (!soundEnabled) return;
+  ensureAudio();
+  if (!audioCtx) return;
+  try {
+    const start = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(volume, start + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(start);
+    osc.stop(start + duration + 0.05);
+  } catch (e) {}
+}
+
+const sounds = {
+  click:    () => playTone(880, 0.07, "sine", 0.09),
+  open:     () => { playTone(523, 0.12, "sine", 0.11); playTone(784, 0.16, "sine", 0.11, 0.09); },
+  close:    () => { playTone(523, 0.07, "sine", 0.09); playTone(392, 0.11, "sine", 0.09, 0.05); },
+  next:     () => playTone(740, 0.07, "triangle", 0.09),
+  prev:     () => playTone(620, 0.07, "triangle", 0.09),
+  complete: () => {
+    playTone(523, 0.15, "sine", 0.13);
+    playTone(659, 0.15, "sine", 0.13, 0.12);
+    playTone(784, 0.15, "sine", 0.13, 0.24);
+    playTone(1047, 0.4, "sine", 0.13, 0.36);
+  }
+};
+
+/* ===== SOUND TOGGLE ===== */
+const soundToggle = document.getElementById("soundToggle");
+soundToggle.addEventListener("click", () => {
+  soundEnabled = !soundEnabled;
+  soundToggle.textContent = soundEnabled ? "🔊" : "🔇";
+  soundToggle.classList.toggle("muted", !soundEnabled);
+  if (soundEnabled) sounds.click();
+});
+
+/* ===== BUILD GRID ===== */
 const grid = document.getElementById("polaroidGrid");
 let openedCount = 0;
 const openedSet = new Set();
+let currentIdx = -1;
+
 document.getElementById("totalDisplay").textContent = memories.length;
 
 memories.forEach((m, i) => {
@@ -694,7 +790,17 @@ memories.forEach((m, i) => {
   grid.appendChild(card);
 });
 
-function openMemory(idx) {
+/* ===== MODAL LOGIC ===== */
+const modalBackdrop = document.getElementById("modalBackdrop");
+const modalPrev = document.getElementById("modalPrev");
+const modalNext = document.getElementById("modalNext");
+const modalClose = document.getElementById("modalClose");
+
+function showMemory(idx) {
+  if (idx < 0) idx = memories.length - 1;
+  if (idx >= memories.length) idx = 0;
+  currentIdx = idx;
+
   const m = memories[idx];
   const photoEl = document.getElementById("modalPhoto");
   photoEl.style.setProperty("--c1", m.c1);
@@ -725,8 +831,10 @@ function openMemory(idx) {
   document.getElementById("modalDate").textContent = m.date;
   document.getElementById("modalStory").textContent = m.story;
   document.getElementById("modalDeco").textContent = "📸 " + memories.length + " memories. Still counting.";
-  document.getElementById("modalBackdrop").classList.add("show");
-  if (navigator.vibrate) navigator.vibrate(40);
+  document.getElementById("modalCounter").textContent = (idx + 1) + " / " + memories.length;
+
+  modalPrev.disabled = idx === 0;
+  modalNext.disabled = idx === memories.length - 1;
 
   if (!openedSet.has(idx)) {
     openedSet.add(idx);
@@ -736,25 +844,95 @@ function openMemory(idx) {
     document.getElementById("countDisplay").textContent = openedCount;
     document.getElementById("progressFill").style.width = (openedCount / memories.length * 100) + "%";
     document.getElementById("progressMsg").textContent = `${openedCount} / ${memories.length} memories unlocked`;
+
     if (openedCount === memories.length) {
       setTimeout(() => {
         document.getElementById("completeSection").classList.remove("hidden");
-        document.getElementById("completeSection").scrollIntoView({behavior:"smooth", block:"center"});
-      }, 500);
+        sounds.complete();
+      }, 400);
     }
   }
 }
 
-function closeModal() {
-  document.getElementById("modalBackdrop").classList.remove("show");
-  const vid = document.querySelector("#modalPhoto video");
-  if (vid) vid.pause();
+function openMemory(idx) {
+  showMemory(idx);
+  modalBackdrop.classList.add("show");
+  sounds.open();
+  if (navigator.vibrate) navigator.vibrate(40);
 }
 
-document.getElementById("modalBackdrop").addEventListener("click", (e) => {
-  if (e.target.id === "modalBackdrop") closeModal();
+function closeModal() {
+  modalBackdrop.classList.remove("show");
+  const vid = document.querySelector("#modalPhoto video");
+  if (vid) vid.pause();
+  sounds.close();
+}
+
+modalPrev.addEventListener("click", () => {
+  if (currentIdx > 0) {
+    showMemory(currentIdx - 1);
+    sounds.prev();
+    if (navigator.vibrate) navigator.vibrate(20);
+  }
 });
 
+modalNext.addEventListener("click", () => {
+  if (currentIdx < memories.length - 1) {
+    showMemory(currentIdx + 1);
+    sounds.next();
+    if (navigator.vibrate) navigator.vibrate(20);
+  }
+});
+
+modalClose.addEventListener("click", closeModal);
+
+modalBackdrop.addEventListener("click", (e) => {
+  if (e.target === modalBackdrop) closeModal();
+});
+
+/* ===== KEYBOARD NAV ===== */
+document.addEventListener("keydown", (e) => {
+  if (!modalBackdrop.classList.contains("show")) return;
+  if (e.key === "Escape") closeModal();
+  else if (e.key === "ArrowLeft" && currentIdx > 0) {
+    showMemory(currentIdx - 1);
+    sounds.prev();
+  }
+  else if (e.key === "ArrowRight" && currentIdx < memories.length - 1) {
+    showMemory(currentIdx + 1);
+    sounds.next();
+  }
+});
+
+/* ===== SWIPE NAV ===== */
+let swipeStartX = 0;
+let swipeStartY = 0;
+let swipeStartTarget = null;
+
+modalBackdrop.addEventListener("touchstart", (e) => {
+  swipeStartX = e.touches[0].clientX;
+  swipeStartY = e.touches[0].clientY;
+  swipeStartTarget = e.target;
+}, { passive: true });
+
+modalBackdrop.addEventListener("touchend", (e) => {
+  if (swipeStartTarget && swipeStartTarget.closest && swipeStartTarget.closest("button, video, a")) return;
+
+  const dx = e.changedTouches[0].clientX - swipeStartX;
+  const dy = e.changedTouches[0].clientY - swipeStartY;
+
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    if (dx < 0 && currentIdx < memories.length - 1) {
+      showMemory(currentIdx + 1);
+      sounds.next();
+    } else if (dx > 0 && currentIdx > 0) {
+      showMemory(currentIdx - 1);
+      sounds.prev();
+    }
+  }
+}, { passive: true });
+
+/* ===== RESTART ===== */
 document.getElementById("restartBtn").addEventListener("click", () => {
   openedSet.clear();
   openedCount = 0;
@@ -763,24 +941,33 @@ document.getElementById("restartBtn").addEventListener("click", () => {
   document.getElementById("progressMsg").textContent = "0 memories unlocked";
   document.getElementById("completeSection").classList.add("hidden");
   document.querySelectorAll(".polaroid").forEach(p => p.classList.remove("opened"));
-  window.scrollTo({top: 0, behavior: "smooth"});
+  sounds.click();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
+/* ===== BACK BUTTON ===== */
+function goBack() {
+  sounds.click();
+  setTimeout(() => { location.href = "index.html"; }, 120);
+}
+
+/* ===== SNOW ===== */
 for (let i = 0; i < 25; i++) {
   const s = document.createElement("div");
   s.className = "snow";
-  s.textContent = ["❄","❅","❆","•","✦"][Math.floor(Math.random()*5)];
-  s.style.left = Math.random()*100 + "vw";
-  s.style.animationDuration = (Math.random()*8+6) + "s";
-  s.style.animationDelay = Math.random()*5 + "s";
-  s.style.fontSize = (Math.random()*0.7+0.45) + "rem";
+  s.textContent = ["❄","❅","❆","•","✦"][Math.floor(Math.random() * 5)];
+  s.style.left = Math.random() * 100 + "vw";
+  s.style.animationDuration = (Math.random() * 8 + 6) + "s";
+  s.style.animationDelay = Math.random() * 5 + "s";
+  s.style.fontSize = (Math.random() * 0.7 + 0.45) + "rem";
   document.body.appendChild(s);
 }
 
+/* ===== HEART TRAIL ===== */
 document.addEventListener("pointerdown", (e) => {
   const h = document.createElement("div");
   h.className = "heart-trail";
-  h.textContent = ["✨","💫","⭐","🌟","💕","📸"][Math.floor(Math.random()*6)];
+  h.textContent = ["✨","💫","⭐","🌟","💕","📸"][Math.floor(Math.random() * 6)];
   h.style.left = e.clientX + "px";
   h.style.top = e.clientY + "px";
   document.body.appendChild(h);
