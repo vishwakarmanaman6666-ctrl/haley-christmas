@@ -262,7 +262,7 @@
 
 <div class="top-bar">
   <button class="back-btn" onclick="goBack()">⬅ Back</button>
-  <div class="polaroid-count">📸 <span id="countDisplay">0</span>/<span id="totalDisplay">19</span> seen</div>
+  <div class="polaroid-count">📸 <span id="countDisplay">0</span>/<span id="totalDisplay">22</span> seen</div>
 </div>
 
 <div class="section">
@@ -278,7 +278,7 @@
 
 <div class="section hidden" id="completeSection">
   <h2>🎉 All Memories Unlocked!</h2>
-  <p style="font-weight:bold;color:#ff6b9d;margin:10px 0;">You have seen all 19 of our memories. Every single one. 💕</p>
+  <p style="font-weight:bold;color:#ff6b9d;margin:10px 0;">You have seen all <span id="totalComplete">22</span> of our memories. Every single one. 💕</p>
   <p style="font-size:0.9rem;line-height:1.6;">These are not just photos. They are moments. The laughs, the fights, the drama, the inside jokes. Every single one matters. Every single one is us.</p>
   <button class="btn green" id="restartBtn">View Again 🔄</button>
   <button class="btn blue" onclick="goBack()">Back to Home 🏠</button>
@@ -701,6 +701,74 @@ Honestly, it was one of the cutest things ever. A tiny video that made me feel s
 Every time I watch this tiny clip, I remember how thoughtful you are. You never miss a chance to make someone feel special in your own dramatic and goofy way.
 
 Thank you for making my birthday so memorable, Haley. This two second clip is a forever memory. 🎉💕`
+  },
+  /* ===== NEW: CHRISTMAS WISHES ===== */
+  {
+    emoji: "🎄", c1: "#fff0f5", c2: "#ffe4ec",
+    caption: "Haley's Christmas Wish",
+    date: "Christmas Day",
+    image: "haley.jpg",
+    story: `You sent me this photo on Christmas and wished me a Merry Christmas.
+
+Out of everything that happened that day, out of all the messages and all the noise, this one stayed with me.
+
+Christmas is supposed to be about family, about warmth, about the people who matter. And right there, in the middle of your celebration, you stopped and thought of me.
+
+You did not just copy paste a generic wish. You sent me a photo, a little piece of your day, and you made me feel like I was part of your Christmas.
+
+That is what makes you different, Haley. You never just say things. You show them. You send a picture. You share a moment. You make people feel seen.
+
+Getting a Christmas wish from you did not feel like a normal message. It felt like a warm hug from far away. It felt like someone out there, in a different home, in a different city, was thinking of me on the most special day of the year.
+
+I still look at this photo and smile. Not because of the photo itself, but because of what it means.
+
+It means I matter to you. It means on Christmas, I was on your mind.
+
+Thank you for making my Christmas feel special, Haley. You did not have to. But you did. And I am never going to forget it. 🎄💕`
+  },
+  {
+    emoji: "🐶", c1: "#ffe5e5", c2: "#ffcccc",
+    caption: "Darla's Christmas Wish",
+    date: "Christmas Day",
+    image: "darlaa.jpg",
+    story: `Darla wished me a Merry Christmas too.
+
+Look at her. Sitting there with that calm, sweet expression, dressed for the occasion, looking like the most precious little Christmas gift anyone could ask for.
+
+And honestly, it was the cutest Christmas wish I received all day.
+
+It is one thing when a friend wishes you. But when your friend's dog joins in? That is a whole different level of special. That means the wish was not just from Haley. It was from the whole family.
+
+Darla does not understand what Christmas is. She does not know what a wish means. But she sat there, wore whatever was put on her, and let you take a photo to send to me.
+
+That is love. That is a little piece of your home being shared with me on Christmas.
+
+I have received a lot of messages on Christmas over the years. Some from family, some from friends, some from people I do not even talk to anymore. But I am going to remember this one. A wish from a dog. Sent by my best friend. On the most special day of the year.
+
+Darla, you are officially my favorite Christmas elf. 🐶🎄💕`
+  },
+  {
+    emoji: "🐹", c1: "#e8fbe8", c2: "#d4f5d4",
+    caption: "Chubzz's Christmas Wish",
+    date: "Christmas Day",
+    image: "chubzzz.jpg",
+    story: `And then Chubzz wished me a Merry Christmas too.
+
+The tiniest member of the family, the little potato, the one who never judges and always listens. Even Chubzz joined in on the Christmas wish.
+
+Look at him. So small, so fluffy, so completely unaware of how much joy he brings to everyone around him.
+
+You could have just sent me one Christmas message. But you sent me three. One from you. One from Darla. And one from Chubzz. You made sure that everyone in your home wished me on Christmas.
+
+That is not just thoughtful. That is a whole level of love that most people never get to experience.
+
+Chubzz does not know what Christmas is. He does not know what a wish means. He just knows he is being held, being photographed, and probably getting some extra treats afterward.
+
+But for me, that little guinea pig became part of a memory I am going to hold onto forever. Because it was not about the guinea pig. It was about the fact that you thought of me even in the middle of your Christmas, and you made sure your whole family joined in.
+
+Every time I see Chubzz now, I am going to remember this Christmas. The one where a girl and her dog and her guinea pig all wished me Merry Christmas.
+
+You are the best, Haley. And so is your little family. 🐹🎄💕`
   }
 ];
 
@@ -767,6 +835,7 @@ const openedSet = new Set();
 let currentIdx = -1;
 
 document.getElementById("totalDisplay").textContent = memories.length;
+document.getElementById("totalComplete").textContent = memories.length;
 
 memories.forEach((m, i) => {
   const card = document.createElement("div");
