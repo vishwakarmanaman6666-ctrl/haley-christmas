@@ -2261,5 +2261,255 @@ I'm not going anywhere, Haley. And this is only the beginning.
   }, 800);
 })();
 </script>
+ <!-- ===== SOUND ENGINE (Web Audio API — No Files) ===== -->
+<script>
+(function () {
+  let audioCtx = null;
+  let soundEnabled = true;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      } catch (e) { return null; }
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+
+  function tone(freq, dur, type = "sine", vol = 0.1, delay = 0, slideTo = null) {
+    if (!soundEnabled) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const t = ctx.currentTime + delay;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + dur + 0.05);
+    } catch (e) {}
+  }
+
+  function noise(dur, vol = 0.08, delay = 0, filterFreq = 2000) {
+    if (!soundEnabled) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const t = ctx.currentTime + delay;
+      const bufferSize = ctx.sampleRate * dur;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(filterFreq, t);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      source.connect(filter); filter.connect(g); g.connect(ctx.destination);
+      source.start(t); source.stop(t + dur + 0.05);
+    } catch (e) {}
+  }
+
+  /* ===== SOUND LIBRARY ===== */
+  const SOUNDS = {
+    /* UI */
+    click:     () => tone(880, 0.06, "sine", 0.08),
+    pop:       () => tone(660, 0.08, "sine", 0.1, 0, 990),
+    whoosh:    () => noise(0.25, 0.07, 0, 1200),
+    error:     () => { tone(180, 0.12, "sawtooth", 0.1); tone(140, 0.18, "sawtooth", 0.1, 0.1); },
+
+    /* Lock screen */
+    unlock:    () => {
+      [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.18, "sine", 0.11, i * 0.08));
+      noise(0.4, 0.04, 0.2, 3000);
+    },
+    wrong:     () => { tone(200, 0.15, "square", 0.09); tone(150, 0.2, "square", 0.09, 0.1); },
+
+    /* Jumping Jacks */
+    jjTick:    () => tone(1047, 0.06, "square", 0.08),
+    jjComplete:() => {
+      [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, "triangle", 0.12, i * 0.1));
+      noise(0.5, 0.05, 0.3, 2500);
+    },
+    skipYes:   () => { tone(523, 0.15, "sine", 0.11); tone(392, 0.2, "sine", 0.11, 0.12); tone(294, 0.3, "sine", 0.11, 0.28); },
+    skipNo:    () => { tone(659, 0.1, "triangle", 0.11); tone(880, 0.16, "triangle", 0.11, 0.08); },
+
+    /* Santa */
+    santaTaunt:() => { tone(400, 0.1, "sine", 0.1, 0, 250); tone(250, 0.15, "sine", 0.1, 0.08, 400); },
+    santaGun:  () => { noise(0.15, 0.15, 0, 400); noise(0.4, 0.18, 0.25, 300); },
+    santaNext: () => { [1319, 1568, 1760].forEach((f, i) => tone(f, 0.12, "triangle", 0.08, i * 0.06)); },
+
+    /* Scanner */
+    scanStart: () => { tone(600, 0.2, "sine", 0.08); tone(800, 0.2, "sine", 0.08, 0.2); tone(1000, 0.2, "sine", 0.08, 0.4); noise(1.5, 0.03, 0, 4000); },
+    scanDone:  () => { tone(1047, 0.2, "sine", 0.12); tone(1319, 0.3, "sine", 0.12, 0.12); },
+
+    /* Gift */
+    giftShake: () => noise(0.15, 0.08, 0, 1500),
+    giftOpen:  () => { tone(660, 0.1, "sine", 0.12); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, "triangle", 0.12, 0.15 + i * 0.08)); noise(0.5, 0.06, 0.4, 3000); },
+
+    /* NO button / YES */
+    noDodge:   () => tone(700, 0.08, "sine", 0.09, 0, 400),
+    yesYay:    () => { [523, 659, 784].forEach((f, i) => tone(f, 0.2, "sine", 0.11, i * 0.1)); },
+
+    /* Compliment */
+    compFail:  () => { tone(200, 0.1, "sawtooth", 0.08); tone(150, 0.15, "sawtooth", 0.08, 0.08); },
+    compSweet: () => { [784, 988, 1319].forEach((f, i) => tone(f, 0.18, "sine", 0.1, i * 0.08)); },
+
+    /* Do NOT Press */
+    dangerSiren: () => { for (let i = 0; i < 4; i++) { tone(800, 0.15, "square", 0.08, i * 0.15); tone(600, 0.15, "square", 0.08, i * 0.15 + 0.075); } },
+    dangerPop: () => tone(440 + Math.random() * 400, 0.08, "sine", 0.09),
+
+    /* Scratch */
+    scratchTick: () => noise(0.06, 0.05, 0, 3000),
+    scratchReveal: () => { [659, 784, 1047].forEach((f, i) => tone(f, 0.2, "sine", 0.11, i * 0.1)); },
+
+    /* Envelopes */
+    envOpen:   () => noise(0.35, 0.08, 0, 1800),
+    envAll:    () => { [392, 523, 659, 784].forEach((f, i) => tone(f, 0.25, "sine", 0.1, i * 0.1)); },
+
+    /* Wheel */
+    wheelTick: () => tone(1200, 0.03, "square", 0.05),
+    wheelWin:  () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.18, "triangle", 0.12, i * 0.07)); noise(0.5, 0.07, 0.4, 3500); },
+    cashRegister: () => { tone(1319, 0.08, "square", 0.1); tone(1760, 0.08, "square", 0.1, 0.06); noise(0.2, 0.08, 0.1, 2500); },
+
+    /* Trap */
+    trapBeep:  () => tone(880, 0.1, "square", 0.12),
+    trapBoom:  () => { noise(0.8, 0.25, 0, 200); noise(0.6, 0.18, 0.1, 600); tone(60, 1.2, "sawtooth", 0.15); },
+    trapPop:   () => tone(600 + Math.random() * 600, 0.07, "sine", 0.09),
+
+    /* Certificate */
+    certFanfare: () => {
+      [523, 659, 784, 1047, 1047].forEach((f, i) => tone(f, 0.18, "triangle", 0.12, i * 0.13));
+      tone(1319, 0.5, "triangle", 0.13, 0.75);
+    },
+    cameraClick: () => { noise(0.04, 0.15, 0, 5000); noise(0.06, 0.15, 0.05, 3000); },
+
+    /* Delivery */
+    boxOpen:   () => { noise(0.3, 0.12, 0, 1500); noise(0.2, 0.15, 0.2, 400); },
+    accept:    () => { [523, 659, 784].forEach((f, i) => tone(f, 0.2, "sine", 0.11, i * 0.1)); },
+
+    /* Tic Tac Toe */
+    tttX:      () => tone(880, 0.08, "sine", 0.12),
+    tttO:      () => tone(660, 0.08, "sine", 0.12),
+    tttWin:    () => { [659, 784, 1047].forEach((f, i) => tone(f, 0.15, "sine", 0.11, i * 0.08)); },
+    tttCheat:  () => { for (let i = 0; i < 3; i++) { tone(1000, 0.1, "square", 0.09, i * 0.12); tone(1400, 0.1, "square", 0.09, i * 0.12 + 0.06); } },
+
+    /* Break */
+    waterDrop: () => { tone(880, 0.15, "sine", 0.1, 0, 440); noise(0.3, 0.04, 0.1, 3000); },
+
+    /* Nuisance */
+    bubblePop: (pitch = 1) => tone(600 * pitch, 0.08, "sine", 0.1, 0, 900 * pitch),
+    confetti:  () => { noise(0.3, 0.12, 0, 3000); [659, 784, 1047].forEach((f, i) => tone(f, 0.15, "sine", 0.1, i * 0.06)); },
+    rumble:    () => noise(0.5, 0.15, 0, 150),
+
+    /* Exam */
+    examCorrect: () => tone(1319, 0.15, "sine", 0.13),
+    examWrong:   () => tone(400, 0.15, "sine", 0.11, 0, 250),
+    examPass:    () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, "triangle", 0.12, i * 0.1)); },
+    examFail:    () => { [392, 349, 294, 196].forEach((f, i) => tone(f, 0.3, "sawtooth", 0.1, i * 0.22)); },
+
+    /* Vault */
+    vaultLocked: () => { noise(0.15, 0.12, 0, 400); tone(150, 0.15, "square", 0.1, 0.05); },
+    vaultUnlock: () => {
+      [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.25, "triangle", 0.13, i * 0.12));
+      noise(0.7, 0.08, 0.6, 4000);
+    },
+
+    /* Achievement */
+    achUnlock: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.14, "sine", 0.12, i * 0.09)); noise(0.3, 0.04, 0.3, 4000); }
+  };
+
+  /* Public function */
+  window.playSound = function (name, arg) {
+    if (!soundEnabled) return;
+    if (SOUNDS[name]) SOUNDS[name](arg);
+  };
+
+  window.toggleSound = function () {
+    soundEnabled = !soundEnabled;
+    return soundEnabled;
+  };
+  window.isSoundEnabled = () => soundEnabled;
+
+  /* ===== AUTO-HOOK INTO EXISTING BUTTONS ===== */
+  function hook() {
+    const bind = (id, soundName) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("click", () => window.playSound(soundName));
+    };
+    // Lock screen
+    bind("lockBtn", "unlock"); // wrong case handled separately in existing code; this is fallback
+    // JJ
+    bind("jjStartBtn", "jjTick");
+    bind("jjNextBtn", "jjTick");
+    bind("jjDoneBtn", "jjComplete");
+    bind("skipJumpBtn", "pop");
+    bind("skipYesBtn", "skipYes");
+    bind("skipNoBtn", "skipNo");
+    // Santa
+    bind("prevBtn", "santaTaunt");
+    bind("exitBtn", "santaGun");
+    bind("nextBtn", "santaNext");
+    // Gift
+    bind("giftBox", "giftShake");
+    // YES
+    bind("yesBtn", "yesYay");
+    // Compliment
+    bind("compBtn", "compSweet");
+    // Danger
+    bind("dangerBtn", "dangerSiren");
+    // Envelopes
+    document.querySelectorAll(".envelope").forEach(env => {
+      env.addEventListener("click", () => window.playSound("envOpen"));
+    });
+    // Wheel
+    bind("spinBtn", "wheelTick");
+    // Trap
+    bind("trapBtn", "trapBeep");
+    // Certificate
+    bind("certNextBtn", "cameraClick");
+    // Delivery
+    bind("openParcelBtn", "boxOpen");
+    bind("acceptDeliveryBtn", "accept");
+    // Break
+    bind("breakNextBtn", "waterDrop");
+    // Nuisance
+    bind("tapCounterBtn", "bubblePop");
+    bind("fakeErrorBtn", "error");
+    bind("confettiBtn", "confetti");
+    bind("shakeBtn", "rumble");
+    bind("nuisanceNextBtn", "click");
+    // WhatsApp
+    bind("waBtn", "whoosh");
+    // Tic Tac Toe cells
+    document.querySelectorAll(".ttt-cell").forEach(c => {
+      c.addEventListener("click", () => {
+        if (c.classList.contains("x")) window.playSound("tttX");
+        else if (c.classList.contains("o")) window.playSound("tttO");
+      });
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", hook);
+  } else {
+    hook();
+  }
+
+  /* ===== OVERRIDE EXISTING ACHIEVEMENT SOUND ===== */
+  // Achievement notification pe playSound("achUnlock") — agar tumhare existing code me playAchSound hai to wo already hai.
+  // Extra safety: monitor achBigNotif show hote hi sound baje (agar pehle se nahi baj rahi)
+})();
+</script>
 </body>
 </html>
