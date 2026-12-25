@@ -9,14 +9,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { min-height:100%; overflow-x:hidden; touch-action:manipulation; }
+  
+  /* FIXED NATURAL MOBILE SCROLL */
+  html, body {
+    min-height: 100%;
+    overflow-x: hidden;
+    touch-action: manipulation;
+    -webkit-overflow-scrolling: touch;
+  }
   body {
     font-family:'Quicksand', 'Segoe UI', 'Poppins', sans-serif;
     background:linear-gradient(180deg,#fff5e6 0%,#fde2e4 50%,#ffe5ec 100%);
     color:#4a3f55; text-align:center; padding:18px 12px 80px;
-    position:relative; overflow-y:auto;
-    overscroll-behavior-y: contain;
+    position:relative;
+    overflow-y:auto;
   }
+
   .snow {
     position:fixed; top:-10px; color:#fff; pointer-events:none;
     font-size:1rem; opacity:.85; animation:fall linear infinite; z-index:1;
@@ -132,12 +140,13 @@
     z-index:5;
   }
 
-  /* MODAL FIX: No overlap */
   .modal-backdrop {
     position:fixed; inset:0; z-index:2000;
     background:rgba(0,0,0,0.88);
     display:none; align-items:center; justify-content:center;
     padding:20px; backdrop-filter:blur(4px);
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
     animation:fadeIn .3s;
   }
   .modal-backdrop.show { display:flex; }
@@ -150,7 +159,7 @@
     transform:rotate(-1.5deg);
     position:relative;
     animation:polaroidIn .5s;
-    max-height:90vh; overflow-y:auto;
+    max-height:88vh; overflow-y:auto;
   }
   @keyframes polaroidIn {
     from { transform:rotate(-15deg) scale(0.7); opacity:0; }
@@ -200,8 +209,6 @@
     z-index:10;
   }
   .modal-polaroid .modal-close:active { transform:translateY(2px); box-shadow:0 1px 0 rgba(255,77,109,0.4); }
-  
-  /* FIXED: Relative instead of absolute so it never overlaps paragraph */
   .modal-polaroid .modal-deco {
     position:relative;
     margin-top:12px;
@@ -211,7 +218,6 @@
     color:#ff6b9d;
     font-weight:700;
   }
-
   .progress-bar {
     height:16px; background:#ffe5ec; border-radius:20px;
     border:2px solid #ffb6c1; overflow:hidden; margin:10px 0;
@@ -265,21 +271,19 @@ const memories = [
   {
     emoji: "🌸", c1: "#ffe5ec", c2: "#ffd6e0",
     caption: "Flowers from Grandparents' Home",
-    date: "A Memory That Stays",
+    date: "Papa's Birthday",
     image: "flowers.jpg",
-    story: `You sent me this photo when you were at your grandparents' house.
+    story: `You sent me this photo of flowers when you were at your grandparents' house, and you told me they were for me.
 
-I looked at it for a long time. Not just the flowers, but what they meant.
+It was a special day too, because it was your Papa's birthday.
 
-Warm orange roses. Deep red lilies. Little yellow blooms scattered in between. The kind of flowers that do not try to be perfect. They just feel real.
+These warm orange roses, deep red lilies, and little yellow blooms sitting on the table look so bright and warm. They look like the kind of flowers that carry a lot of love in a room.
 
-And that is exactly what grandparents' homes feel like. A place where time slows down. Where you are not a drama queen, not the funny one, not the strong one. Just their grandchild.
+And the fact that in the middle of celebrating your Papa's birthday with your family, you looked at these flowers, took a photo, and told me they were for me means so much.
 
-When you shared this with me, I felt like you let me into a moment. A quiet one. A warm one.
+I felt like you let me into a quiet, warm piece of your day. Even from far away, it felt like I was part of that celebration in some small way.
 
-I do not know how long these flowers will last. But the memory will stay, because it is yours, and you shared it with me.
-
-Thank you for showing me your world, Haley. Even the small pieces. Especially the small pieces. Those are the ones that matter the most. 💕`
+Thank you for sharing this moment and these flowers with me, Haley. And a very happy birthday to your Papa. 💕`
   },
   {
     emoji: "🍪", c1: "#fff5e6", c2: "#ffe5ec",
@@ -420,26 +424,24 @@ Now I am always going to wonder how it actually tasted. I hope it was as good as
     image: "darla.jpg",
     story: `Darla was not feeling well, and honestly, I was really worried about her too.
 
-When someone who is always so full of energy and tail wags suddenly gets quiet, you feel it immediately. The whole house feels a little too still. You just want them to be okay.
+She had gone to the doctor the day before, and your dad had given her something to eat because she was sick.
 
-Then you sent me this photo.
+Then you sent me this photo of her resting on the bed in her cute little pink shirt.
 
-There she is, lying on the bed in that little white shirt. Even though she was not feeling her best, look how cute she still looked. Those big ears, that calm expression, and a tiny white T-shirt wrapped around her.
+Even though she was unwell and I was genuinely concerned about her, look how adorable she looked lying there. Those big ears and that calm expression made her look so precious.
 
-It made me smile in the middle of worrying about her.
+It made me smile a little in the middle of worrying about her. It is funny how pets do that. Even when they are sick, they find a way to look cute and make us feel lighter.
 
-It is funny how pets do that. Even when they are not well, they find a way to look cute and make us feel a little lighter. Seeing her resting there in her little shirt gave me some comfort.
+Seeing her resting there gave me some comfort, and I just wanted her to get better soon.
 
-I am so glad she is better now. And I am so glad you sent me this. It reminds me of how much we both care about her.
-
-She is not just a dog, she is family. And she looked adorable even on a rough day. 🐶💕`
+I am so glad she is doing better now. You and your family take such good care of her. She is not just a dog, she is family. 🐶💕`
   },
   {
     emoji: "🎸", c1: "#fff5e6", c2: "#ffe0b2",
     caption: "The Wolf Guitar",
-    date: "A Random Share",
+    date: "Mom's Guitar",
     image: "guitar.jpg",
-    story: `You sent me this photo of a guitar.
+    story: `You sent me this photo of a guitar, and it was probably your mom's guitar.
 
 Just sitting there on a newspaper print bedsheet, wood finish shining, with those black wolf stickers on the body and that fancy floral pattern on the pickguard.
 
@@ -447,13 +449,13 @@ Honestly, it looks really cool. It has that calm, indie, slightly mysterious vib
 
 I always love it when you send me random things like this. It does not need a big story behind it. You saw it, it looked nice, and you wanted me to see it too.
 
-Sometimes I wonder what kind of songs would be played on this guitar. Something slow? Something dramatic? Or maybe just random noise while figuring out the strings?
+Knowing it belongs to your mom makes it even more special. It feels like a little piece of your home and your family history.
 
-Knowing you, it would definitely be something with a lot of feeling and a little bit of extra drama.
+Sometimes I wonder what kind of songs have been played on this guitar over the years. Something slow and sweet, or something full of energy. Knowing you, it probably sounds like a mix of calm and drama at the same time.
 
 Every time I look at this photo, it reminds me of how we share even the smallest pieces of our day with each other. And somehow, a simple guitar photo becomes a whole memory.
 
-Keep sending me random things like this. I love seeing the world through your eyes. 🎸✨`
+Keep sending me random things like this, Haley. I love seeing the world through your eyes. 🎸✨`
   },
   {
     emoji: "🧸", c1: "#fff5e6", c2: "#ffe0b2",
@@ -480,7 +482,7 @@ Thank you for seeing us in the smallest things, Haley. We really are like this. 
     emoji: "💝", c1: "#ffe4ec", c2: "#ffd6e0",
     caption: "The Matching Bracelets",
     date: "Handmade With Love",
-    image: "spiderman.jpg",
+    image: "bracelet.jpg",
     story: `You made these matching bracelets for both of us.
 
 One with black beads and one with white beads, and both of them have those little orange accents running through them. Sitting right inside that red heart with the black spiderweb pattern, they look like a proper piece of art.
