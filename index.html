@@ -637,6 +637,37 @@
     min-height:48px; font-weight:bold; color:#ff6b9d;
     margin:10px 0; font-size:1rem; line-height:1.4;
   }
+ /* ===== SKIP CONFIRMATION MODAL ===== */
+.skip-modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+  display: none; align-items: center; justify-content: center;
+  z-index: 9999; padding: 20px; backdrop-filter: blur(4px);
+}
+.skip-modal-backdrop.show { display: flex; }
+.skip-modal {
+  background: #fff; border-radius: 24px; padding: 26px 20px;
+  max-width: 340px; width: 100%; text-align: center;
+  border: 4px solid #ffd6e0; box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+  font-family: 'Quicksand', sans-serif; animation: skipPop 0.3s ease;
+}
+@keyframes skipPop { from{transform:scale(0.7);opacity:0} to{transform:scale(1);opacity:1} }
+.skip-modal-emoji { font-size: 3.5rem; margin-bottom: 8px; }
+.skip-modal h3 { font-size: 1.3rem; color: #ff6b9d; margin-bottom: 10px; }
+.skip-modal p { font-size: 0.9rem; color: #5a4a6a; line-height: 1.5; margin-bottom: 8px; }
+.skip-modal-sub { font-size: 0.8rem !important; color: #8a7a9a !important; font-style: italic; }
+.skip-modal-buttons { display: flex; gap: 10px; margin-top: 16px; }
+.skip-yes-btn, .skip-no-btn {
+  flex: 1; padding: 12px 8px; border-radius: 24px; border: 3px solid #fff;
+  font-family: inherit; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+}
+.skip-yes-btn { background: linear-gradient(135deg,#c9c9d4,#8e8e9e); color: #fff; box-shadow: 0 4px 0 rgba(142,142,158,0.5); }
+.skip-no-btn { background: linear-gradient(135deg,#ff9ec4,#ff6b9d); color: #fff; box-shadow: 0 4px 0 rgba(255,107,157,0.4); }
+.jj-skip-btn {
+  background: linear-gradient(135deg,#e2d9e8,#c7b8d4); color: #4a3f55;
+  border: 3px solid #fff; border-radius: 30px; padding: 10px 20px;
+  font-family: inherit; font-weight: 700; font-size: 0.85rem;
+  cursor: pointer; margin-top: 10px; box-shadow: 0 4px 0 rgba(199,184,212,0.6);
+}
 </style>
 </head>
 <body>
@@ -761,6 +792,7 @@
   </div>
 
   <div class="jj-msg" id="jjMsg">Press start when you're ready! 💪</div>
+ <button class="jj-skip-btn" id="skipJumpBtn">Skip Challenge 😅</button>
 
   <button class="btn green" id="jjStartBtn">Start 10 Jumping Jacks 🏃</button>
   <button class="btn yellow hidden" id="jjNextBtn">Next 10 ➡</button>
@@ -2312,7 +2344,44 @@ document.getElementById("jjNoBtn").addEventListener("click", () => {
     line-height: 1;
     margin-top: 2px;
   }
+ /* ===== SKIP CONFIRMATION LOGIC ===== */
+const skipModal = document.getElementById("skipModal");
+const skipYesBtn = document.getElementById("skipYesBtn");
+const skipNoBtn = document.getElementById("skipNoBtn");
+const skipJumpBtn = document.getElementById("skipJumpBtn");
+
+if (skipJumpBtn) {
+  skipJumpBtn.addEventListener("click", () => {
+    skipModal.classList.add("show");
+  });
+}
+skipNoBtn.addEventListener("click", () => {
+  skipModal.classList.remove("show");
+});
+skipModal.addEventListener("click", (e) => {
+  if (e.target === skipModal) skipModal.classList.remove("show");
+});
+
+skipYesBtn.addEventListener("click", () => {
+  skipModal.classList.remove("show");
+  // ⚠️ Neeche wali line apne page ke "Did you skip jumping jacks?" ke YES button se jodni hai
+  const existingYes = document.querySelector("#skipYes, [data-skip='yes']"); 
+  if (existingYes) existingYes.click();
+});
 </style>
 
+ <!-- SKIP CONFIRMATION MODAL -->
+<div class="skip-modal-backdrop" id="skipModal">
+  <div class="skip-modal">
+    <div class="skip-modal-emoji">🥺💔</div>
+    <h3>Are you really sure?</h3>
+    <p>You're really going to skip the jumping jacks? I believed in you... 😢</p>
+    <p class="skip-modal-sub">I made this challenge just for you 💕</p>
+    <div class="skip-modal-buttons">
+      <button class="skip-yes-btn" id="skipYesBtn">Yes, skip 😔</button>
+      <button class="skip-no-btn" id="skipNoBtn">No, I'll do it 💪</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
