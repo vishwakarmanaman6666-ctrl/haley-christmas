@@ -2308,11 +2308,26 @@ document.getElementById("jjNoBtn").addEventListener("click", () => {
   }, 1200);
 });
 </script>
- <!-- Jigsaw Puzzle Floating Button (Bottom Right Corner) -->
+ <!-- SKIP CONFIRMATION MODAL -->
+<div class="skip-modal-backdrop" id="skipModal">
+  <div class="skip-modal">
+    <div class="skip-modal-emoji">🥺💔</div>
+    <h3>Are you really sure?</h3>
+    <p>You're really going to skip the jumping jacks? I believed in you... 😢</p>
+    <p class="skip-modal-sub">I made this challenge just for you 💕</p>
+    <div class="skip-modal-buttons">
+      <button class="skip-yes-btn" id="skipYesBtn">Yes, skip 😔</button>
+      <button class="skip-no-btn" id="skipNoBtn">No, I'll do it 💪</button>
+    </div>
+  </div>
+</div>
+
+<!-- Jigsaw Puzzle Floating Button (Bottom Right Corner) -->
 <a href="puzzle.html" class="floating-puzzle-btn" title="Jigsaw Puzzle">
   🧩
   <span>Puzzle</span>
 </a>
+
 <style>
   .floating-puzzle-btn {
     position: fixed;
@@ -2344,44 +2359,54 @@ document.getElementById("jjNoBtn").addEventListener("click", () => {
     line-height: 1;
     margin-top: 2px;
   }
- /* ===== SKIP CONFIRMATION LOGIC ===== */
-const skipModal = document.getElementById("skipModal");
-const skipYesBtn = document.getElementById("skipYesBtn");
-const skipNoBtn = document.getElementById("skipNoBtn");
-const skipJumpBtn = document.getElementById("skipJumpBtn");
-
-if (skipJumpBtn) {
-  skipJumpBtn.addEventListener("click", () => {
-    skipModal.classList.add("show");
-  });
-}
-skipNoBtn.addEventListener("click", () => {
-  skipModal.classList.remove("show");
-});
-skipModal.addEventListener("click", (e) => {
-  if (e.target === skipModal) skipModal.classList.remove("show");
-});
-
-skipYesBtn.addEventListener("click", () => {
-  skipModal.classList.remove("show");
-  // ⚠️ Neeche wali line apne page ke "Did you skip jumping jacks?" ke YES button se jodni hai
-  const existingYes = document.querySelector("#skipYes, [data-skip='yes']"); 
-  if (existingYes) existingYes.click();
-});
 </style>
 
- <!-- SKIP CONFIRMATION MODAL -->
-<div class="skip-modal-backdrop" id="skipModal">
-  <div class="skip-modal">
-    <div class="skip-modal-emoji">🥺💔</div>
-    <h3>Are you really sure?</h3>
-    <p>You're really going to skip the jumping jacks? I believed in you... 😢</p>
-    <p class="skip-modal-sub">I made this challenge just for you 💕</p>
-    <div class="skip-modal-buttons">
-      <button class="skip-yes-btn" id="skipYesBtn">Yes, skip 😔</button>
-      <button class="skip-no-btn" id="skipNoBtn">No, I'll do it 💪</button>
-    </div>
-  </div>
-</div>
+<script>
+  /* ===== SKIP CONFIRMATION LOGIC ===== */
+  document.addEventListener("DOMContentLoaded", function () {
+    const skipModal = document.getElementById("skipModal");
+    const skipYesBtn = document.getElementById("skipYesBtn");
+    const skipNoBtn = document.getElementById("skipNoBtn");
+    const skipJumpBtn = document.getElementById("skipJumpBtn");
+
+    if (skipJumpBtn && skipModal) {
+      skipJumpBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        skipModal.classList.add("show");
+      });
+    }
+
+    if (skipNoBtn && skipModal) {
+      skipNoBtn.addEventListener("click", function () {
+        skipModal.classList.remove("show");
+      });
+    }
+
+    if (skipModal) {
+      skipModal.addEventListener("click", function (e) {
+        if (e.target === skipModal) skipModal.classList.remove("show");
+      });
+    }
+
+    if (skipYesBtn && skipModal) {
+      skipYesBtn.addEventListener("click", function () {
+        skipModal.classList.remove("show");
+
+        // Jumping Jacks section hide karo
+        const s0 = document.getElementById("s0");
+        if (s0) s0.classList.add("hidden");
+
+        // Truth check section (agar khula ho) hide karo
+        const s0q = document.getElementById("s0q");
+        if (s0q) s0q.classList.add("hidden");
+
+        // Direct Gangster Santa (s1) pe le jao
+        if (typeof showSection === "function") {
+          showSection("s1");
+        }
+      });
+    }
+  });
+</script>
 </body>
 </html>
