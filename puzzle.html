@@ -16,28 +16,47 @@
     color:#4a3f55; text-align:center; padding:18px 12px 90px;
     min-height:100vh; min-height:100dvh; position:relative;
   }
-  .snow { position:fixed; top:-10px; color:#fff; pointer-events:none; font-size:1rem; opacity:.85; animation:fall linear infinite; z-index:1; text-shadow:0 0 6px rgba(255,255,255,0.8); }
+  .snow {
+    position:fixed; top:-10px; color:#fff; pointer-events:none;
+    font-size:1rem; opacity:.85; animation:fall linear infinite; z-index:1;
+    text-shadow:0 0 6px rgba(255,255,255,0.8);
+  }
   @keyframes fall { to { transform:translateY(110vh) rotate(360deg); } }
-  .top-bar { max-width:480px; margin:0 auto 10px; display:flex; justify-content:space-between; align-items:center; gap:10px; position:relative; z-index:2; }
-  .back-btn { background:linear-gradient(135deg,#ff9ec4,#ff6b9d); color:#fff; border:3px solid #fff; border-radius:30px; padding:8px 16px; font-family:inherit; font-weight:bold; font-size:0.88rem; cursor:pointer; box-shadow:0 4px 0 rgba(255,107,157,0.4); }
+
+  .top-bar {
+    max-width:480px; margin:0 auto 10px; display:flex;
+    justify-content:space-between; align-items:center; gap:10px;
+    position:relative; z-index:2;
+  }
+  .back-btn {
+    background:linear-gradient(135deg,#ff9ec4,#ff6b9d); color:#fff;
+    border:3px solid #fff; border-radius:30px; padding:8px 16px;
+    font-family:inherit; font-weight:bold; font-size:0.88rem;
+    cursor:pointer; box-shadow:0 4px 0 rgba(255,107,157,0.4);
+  }
   .back-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(255,107,157,0.4); }
-  .badge { background:#fff; border:2px solid #ffb6c1; border-radius:30px; padding:8px 14px; font-weight:bold; font-size:0.85rem; color:#ff6b9d; box-shadow:0 3px 10px rgba(255,107,157,0.2); }
+  .badge {
+    background:#fff; border:2px solid #ffb6c1; border-radius:30px;
+    padding:8px 14px; font-weight:bold; font-size:0.85rem; color:#ff6b9d;
+    box-shadow:0 3px 10px rgba(255,107,157,0.2);
+  }
+
   .section {
-    position:relative; z-index:2; background:rgba(255,255,255,0.9);
+    position:relative; z-index:2; background:rgba(255,255,255,0.92);
     border:3px solid #ffd6e0; border-radius:26px;
-    padding:20px 16px; margin:16px auto; max-width:480px;
+    padding:18px 14px; margin:14px auto; max-width:480px;
     box-shadow:0 10px 30px rgba(255,182,193,0.35), 0 0 0 6px rgba(255,255,255,0.4);
   }
-  h2 { font-size:1.35rem; margin-bottom:8px; color:#ff6b9d; text-shadow:1px 1px 0 #fff; }
+  h2 { font-size:1.3rem; margin-bottom:8px; color:#ff6b9d; text-shadow:1px 1px 0 #fff; }
   p { font-size:0.94rem; line-height:1.5; color:#5a4a6a; }
   .hidden { display:none !important; }
   .fade-in { animation:fadeIn .4s ease; }
   @keyframes fadeIn { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)} }
 
-  /* Step 1: Photo Cards */
+  /* Step 1: Photo choose */
   .photo-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px; }
   .photo-card {
-    background:#fff; padding:8px 8px 28px 8px; border-radius:4px;
+    background:#fff; padding:8px 8px 30px 8px; border-radius:4px;
     box-shadow:0 6px 16px rgba(0,0,0,0.18);
     cursor:pointer; position:relative; transform:rotate(var(--rot, 0deg));
     transition:transform .25s, box-shadow .25s;
@@ -54,13 +73,13 @@
   }
   .photo-card .thumb img { width:100%; height:100%; object-fit:cover; display:block; }
   .photo-card .label {
-    position:absolute; bottom:6px; left:0; right:0;
-    font-family:'Caveat', cursive; font-size:1rem; font-weight:700; color:#4a3f55;
+    position:absolute; bottom:7px; left:0; right:0;
+    font-family:'Caveat', cursive; font-size:1.05rem; font-weight:700; color:#4a3f55;
   }
 
-  /* Step 2: Level Cards */
+  /* Step 2: Level choose */
   .selected-preview {
-    width:110px; height:110px; margin:6px auto 14px;
+    width:112px; height:112px; margin:6px auto 14px;
     border-radius:12px; overflow:hidden; border:4px solid #fff;
     box-shadow:0 6px 16px rgba(0,0,0,0.18);
     background:#ffe5ec; display:flex; align-items:center; justify-content:center;
@@ -75,29 +94,92 @@
     transition:transform .1s, box-shadow .1s;
   }
   .level-btn:active { transform:translateY(3px); }
-  .level-btn.easy { background:linear-gradient(135deg,#b8e994,#7ed6a5); color:#2d5a3d; box-shadow:0 5px 0 rgba(126,214,165,0.55); }
-  .level-btn.medium { background:linear-gradient(135deg,#ffe29a,#ffc94d); color:#5c4200; box-shadow:0 5px 0 rgba(255,201,77,0.55); }
-  .level-btn.hard { background:linear-gradient(135deg,#ff9ec4,#ff6b9d); color:#fff; box-shadow:0 5px 0 rgba(255,107,157,0.55); }
-  .level-btn .lvl-sub { font-size:0.75rem; font-weight:600; opacity:0.85; }
+
+  /* DARK GREEN for Easy */
+  .level-btn.easy {
+    background:linear-gradient(135deg,#1b5e20,#2e7d32);
+    color:#fff; box-shadow:0 5px 0 rgba(20,60,25,0.65);
+  }
+  .level-btn.medium {
+    background:linear-gradient(135deg,#ffe29a,#ffc94d);
+    color:#5c4200; box-shadow:0 5px 0 rgba(255,201,77,0.55);
+  }
+  .level-btn.hard {
+    background:linear-gradient(135deg,#ff9ec4,#ff6b9d);
+    color:#fff; box-shadow:0 5px 0 rgba(255,107,157,0.55);
+  }
+  .level-btn .lvl-sub { font-size:0.75rem; font-weight:600; opacity:0.9; }
 
   /* Step 3: Game */
-  .game-top-info { display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
-  .stat-pill { background:#fff0f5; border:2px solid #ffd6e0; border-radius:20px; padding:5px 12px; font-size:0.8rem; font-weight:700; color:#ff6b9d; }
-  .canvas-wrap { position:relative; display:flex; justify-content:center; margin:8px auto; }
-  #puzzleCanvas {
-    display:block; border-radius:16px; touch-action:none; cursor:grab;
-    background:#fff8fa; box-shadow:0 8px 24px rgba(255,107,157,0.22);
+  .game-top-info {
+    display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;
   }
-  #puzzleCanvas.dragging { cursor:grabbing; }
+  .stat-pill {
+    background:#fff0f5; border:2px solid #ffd6e0; border-radius:20px;
+    padding:5px 12px; font-size:0.8rem; font-weight:700; color:#ff6b9d;
+  }
+
+  .board-outer {
+    position:relative; margin:0 auto; touch-action:none;
+  }
+  .board-bg-canvas {
+    position:absolute; left:0; top:0; pointer-events:none; z-index:1;
+    border-radius:8px;
+  }
+  .board-pieces-layer {
+    position:absolute; left:0; top:0; z-index:2; overflow:visible;
+  }
+  .board-slot-highlight {
+    position:absolute; border:3px dashed #ff6b9d; border-radius:8px;
+    background:rgba(255,107,157,0.12); pointer-events:none; z-index:3;
+    display:none;
+  }
+
+  .tray-title {
+    font-size:0.8rem; font-weight:700; color:#8a7a9a;
+    margin:12px 0 6px; text-transform:uppercase; letter-spacing:0.6px;
+  }
+  .tray-wrap {
+    background:rgba(255,240,245,0.75);
+    border:2px dashed #ffb6c1; border-radius:16px;
+    padding:8px 6px; max-height:185px; overflow-y:auto;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  .tray-pieces {
+    display:flex; flex-wrap:wrap; justify-content:center; align-items:center;
+    gap:2px;
+  }
+
+  .piece-el {
+    display:block; cursor:grab; touch-action:none;
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .piece-el:active { cursor:grabbing; }
+  .piece-el.selected {
+    filter:drop-shadow(0 0 8px #ff6b9d);
+    transform:scale(1.12) !important;
+    z-index:10;
+  }
+  .piece-dragging {
+    position:fixed !important; pointer-events:none !important;
+    z-index:9999; transform:scale(1.08) rotate(0deg) !important;
+    filter:drop-shadow(0 10px 16px rgba(0,0,0,0.35));
+  }
+
   .win-overlay {
     position:absolute; inset:0; border-radius:16px;
-    background:rgba(255,240,245,0.94);
+    background:rgba(255,240,245,0.95);
     display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding:16px; text-align:center; z-index:5; animation:fadeIn .4s;
+    padding:16px; text-align:center; z-index:20; animation:fadeIn .4s;
+    border:3px solid #ffb6c1;
   }
   .win-overlay h3 { font-size:1.35rem; color:#ff6b9d; margin-bottom:6px; }
   .win-overlay p { font-size:0.85rem; color:#5a4a6a; margin-bottom:12px; }
-  .controls { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:12px; }
+
+  .controls {
+    display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:12px;
+  }
   .ctrl-btn {
     padding:9px 16px; border-radius:24px; border:3px solid #fff;
     background:linear-gradient(135deg,#ff9ec4,#ff6b9d); color:#fff;
@@ -106,9 +188,20 @@
     transition:transform .1s, box-shadow .1s;
   }
   .ctrl-btn:active { transform:translateY(3px); box-shadow:0 1px 0 rgba(255,107,157,0.4); }
-  .ctrl-btn.blue { background:linear-gradient(135deg,#a8d8ff,#6bb8ff); color:#1f3d5c; box-shadow:0 4px 0 rgba(107,184,255,0.5); }
-  .ctrl-btn.green { background:linear-gradient(135deg,#b8e994,#7ed6a5); color:#2d5a3d; box-shadow:0 4px 0 rgba(126,214,165,0.5); }
-  .ctrl-btn.gray { background:linear-gradient(135deg,#e2d9e8,#c7b8d4); color:#4a3f55; box-shadow:0 4px 0 rgba(199,184,212,0.6); }
+  .ctrl-btn.blue {
+    background:linear-gradient(135deg,#a8d8ff,#6bb8ff); color:#1f3d5c;
+    box-shadow:0 4px 0 rgba(107,184,255,0.5);
+  }
+
+  /* DARK GREEN */
+  .ctrl-btn.green {
+    background:linear-gradient(135deg,#1b5e20,#2e7d32); color:#fff;
+    box-shadow:0 4px 0 rgba(20,60,25,0.65);
+  }
+  .ctrl-btn.gray {
+    background:linear-gradient(135deg,#e2d9e8,#c7b8d4); color:#4a3f55;
+    box-shadow:0 4px 0 rgba(199,184,212,0.6);
+  }
 
   .sound-toggle {
     position:fixed; bottom:18px; right:18px; width:50px; height:50px;
@@ -127,14 +220,14 @@
   <div class="badge" id="topBadge">🧩 Jigsaw Puzzle</div>
 </div>
 
-<!-- STEP 1: PHOTO CHOOSE -->
+<!-- STEP 1 -->
 <div class="section fade-in" id="stepPhoto">
   <h2>🧩 Memory Jigsaw Puzzle</h2>
   <p>Step 1: Choose a photo to solve 💕</p>
   <div class="photo-grid" id="photoGrid"></div>
 </div>
 
-<!-- STEP 2: LEVEL CHOOSE -->
+<!-- STEP 2 -->
 <div class="section hidden fade-in" id="stepLevel">
   <h2>Choose Difficulty 🎯</h2>
   <p>Step 2: Select how hard you want it</p>
@@ -156,22 +249,29 @@
   <button class="ctrl-btn gray" id="changePhotoBtn">⬅ Change Photo</button>
 </div>
 
-<!-- STEP 3: GAME -->
+<!-- STEP 3 -->
 <div class="section hidden fade-in" id="stepGame">
   <h2 id="gameTitle">Puzzle Time!</h2>
   <div class="game-top-info">
     <span class="stat-pill">⏱️ <span id="puzzleTime">00:00</span></span>
     <span class="stat-pill">🔀 <span id="puzzleMoves">0</span> moves</span>
-    <span class="stat-pill" id="puzzleLevelBadge">4×4</span>
+    <span class="stat-pill">✅ <span id="puzzlePlaced">0</span>/<span id="puzzleTotal">16</span></span>
   </div>
 
-  <div class="canvas-wrap">
-    <canvas id="puzzleCanvas"></canvas>
+  <div class="board-outer" id="boardOuter">
+    <canvas class="board-bg-canvas" id="boardBgCanvas"></canvas>
+    <div class="board-pieces-layer" id="boardPiecesLayer"></div>
+    <div class="board-slot-highlight" id="slotHighlight"></div>
     <div class="win-overlay hidden" id="winOverlay">
       <h3>🎉 Puzzle Solved!</h3>
       <p id="winMsg"></p>
       <button class="ctrl-btn green" id="playAgainBtn">Play Again 🔄</button>
     </div>
+  </div>
+
+  <div class="tray-title" id="trayTitle">🧩 Pieces Tray — Tap or Drag to Board</div>
+  <div class="tray-wrap" id="trayWrap">
+    <div class="tray-pieces" id="trayPieces"></div>
   </div>
 
   <div class="controls">
@@ -185,14 +285,14 @@
 <button class="sound-toggle" id="soundToggle">🔊</button>
 
 <script>
-/* ===== PHOTOS (Tumhare 3 photos) ===== */
+/* ===== PHOTOS ===== */
 const PHOTOS = [
-  { name: "HK", src: "hk.jpg", fallback: "💖" },
+  { name: "HK",  src: "hk.jpg",  fallback: "💖" },
   { name: "Cat", src: "cat.jpg", fallback: "🐱" },
   { name: "Cow", src: "cow.jpg", fallback: "🐮" }
 ];
 
-/* ===== SOUND ENGINE ===== */
+/* ===== SOUND ===== */
 let audioCtx = null;
 let soundEnabled = true;
 function ensureAudio() {
@@ -218,9 +318,10 @@ function playTone(freq, dur, type="sine", vol=0.11, delay=0) {
 }
 const sounds = {
   click: () => playTone(880, 0.07, "sine", 0.09),
-  pick: () => { playTone(523, 0.1, "sine", 0.1); playTone(784, 0.14, "sine", 0.1, 0.08); },
-  swap: () => playTone(660, 0.07, "triangle", 0.09),
-  win: () => {
+  pick:  () => { playTone(523, 0.1, "sine", 0.1); playTone(784, 0.14, "sine", 0.1, 0.08); },
+  swap:  () => playTone(660, 0.07, "triangle", 0.09),
+  place: () => playTone(740, 0.08, "sine", 0.1),
+  win:   () => {
     playTone(523, 0.14, "sine", 0.13);
     playTone(659, 0.14, "sine", 0.13, 0.12);
     playTone(784, 0.14, "sine", 0.13, 0.24);
@@ -254,7 +355,7 @@ function showScreen(which) {
   if (which === "game")  { stepGame.classList.remove("hidden");  topBadge.textContent = "🧩 Puzzle Time"; }
 }
 
-/* ===== STEP 1: BUILD PHOTO CARDS ===== */
+/* ===== PHOTO CARDS ===== */
 const photoGrid = document.getElementById("photoGrid");
 PHOTOS.forEach((p, i) => {
   const card = document.createElement("div");
@@ -274,7 +375,6 @@ PHOTOS.forEach((p, i) => {
   photoGrid.appendChild(card);
 });
 
-/* ===== STEP 2: LEVEL ===== */
 function showLevelStep() {
   const p = PHOTOS[chosenPhotoIdx];
   const prev = document.getElementById("selectedPreview");
@@ -295,12 +395,17 @@ document.getElementById("changePhotoBtn").addEventListener("click", () => {
   showScreen("photo");
 });
 
-/* ===== STEP 3: GAME ENGINE ===== */
-const canvas = document.getElementById("puzzleCanvas");
-const ctx = canvas.getContext("2d");
+/* ===== GAME STATE ===== */
+const boardOuter = document.getElementById("boardOuter");
+const boardBgCanvas = document.getElementById("boardBgCanvas");
+const boardPiecesLayer = document.getElementById("boardPiecesLayer");
+const slotHighlight = document.getElementById("slotHighlight");
+const trayPieces = document.getElementById("trayPieces");
+const trayWrap = document.getElementById("trayWrap");
 const puzzleTimeEl = document.getElementById("puzzleTime");
 const puzzleMovesEl = document.getElementById("puzzleMoves");
-const puzzleLevelBadge = document.getElementById("puzzleLevelBadge");
+const puzzlePlacedEl = document.getElementById("puzzlePlaced");
+const puzzleTotalEl = document.getElementById("puzzleTotal");
 const gameTitle = document.getElementById("gameTitle");
 const winOverlay = document.getElementById("winOverlay");
 const winMsg = document.getElementById("winMsg");
@@ -309,33 +414,33 @@ const state = {
   n: 4,
   img: null,
   pieces: [],
+  boardMap: [],       // size n*n -> piece or null
   cell: 0,
   pad: 0,
   boardSize: 0,
+  pieceSize: 0,
+  trayScale: 1,
   dpr: 1,
   selected: null,
-  dragging: null,
-  dragOffsetX: 0,
-  dragOffsetY: 0,
-  lastDragX: 0,
-  lastDragY: 0,
-  startX: 0,
-  startY: 0,
-  pointerMoved: false,
   moves: 0,
   seconds: 0,
   timer: null,
-  solved: false
+  solved: false,
+  draggingPiece: null,
+  dragGhost: null,
+  dragStartX: 0,
+  dragStartY: 0,
+  dragMoved: false
 };
 
 function startGame() {
   const p = PHOTOS[chosenPhotoIdx];
   gameTitle.textContent = `${p.name} — ${chosenGrid}×${chosenGrid}`;
-  puzzleLevelBadge.textContent = `${chosenGrid}×${chosenGrid}`;
   winOverlay.classList.add("hidden");
   state.solved = false;
   state.moves = 0;
   state.seconds = 0;
+  state.selected = null;
   puzzleMovesEl.textContent = "0";
   puzzleTimeEl.textContent = "00:00";
   showScreen("game");
@@ -346,7 +451,6 @@ function startGame() {
     initPuzzle();
   };
   img.onerror = () => {
-    // fallback canvas so game still works
     const fb = document.createElement("canvas");
     fb.width = 600; fb.height = 600;
     const c = fb.getContext("2d");
@@ -362,7 +466,7 @@ function startGame() {
   img.src = p.src;
 }
 
-/* Jigsaw edge drawing */
+/* ===== JIGSAW EDGE PATH ===== */
 function traceEdge(c, x0, y0, x1, y1, tab) {
   const dx = x1 - x0, dy = y1 - y0;
   const len = Math.hypot(dx, dy);
@@ -396,10 +500,11 @@ function buildPiecePath(c, pad, cell, tabs) {
   c.closePath();
 }
 
+/* ===== INIT PUZZLE ===== */
 function initPuzzle() {
   clearInterval(state.timer);
   state.selected = null;
-  state.dragging = null;
+  state.draggingPiece = null;
   state.solved = false;
   state.moves = 0;
   state.seconds = 0;
@@ -410,19 +515,70 @@ function initPuzzle() {
   const n = chosenGrid;
   state.n = n;
 
-  const maxW = Math.min(330, window.innerWidth - 44);
-  state.boardSize = maxW;
-  const cell = maxW / n;
-  const pad = cell * 0.45;
+  const maxBoard = Math.min(310, window.innerWidth - 56);
+  const cell = Math.floor(maxBoard / n);
+  const boardSize = cell * n;
+  const pad = Math.ceil(cell * 0.42);
+  const pieceSize = cell + pad * 2;
+
   state.cell = cell;
   state.pad = pad;
+  state.boardSize = boardSize;
+  state.pieceSize = pieceSize;
   state.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-  const total = maxW + pad * 2;
-  canvas.style.width = total + "px";
-  canvas.style.height = total + "px";
-  canvas.width = Math.round(total * state.dpr);
-  canvas.height = Math.round(total * state.dpr);
+  // Tray scale so 4-7 pieces fit nicely in rows
+  const targetTrayPiece = Math.max(38, Math.min(64, Math.floor((window.innerWidth - 70) / n)));
+  state.trayScale = targetTrayPiece / pieceSize;
+
+  // Board layout
+  boardOuter.style.width = boardSize + "px";
+  boardOuter.style.height = boardSize + "px";
+
+  // Background canvas (ghost image + grid)
+  const bg = boardBgCanvas;
+  bg.style.width = boardSize + "px";
+  bg.style.height = boardSize + "px";
+  bg.width = Math.round(boardSize * state.dpr);
+  bg.height = Math.round(boardSize * state.dpr);
+
+  const bctx = bg.getContext("2d");
+  bctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+  bctx.clearRect(0, 0, boardSize, boardSize);
+
+  // Faint ghost image
+  const img = state.img;
+  const iw = img.width || img.naturalWidth;
+  const ih = img.height || img.naturalHeight;
+  const srcSize = Math.min(iw, ih);
+  const baseSX = (iw - srcSize) / 2;
+  const baseSY = (ih - srcSize) / 2;
+
+  bctx.save();
+  bctx.globalAlpha = 0.16;
+  bctx.drawImage(img, baseSX, baseSY, srcSize, srcSize, 0, 0, boardSize, boardSize);
+  bctx.restore();
+
+  // Grid slots
+  bctx.strokeStyle = "rgba(255,107,157,0.35)";
+  bctx.lineWidth = 1.5;
+  bctx.setLineDash([5, 4]);
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      bctx.strokeRect(c * cell + 2, r * cell + 2, cell - 4, cell - 4);
+    }
+  }
+  bctx.setLineDash([]);
+
+  // Clear layers
+  boardPiecesLayer.innerHTML = "";
+  boardPiecesLayer.style.width = boardSize + "px";
+  boardPiecesLayer.style.height = boardSize + "px";
+  trayPieces.innerHTML = "";
+  state.boardMap = new Array(n * n).fill(null);
+
+  puzzleTotalEl.textContent = n * n;
+  puzzlePlacedEl.textContent = "0";
 
   // Generate interlocking tabs
   const V = [];
@@ -441,13 +597,6 @@ function initPuzzle() {
   }
 
   state.pieces = [];
-  const img = state.img;
-  const iw = img.width || img.naturalWidth;
-  const ih = img.height || img.naturalHeight;
-  const srcSize = Math.min(iw, ih);
-  const baseSX = (iw - srcSize) / 2;
-  const baseSY = (ih - srcSize) / 2;
-
   for (let r = 0; r < n; r++) {
     for (let c = 0; c < n; c++) {
       const tabs = {
@@ -458,8 +607,8 @@ function initPuzzle() {
       };
 
       const pc = document.createElement("canvas");
-      pc.width = Math.round((cell + pad * 2) * state.dpr);
-      pc.height = Math.round((cell + pad * 2) * state.dpr);
+      pc.width = Math.round(pieceSize * state.dpr);
+      pc.height = Math.round(pieceSize * state.dpr);
       const pctx = pc.getContext("2d");
       pctx.scale(state.dpr, state.dpr);
 
@@ -474,37 +623,316 @@ function initPuzzle() {
       pctx.drawImage(img, sx, sy, sw, sh, pad, pad, cell, cell);
 
       pctx.strokeStyle = "rgba(255,255,255,0.55)";
-      pctx.lineWidth = 1.3;
+      pctx.lineWidth = 1.2;
       buildPiecePath(pctx, pad, cell, tabs);
       pctx.stroke();
       pctx.restore();
 
-      state.pieces.push({
-        correctRow: r, correctCol: c,
-        row: r, col: c,
-        tabs, canvas: pc
-      });
+      pc.style.width = pieceSize + "px";
+      pc.style.height = pieceSize + "px";
+      pc.className = "piece-el";
+
+      const piece = {
+        id: r * n + c,
+        correctRow: r,
+        correctCol: c,
+        row: null,
+        col: null,
+        tabs,
+        canvas: pc,
+        inTray: true
+      };
+
+      // Events on piece canvas
+      attachPieceEvents(piece);
+      state.pieces.push(piece);
+
+      // Add to tray initially
+      addPieceToTray(piece);
     }
   }
 
-  // Shuffle positions so it's not already solved
-  const pos = state.pieces.map((_, i) => i);
-  do {
-    for (let i = pos.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pos[i], pos[j]] = [pos[j], pos[i]];
-    }
-  } while (pos.every((v, idx) => v === idx));
-
-  state.pieces.forEach((p, i) => {
-    p.row = Math.floor(pos[i] / n);
-    p.col = pos[i] % n;
-  });
-
-  drawPuzzle();
   startTimer();
 }
 
+/* ===== TRAY / BOARD HELPERS ===== */
+function addPieceToTray(piece) {
+  piece.inTray = true;
+  piece.row = null;
+  piece.col = null;
+  piece.canvas.classList.remove("selected");
+  piece.canvas.style.position = "";
+  piece.canvas.style.left = "";
+  piece.canvas.style.top = "";
+  piece.canvas.style.transform = `scale(${state.trayScale}) rotate(${Math.floor(Math.random()*30 - 15)}deg)`;
+  piece.canvas.style.margin = "4px";
+  if (piece.canvas.parentElement !== trayPieces) {
+    trayPieces.appendChild(piece.canvas);
+  }
+}
+
+function placePieceOnBoard(piece, row, col) {
+  const n = state.n;
+  const idx = row * n + col;
+  const existing = state.boardMap[idx];
+
+  // Remove piece from old board position if any
+  if (piece.row !== null && piece.col !== null) {
+    const oldIdx = piece.row * n + piece.col;
+    if (state.boardMap[oldIdx] === piece) state.boardMap[oldIdx] = null;
+  }
+
+  if (existing && existing !== piece) {
+    if (piece.row !== null && piece.col !== null) {
+      // Swap on board
+      const oldR = piece.row, oldC = piece.col;
+      placePieceAtPosition(existing, oldR, oldC);
+    } else {
+      // Existing piece goes back to tray
+      addPieceToTray(existing);
+    }
+  }
+
+  placePieceAtPosition(piece, row, col);
+  state.moves++;
+  puzzleMovesEl.textContent = state.moves;
+  sounds.place();
+  if (navigator.vibrate) navigator.vibrate(18);
+  updatePlacedCount();
+  checkWin();
+}
+
+function placePieceAtPosition(piece, row, col) {
+  const n = state.n;
+  const cell = state.cell;
+  const pad = state.pad;
+  piece.row = row;
+  piece.col = col;
+  piece.inTray = false;
+  state.boardMap[row * n + col] = piece;
+
+  const c = piece.canvas;
+  c.classList.remove("selected");
+  c.style.transform = "none";
+  c.style.margin = "0";
+  c.style.position = "absolute";
+  c.style.left = (col * cell - pad) + "px";
+  c.style.top = (row * cell - pad) + "px";
+  c.style.width = state.pieceSize + "px";
+  c.style.height = state.pieceSize + "px";
+  c.style.zIndex = String(row * n + col + 1);
+
+  if (c.parentElement !== boardPiecesLayer) {
+    boardPiecesLayer.appendChild(c);
+  }
+}
+
+function updatePlacedCount() {
+  const placed = state.boardMap.filter(Boolean).length;
+  puzzlePlacedEl.textContent = placed;
+}
+
+/* ===== ATTACH PIECE EVENTS (Tap + Drag) ===== */
+function attachPieceEvents(piece) {
+  const el = piece.canvas;
+
+  el.addEventListener("pointerdown", (e) => {
+    if (state.solved) return;
+    e.stopPropagation();
+    e.preventDefault();
+
+    state.dragStartX = e.clientX;
+    state.dragStartY = e.clientY;
+    state.dragMoved = false;
+    state.draggingPiece = piece;
+
+    el.setPointerCapture(e.pointerId);
+
+    const onMove = (ev) => {
+      if (!state.draggingPiece || state.draggingPiece !== piece) return;
+      const dx = ev.clientX - state.dragStartX;
+      const dy = ev.clientY - state.dragStartY;
+      if (!state.dragMoved && Math.hypot(dx, dy) > 8) {
+        state.dragMoved = true;
+        startDragGhost(piece, ev.clientX, ev.clientY);
+      }
+      if (state.dragMoved && state.dragGhost) {
+        moveDragGhost(ev.clientX, ev.clientY);
+        updateSlotHighlight(ev.clientX, ev.clientY);
+      }
+    };
+
+    const onUp = (ev) => {
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onUp);
+
+      if (state.draggingPiece !== piece) return;
+      state.draggingPiece = null;
+
+      if (state.dragMoved) {
+        stopDragGhost();
+        slotHighlight.style.display = "none";
+        const target = getBoardCellFromPoint(ev.clientX, ev.clientY);
+        if (target) {
+          state.selected = null;
+          clearSelectedUI();
+          placePieceOnBoard(piece, target.row, target.col);
+        } else {
+          // Dropped outside board: if it was on board and over tray, return to tray
+          const under = document.elementFromPoint(ev.clientX, ev.clientY);
+          if (piece.row !== null && under && trayWrap.contains(under)) {
+            const oldIdx = piece.row * state.n + piece.col;
+            if (state.boardMap[oldIdx] === piece) state.boardMap[oldIdx] = null;
+            addPieceToTray(piece);
+            updatePlacedCount();
+            sounds.swap();
+          }
+        }
+      } else {
+        // Tap
+        handlePieceTap(piece);
+      }
+    };
+
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
+  });
+}
+
+function handlePieceTap(piece) {
+  if (state.solved) return;
+
+  // If a piece is already selected
+  if (state.selected && state.selected !== piece) {
+    const first = state.selected;
+    state.selected = null;
+    clearSelectedUI();
+
+    if (!first.inTray && !piece.inTray) {
+      // Both on board -> swap
+      const r1 = first.row, c1 = first.col;
+      placePieceOnBoard(piece, r1, c1);
+    } else if (first.inTray && piece.inTray) {
+      // Two tray pieces -> just switch selection
+      state.selected = piece;
+      piece.canvas.classList.add("selected");
+      sounds.click();
+    } else if (!first.inTray && piece.inTray) {
+      // First on board, tapped tray piece -> select tray piece
+      state.selected = piece;
+      piece.canvas.classList.add("selected");
+      sounds.click();
+    } else {
+      // First in tray, tapped board piece -> place first onto board piece's spot
+      if (!piece.inTray) {
+        placePieceOnBoard(first, piece.row, piece.col);
+      }
+    }
+    return;
+  }
+
+  // No previous selection
+  if (state.selected === piece) {
+    state.selected = null;
+    piece.canvas.classList.remove("selected");
+    sounds.click();
+  } else {
+    state.selected = piece;
+    piece.canvas.classList.add("selected");
+    sounds.click();
+  }
+}
+
+function clearSelectedUI() {
+  state.pieces.forEach(p => p.canvas.classList.remove("selected"));
+}
+
+/* ===== BOARD CLICK TO PLACE/SWAP ===== */
+boardOuter.addEventListener("pointerdown", (e) => {
+  if (state.solved) return;
+  if (e.target.closest(".piece-el")) return;
+  if (e.target.closest(".win-overlay")) return;
+
+  const cellPos = getBoardCellFromPoint(e.clientX, e.clientY);
+  if (!cellPos) return;
+
+  const n = state.n;
+  const idx = cellPos.row * n + cellPos.col;
+  const existing = state.boardMap[idx];
+
+  if (state.selected) {
+    const sel = state.selected;
+    state.selected = null;
+    clearSelectedUI();
+    placePieceOnBoard(sel, cellPos.row, cellPos.col);
+  } else if (existing) {
+    // Select existing board piece
+    state.selected = existing;
+    existing.canvas.classList.add("selected");
+    sounds.click();
+  }
+});
+
+/* ===== COORDINATE HELPERS ===== */
+function getBoardCellFromPoint(clientX, clientY) {
+  const rect = boardOuter.getBoundingClientRect();
+  const x = clientX - rect.left;
+  const y = clientY - rect.top;
+  const { cell, n } = state;
+  if (x < 0 || y < 0 || x >= state.boardSize || y >= state.boardSize) return null;
+  const col = Math.floor(x / cell);
+  const row = Math.floor(y / cell);
+  if (row < 0 || row >= n || col < 0 || col >= n) return null;
+  return { row, col };
+}
+
+/* ===== DRAG GHOST ===== */
+function startDragGhost(piece, clientX, clientY) {
+  clearSelectedUI();
+  const ghost = piece.canvas.cloneNode(true);
+  ghost.classList.remove("selected");
+  ghost.classList.add("piece-dragging");
+  const size = state.pieceSize;
+  ghost.style.width = size + "px";
+  ghost.style.height = size + "px";
+  ghost.style.transform = "scale(1.08)";
+  document.body.appendChild(ghost);
+  state.dragGhost = ghost;
+  moveDragGhost(clientX, clientY);
+  sounds.click();
+}
+
+function moveDragGhost(clientX, clientY) {
+  if (!state.dragGhost) return;
+  const size = state.pieceSize;
+  state.dragGhost.style.left = (clientX - size / 2) + "px";
+  state.dragGhost.style.top  = (clientY - size / 2) + "px";
+}
+
+function stopDragGhost() {
+  if (state.dragGhost) {
+    state.dragGhost.remove();
+    state.dragGhost = null;
+  }
+}
+
+function updateSlotHighlight(clientX, clientY) {
+  const pos = getBoardCellFromPoint(clientX, clientY);
+  if (!pos) {
+    slotHighlight.style.display = "none";
+    return;
+  }
+  const { cell } = state;
+  slotHighlight.style.display = "block";
+  slotHighlight.style.left = (pos.col * cell + 2) + "px";
+  slotHighlight.style.top  = (pos.row * cell + 2) + "px";
+  slotHighlight.style.width = (cell - 4) + "px";
+  slotHighlight.style.height = (cell - 4) + "px";
+}
+
+/* ===== TIMER & WIN ===== */
 function startTimer() {
   clearInterval(state.timer);
   state.timer = setInterval(() => {
@@ -516,205 +944,63 @@ function startTimer() {
   }, 1000);
 }
 
-function drawPuzzle() {
-  const dpr = state.dpr;
-  const total = state.boardSize + state.pad * 2;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, total, total);
-
-  ctx.fillStyle = "#fff8fa";
-  ctx.fillRect(0, 0, total, total);
-
-  const { cell, pad, n } = state;
-
-  const sorted = [...state.pieces].sort((a, b) => {
-    if (a === state.dragging) return 1;
-    if (b === state.dragging) return -1;
-    return (a.row * n + a.col) - (b.row * n + b.col);
-  });
-
-  sorted.forEach(p => {
-    if (p === state.dragging) return;
-    ctx.drawImage(p.canvas, p.col * cell, p.row * cell, cell + pad * 2, cell + pad * 2);
-  });
-
-  // Selected dashed border
-  if (state.selected) {
-    const p = state.selected;
-    ctx.save();
-    ctx.strokeStyle = "#ff6b9d";
-    ctx.lineWidth = 3.5;
-    ctx.setLineDash([7, 5]);
-    ctx.strokeRect(pad + p.col * cell + 4, pad + p.row * cell + 4, cell - 8, cell - 8);
-    ctx.restore();
-  }
-
-  // Dragging piece
-  if (state.dragging) {
-    const p = state.dragging;
-    const dx = state.lastDragX - state.dragOffsetX;
-    const dy = state.lastDragY - state.dragOffsetY;
-    ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,0.35)";
-    ctx.shadowBlur = 14;
-    ctx.shadowOffsetY = 6;
-    ctx.drawImage(p.canvas, dx, dy, cell + pad * 2, cell + pad * 2);
-    ctx.restore();
-  }
-}
-
-function getCanvasPos(e) {
-  const rect = canvas.getBoundingClientRect();
-  const total = state.boardSize + state.pad * 2;
-  return {
-    x: (e.clientX - rect.left) * (total / rect.width),
-    y: (e.clientY - rect.top) * (total / rect.height)
-  };
-}
-
-function getCellAt(x, y) {
-  const { pad, cell, n } = state;
-  const col = Math.floor((x - pad) / cell);
-  const row = Math.floor((y - pad) / cell);
-  if (col < 0 || col >= n || row < 0 || row >= n) return null;
-  return { row, col };
-}
-
-function getPieceAt(row, col) {
-  return state.pieces.find(p => p.row === row && p.col === col) || null;
-}
-
-/* Pointer events: tap-swap + drag-drop */
-canvas.addEventListener("pointerdown", (e) => {
-  if (state.solved) return;
-  e.preventDefault();
-  canvas.setPointerCapture(e.pointerId);
-
-  const pos = getCanvasPos(e);
-  const cellPos = getCellAt(pos.x, pos.y);
-  if (!cellPos) return;
-  const piece = getPieceAt(cellPos.row, cellPos.col);
-  if (!piece) return;
-
-  state.startX = pos.x;
-  state.startY = pos.y;
-  state.lastDragX = pos.x;
-  state.lastDragY = pos.y;
-  state.pointerMoved = false;
-  state.dragging = piece;
-  state.dragOffsetX = pos.x - (state.pad + piece.col * state.cell);
-  state.dragOffsetY = pos.y - (state.pad + piece.row * state.cell);
-  drawPuzzle();
-});
-
-canvas.addEventListener("pointermove", (e) => {
-  if (!state.dragging || state.solved) return;
-  e.preventDefault();
-  const pos = getCanvasPos(e);
-  const dist = Math.hypot(pos.x - state.startX, pos.y - state.startY);
-  if (dist > 10) {
-    state.pointerMoved = true;
-    canvas.classList.add("dragging");
-  }
-  state.lastDragX = pos.x;
-  state.lastDragY = pos.y;
-  drawPuzzle();
-});
-
-canvas.addEventListener("pointerup", (e) => {
-  canvas.classList.remove("dragging");
-  if (!state.dragging || state.solved) return;
-  const dragged = state.dragging;
-  state.dragging = null;
-
-  const pos = getCanvasPos(e);
-
-  if (state.pointerMoved) {
-    // Drop based on piece center
-    const cx = (state.lastDragX - state.dragOffsetX) + state.pad + state.cell / 2;
-    const cy = (state.lastDragY - state.dragOffsetY) + state.pad + state.cell / 2;
-    const target = getCellAt(cx, cy);
-    if (target) {
-      const targetPiece = getPieceAt(target.row, target.col);
-      if (targetPiece && targetPiece !== dragged) {
-        swapPieces(dragged, targetPiece);
-      }
-    }
-    state.selected = null;
-    drawPuzzle();
-  } else {
-    // Tap-to-swap flow
-    if (!state.selected) {
-      state.selected = dragged;
-      sounds.click();
-      drawPuzzle();
-    } else if (state.selected === dragged) {
-      state.selected = null;
-      drawPuzzle();
-    } else {
-      const first = state.selected;
-      state.selected = null;
-      swapPieces(first, dragged);
-      drawPuzzle();
-    }
-  }
-});
-
-canvas.addEventListener("pointercancel", () => {
-  canvas.classList.remove("dragging");
-  state.dragging = null;
-  drawPuzzle();
-});
-
-function swapPieces(a, b) {
-  const r1 = a.row, c1 = a.col;
-  a.row = b.row; a.col = b.col;
-  b.row = r1; b.col = c1;
-  state.moves++;
-  puzzleMovesEl.textContent = state.moves;
-  sounds.swap();
-  if (navigator.vibrate) navigator.vibrate(15);
-  checkWin();
-}
-
 function checkWin() {
-  const solved = state.pieces.every(p => p.row === p.correctRow && p.col === p.correctCol);
-  if (solved) {
-    state.solved = true;
-    clearInterval(state.timer);
-    sounds.win();
-    const m = String(Math.floor(state.seconds / 60)).padStart(2, "0");
-    const s = String(state.seconds % 60).padStart(2, "0");
-    winMsg.textContent = `Solved in ${state.moves} moves and ${m}:${s}! Piece by piece, just like our memories. 💕`;
-    setTimeout(() => winOverlay.classList.remove("hidden"), 250);
-  }
+  const n = state.n;
+  if (state.boardMap.some(p => !p)) return;
+  const correct = state.pieces.every(p => p.row === p.correctRow && p.col === p.correctCol);
+  if (!correct) return;
+
+  state.solved = true;
+  clearInterval(state.timer);
+  sounds.win();
+  const m = String(Math.floor(state.seconds / 60)).padStart(2, "0");
+  const s = String(state.seconds % 60).padStart(2, "0");
+  winMsg.textContent = `Solved in ${state.moves} moves and ${m}:${s}! Piece by piece, just like our memories. 💕`;
+  setTimeout(() => winOverlay.classList.remove("hidden"), 250);
 }
 
-/* Peek */
+/* ===== PEEK ===== */
 let peekTimeout = null;
 const peekBtn = document.getElementById("peekBtn");
 function showPeek(show) {
   if (state.solved || !state.img) return;
-  if (!show) { drawPuzzle(); return; }
-  const dpr = state.dpr;
-  const total = state.boardSize + state.pad * 2;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, total, total);
-  ctx.fillStyle = "#fff8fa";
-  ctx.fillRect(0, 0, total, total);
+  const bg = boardBgCanvas;
+  const bctx = bg.getContext("2d");
+  const boardSize = state.boardSize;
+  bctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+  bctx.clearRect(0, 0, boardSize, boardSize);
 
   const img = state.img;
   const iw = img.width || img.naturalWidth;
   const ih = img.height || img.naturalHeight;
   const srcSize = Math.min(iw, ih);
-  const sx = (iw - srcSize) / 2;
-  const sy = (ih - srcSize) / 2;
-  ctx.drawImage(img, sx, sy, srcSize, srcSize, state.pad, state.pad, state.boardSize, state.boardSize);
+  const baseSX = (iw - srcSize) / 2;
+  const baseSY = (ih - srcSize) / 2;
 
-  ctx.fillStyle = "rgba(255,107,157,0.92)";
-  ctx.font = "bold 15px Quicksand, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("👁️ Original Photo", total / 2, 24);
+  if (show) {
+    bctx.drawImage(img, baseSX, baseSY, srcSize, srcSize, 0, 0, boardSize, boardSize);
+    bctx.fillStyle = "rgba(255,107,157,0.9)";
+    bctx.font = "bold 14px Quicksand, sans-serif";
+    bctx.textAlign = "center";
+    bctx.fillText("👁️ Original Photo", boardSize / 2, 20);
+  } else {
+    // Restore ghost + grid
+    bctx.save();
+    bctx.globalAlpha = 0.16;
+    bctx.drawImage(img, baseSX, baseSY, srcSize, srcSize, 0, 0, boardSize, boardSize);
+    bctx.restore();
+
+    bctx.strokeStyle = "rgba(255,107,157,0.35)";
+    bctx.lineWidth = 1.5;
+    bctx.setLineDash([5, 4]);
+    const { cell, n } = state;
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        bctx.strokeRect(c * cell + 2, r * cell + 2, cell - 4, cell - 4);
+      }
+    }
+    bctx.setLineDash([]);
+  }
 }
 peekBtn.addEventListener("pointerdown", (e) => {
   e.preventDefault();
@@ -725,7 +1011,7 @@ peekBtn.addEventListener("pointerdown", (e) => {
 peekBtn.addEventListener("pointerup", () => { clearTimeout(peekTimeout); showPeek(false); });
 peekBtn.addEventListener("pointerleave", () => { clearTimeout(peekTimeout); showPeek(false); });
 
-/* Shuffle / Restart */
+/* ===== CONTROLS ===== */
 document.getElementById("shuffleBtn").addEventListener("click", () => {
   sounds.click();
   initPuzzle();
@@ -734,8 +1020,6 @@ document.getElementById("playAgainBtn").addEventListener("click", () => {
   sounds.click();
   initPuzzle();
 });
-
-/* Back buttons inside game */
 document.getElementById("backToLevelBtn").addEventListener("click", () => {
   sounds.click();
   clearInterval(state.timer);
@@ -746,8 +1030,6 @@ document.getElementById("backToPhotoBtn").addEventListener("click", () => {
   clearInterval(state.timer);
   showScreen("photo");
 });
-
-/* Top Back button */
 document.getElementById("topBackBtn").addEventListener("click", () => {
   sounds.click();
   setTimeout(() => { location.href = "index.html"; }, 100);
