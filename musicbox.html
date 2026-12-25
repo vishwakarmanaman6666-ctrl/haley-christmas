@@ -9,13 +9,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body { min-height:100%; overflow-x:hidden; touch-action:manipulation; }
+  html {
+    min-height:100%;
+    overflow-x:hidden;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+  }
   body {
+    min-height:100vh;
     font-family:'Quicksand', 'Segoe UI', 'Poppins', sans-serif;
     background:linear-gradient(180deg,#f5e8ff 0%,#fde2e4 50%,#ffe5ec 100%);
     color:#4a3f55; text-align:center; padding:18px 12px 80px;
-    position:relative; overflow-y:auto;
-    overscroll-behavior-y: contain;
+    position:relative;
+    overflow-x:hidden;
+    touch-action:pan-y;
   }
   .snow {
     position:fixed; top:-10px; color:#fff; pointer-events:none;
@@ -105,17 +112,19 @@
   .track-btn .t-artist { font-size:0.75rem; color:#8a7a9a; font-weight:600; display:block; margin-top:2px; }
   .track-btn .t-play { color:#9b6dd1; font-size:1.2rem; }
 
-  /* MODAL FOR SPOTIFY */
   .modal-backdrop {
     position:fixed; inset:0; z-index:2000;
     background:rgba(40,20,50,0.85);
     display:none; align-items:center; justify-content:center;
     padding:20px; backdrop-filter:blur(4px);
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
   }
   .modal-backdrop.show { display:flex; animation:fadeIn .3s; }
   .modal-box {
     background:#fff; border:4px solid #c8a8e8; border-radius:22px;
     padding:18px; max-width:400px; width:100%;
+    max-height:90vh; overflow-y:auto;
     box-shadow:0 20px 50px rgba(155,109,209,0.5);
     animation:popIn .35s; position:relative;
   }
@@ -130,7 +139,7 @@
     font-size:0.82rem; color:#8a7a9a; margin-bottom:12px; font-weight:600;
   }
   .modal-box iframe {
-    border-radius:12px; width:100%; height:152px; border:0;
+    border-radius:12px; width:100%; height:152px; border:0; display:block;
   }
   .modal-box .m-close {
     position:absolute; top:-12px; right:-12px;
@@ -201,7 +210,6 @@ Your Favorite Person 😏💕</div>
   <button class="btn blue" onclick="location.href='index.html'">Back to Home 🏠</button>
 </div>
 
-<!-- SPOTIFY MODAL -->
 <div class="modal-backdrop" id="spotifyModal">
   <div class="modal-box">
     <button class="m-close" onclick="closeSpotify()">✖</button>
@@ -301,11 +309,13 @@ function openTrack(idx) {
   `;
 
   document.getElementById("spotifyModal").classList.add("show");
+  document.body.style.overflow = "hidden";
   if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
 
   listened.add(idx);
   if (listened.size === tracks.length) {
     setTimeout(() => {
+      closeSpotify();
       document.getElementById("stepBox").classList.add("hidden");
       document.getElementById("stepFinal").classList.remove("hidden");
       document.getElementById("stepFinal").classList.add("fade-in");
@@ -317,6 +327,7 @@ function openTrack(idx) {
 function closeSpotify() {
   document.getElementById("spotifyModal").classList.remove("show");
   document.getElementById("spotifyEmbedContainer").innerHTML = "";
+  document.body.style.overflow = "";
 }
 
 document.getElementById("spotifyModal").addEventListener("click", (e) => {
