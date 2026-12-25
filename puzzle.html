@@ -54,7 +54,7 @@
   @keyframes fadeIn { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)} }
 
   /* Step 1: Photo choose */
-  .photo-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:14px; }
+  .photo-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin-top:14px; }
   .photo-card {
     background:#fff; padding:8px 8px 30px 8px; border-radius:4px;
     box-shadow:0 6px 16px rgba(0,0,0,0.18);
@@ -64,6 +64,7 @@
   .photo-card:nth-child(1) { --rot:-2deg; }
   .photo-card:nth-child(2) { --rot:1.5deg; }
   .photo-card:nth-child(3) { --rot:2deg; }
+  .photo-card:nth-child(4) { --rot:-1.5deg; }
   .photo-card:hover { transform:rotate(0deg) scale(1.04); box-shadow:0 10px 22px rgba(0,0,0,0.25); }
   .photo-card:active { transform:scale(0.96); }
   .photo-card .thumb {
@@ -95,7 +96,6 @@
   }
   .level-btn:active { transform:translateY(3px); }
 
-  /* DARK GREEN for Easy */
   .level-btn.easy {
     background:linear-gradient(135deg,#1b5e20,#2e7d32);
     color:#fff; box-shadow:0 5px 0 rgba(20,60,25,0.65);
@@ -192,8 +192,6 @@
     background:linear-gradient(135deg,#a8d8ff,#6bb8ff); color:#1f3d5c;
     box-shadow:0 4px 0 rgba(107,184,255,0.5);
   }
-
-  /* DARK GREEN */
   .ctrl-btn.green {
     background:linear-gradient(135deg,#1b5e20,#2e7d32); color:#fff;
     box-shadow:0 4px 0 rgba(20,60,25,0.65);
@@ -287,9 +285,10 @@
 <script>
 /* ===== PHOTOS ===== */
 const PHOTOS = [
-  { name: "HK",  src: "hk.jpg",  fallback: "💖" },
-  { name: "Cat", src: "cat.jpg", fallback: "🐱" },
-  { name: "Cow", src: "cow.jpg", fallback: "🐮" }
+  { name: "Hello Kitty", src: "hk.jpg",   fallback: "💖" },
+  { name: "Dog",         src: "dog.jpg",  fallback: "🐶" },
+  { name: "Cow",         src: "cow.jpg",  fallback: "🐮" },
+  { name: "Cat",         src: "cat.avif", fallback: "🐱" }
 ];
 
 /* ===== SOUND ===== */
@@ -414,7 +413,7 @@ const state = {
   n: 4,
   img: null,
   pieces: [],
-  boardMap: [],       // size n*n -> piece or null
+  boardMap: [],
   cell: 0,
   pad: 0,
   boardSize: 0,
@@ -527,15 +526,12 @@ function initPuzzle() {
   state.pieceSize = pieceSize;
   state.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-  // Tray scale so 4-7 pieces fit nicely in rows
   const targetTrayPiece = Math.max(38, Math.min(64, Math.floor((window.innerWidth - 70) / n)));
   state.trayScale = targetTrayPiece / pieceSize;
 
-  // Board layout
   boardOuter.style.width = boardSize + "px";
   boardOuter.style.height = boardSize + "px";
 
-  // Background canvas (ghost image + grid)
   const bg = boardBgCanvas;
   bg.style.width = boardSize + "px";
   bg.style.height = boardSize + "px";
@@ -546,7 +542,6 @@ function initPuzzle() {
   bctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
   bctx.clearRect(0, 0, boardSize, boardSize);
 
-  // Faint ghost image
   const img = state.img;
   const iw = img.width || img.naturalWidth;
   const ih = img.height || img.naturalHeight;
@@ -559,7 +554,6 @@ function initPuzzle() {
   bctx.drawImage(img, baseSX, baseSY, srcSize, srcSize, 0, 0, boardSize, boardSize);
   bctx.restore();
 
-  // Grid slots
   bctx.strokeStyle = "rgba(255,107,157,0.35)";
   bctx.lineWidth = 1.5;
   bctx.setLineDash([5, 4]);
@@ -570,7 +564,6 @@ function initPuzzle() {
   }
   bctx.setLineDash([]);
 
-  // Clear layers
   boardPiecesLayer.innerHTML = "";
   boardPiecesLayer.style.width = boardSize + "px";
   boardPiecesLayer.style.height = boardSize + "px";
@@ -580,7 +573,6 @@ function initPuzzle() {
   puzzleTotalEl.textContent = n * n;
   puzzlePlacedEl.textContent = "0";
 
-  // Generate interlocking tabs
   const V = [];
   for (let r = 0; r <= n; r++) {
     V[r] = [];
@@ -643,11 +635,8 @@ function initPuzzle() {
         inTray: true
       };
 
-      // Events on piece canvas
       attachPieceEvents(piece);
       state.pieces.push(piece);
-
-      // Add to tray initially
       addPieceToTray(piece);
     }
   }
@@ -664,6 +653,7 @@ function addPieceToTray(piece) {
   piece.canvas.style.position = "";
   piece.canvas.style.left = "";
   piece.canvas.style.top = "";
+  piece.canvas.style.zIndex = "";
   piece.canvas.style.transform = `scale(${state.trayScale}) rotate(${Math.floor(Math.random()*30 - 15)}deg)`;
   piece.canvas.style.margin = "4px";
   if (piece.canvas.parentElement !== trayPieces) {
@@ -676,7 +666,6 @@ function placePieceOnBoard(piece, row, col) {
   const idx = row * n + col;
   const existing = state.boardMap[idx];
 
-  // Remove piece from old board position if any
   if (piece.row !== null && piece.col !== null) {
     const oldIdx = piece.row * n + piece.col;
     if (state.boardMap[oldIdx] === piece) state.boardMap[oldIdx] = null;
@@ -684,11 +673,9 @@ function placePieceOnBoard(piece, row, col) {
 
   if (existing && existing !== piece) {
     if (piece.row !== null && piece.col !== null) {
-      // Swap on board
       const oldR = piece.row, oldC = piece.col;
       placePieceAtPosition(existing, oldR, oldC);
     } else {
-      // Existing piece goes back to tray
       addPieceToTray(existing);
     }
   }
@@ -779,7 +766,6 @@ function attachPieceEvents(piece) {
           clearSelectedUI();
           placePieceOnBoard(piece, target.row, target.col);
         } else {
-          // Dropped outside board: if it was on board and over tray, return to tray
           const under = document.elementFromPoint(ev.clientX, ev.clientY);
           if (piece.row !== null && under && trayWrap.contains(under)) {
             const oldIdx = piece.row * state.n + piece.col;
@@ -790,7 +776,6 @@ function attachPieceEvents(piece) {
           }
         }
       } else {
-        // Tap
         handlePieceTap(piece);
       }
     };
@@ -804,28 +789,23 @@ function attachPieceEvents(piece) {
 function handlePieceTap(piece) {
   if (state.solved) return;
 
-  // If a piece is already selected
   if (state.selected && state.selected !== piece) {
     const first = state.selected;
     state.selected = null;
     clearSelectedUI();
 
     if (!first.inTray && !piece.inTray) {
-      // Both on board -> swap
       const r1 = first.row, c1 = first.col;
       placePieceOnBoard(piece, r1, c1);
     } else if (first.inTray && piece.inTray) {
-      // Two tray pieces -> just switch selection
       state.selected = piece;
       piece.canvas.classList.add("selected");
       sounds.click();
     } else if (!first.inTray && piece.inTray) {
-      // First on board, tapped tray piece -> select tray piece
       state.selected = piece;
       piece.canvas.classList.add("selected");
       sounds.click();
     } else {
-      // First in tray, tapped board piece -> place first onto board piece's spot
       if (!piece.inTray) {
         placePieceOnBoard(first, piece.row, piece.col);
       }
@@ -833,7 +813,6 @@ function handlePieceTap(piece) {
     return;
   }
 
-  // No previous selection
   if (state.selected === piece) {
     state.selected = null;
     piece.canvas.classList.remove("selected");
@@ -868,7 +847,6 @@ boardOuter.addEventListener("pointerdown", (e) => {
     clearSelectedUI();
     placePieceOnBoard(sel, cellPos.row, cellPos.col);
   } else if (existing) {
-    // Select existing board piece
     state.selected = existing;
     existing.canvas.classList.add("selected");
     sounds.click();
@@ -984,7 +962,6 @@ function showPeek(show) {
     bctx.textAlign = "center";
     bctx.fillText("👁️ Original Photo", boardSize / 2, 20);
   } else {
-    // Restore ghost + grid
     bctx.save();
     bctx.globalAlpha = 0.16;
     bctx.drawImage(img, baseSX, baseSY, srcSize, srcSize, 0, 0, boardSize, boardSize);
