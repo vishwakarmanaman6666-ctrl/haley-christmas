@@ -2261,7 +2261,7 @@ I'm not going anywhere, Haley. And this is only the beginning.
   }, 800);
 })();
 </script>
- <!-- ===== FULL SOUND ENGINE (Every Sound + Toggle) ===== -->
+ <!-- ===== COMPLETE SOUND ENGINE v2 (Every Sound + Auto Hooks) ===== -->
 <script>
 (function () {
   let audioCtx = null;
@@ -2321,107 +2321,64 @@ I'm not going anywhere, Haley. And this is only the beginning.
 
   /* ===== SOUND LIBRARY ===== */
   const SOUNDS = {
-    /* UI */
-    click:     () => tone(880, 0.06, "sine", 0.08),
-    pop:       () => tone(660, 0.08, "sine", 0.1, 0, 990),
-    whoosh:    () => noise(0.25, 0.07, 0, 1200),
-    error:     () => { tone(180, 0.12, "sawtooth", 0.1); tone(140, 0.18, "sawtooth", 0.1, 0.1); },
-    popupOpen: () => { tone(660, 0.08, "sine", 0.1, 0, 990); noise(0.15, 0.06, 0, 2000); },
-
-    /* Drawer */
-    drawerOpen:  () => noise(0.35, 0.09, 0, 1400),
-    drawerClose: () => noise(0.3, 0.08, 0, 1000),
-
-    /* Lock screen */
-    unlock:    () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.18, "sine", 0.11, i * 0.08)); noise(0.4, 0.04, 0.2, 3000); },
-    wrong:     () => { tone(200, 0.15, "square", 0.09); tone(150, 0.2, "square", 0.09, 0.1); },
-
-    /* Jumping Jacks */
-    whistle:   () => { tone(2000, 0.15, "sine", 0.12, 0, 2800); tone(2800, 0.25, "sine", 0.12, 0.15, 2400); },
-    jjTick:    () => tone(1047, 0.06, "square", 0.08),
-    jjComplete:() => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, "triangle", 0.12, i * 0.1)); noise(0.5, 0.05, 0.3, 2500); },
-    skipYes:   () => { tone(523, 0.15, "sine", 0.11); tone(392, 0.2, "sine", 0.11, 0.12); tone(294, 0.3, "sine", 0.11, 0.28); },
-    skipNo:    () => { tone(659, 0.1, "triangle", 0.11); tone(880, 0.16, "triangle", 0.11, 0.08); },
-
-    /* Santa */
-    santaTaunt:() => { tone(400, 0.1, "sine", 0.1, 0, 250); tone(250, 0.15, "sine", 0.1, 0.08, 400); },
-    santaGun:  () => { noise(0.15, 0.15, 0, 400); noise(0.4, 0.18, 0.25, 300); },
-    santaNext: () => { [1319, 1568, 1760].forEach((f, i) => tone(f, 0.12, "triangle", 0.08, i * 0.06)); },
-
-    /* Scanner */
-    scanStart: () => { tone(600, 0.2, "sine", 0.08); tone(800, 0.2, "sine", 0.08, 0.2); tone(1000, 0.2, "sine", 0.08, 0.4); noise(1.5, 0.03, 0, 4000); },
-    scanDone:  () => { tone(1047, 0.2, "sine", 0.12); tone(1319, 0.3, "sine", 0.12, 0.12); },
-
-    /* Gift */
-    giftShake: () => noise(0.15, 0.08, 0, 1500),
-    giftOpen:  () => { tone(660, 0.1, "sine", 0.12); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, "triangle", 0.12, 0.15 + i * 0.08)); noise(0.5, 0.06, 0.4, 3000); },
-
-    /* NO / YES */
-    noDodge:   () => tone(700, 0.08, "sine", 0.09, 0, 400),
-    yesYay:    () => { [523, 659, 784].forEach((f, i) => tone(f, 0.2, "sine", 0.11, i * 0.1)); },
-
-    /* Compliment */
-    compFail:  () => { tone(200, 0.1, "sawtooth", 0.08); tone(150, 0.15, "sawtooth", 0.08, 0.08); },
-    compSweet: () => { [784, 988, 1319].forEach((f, i) => tone(f, 0.18, "sine", 0.1, i * 0.08)); },
-
-    /* Do NOT Press */
-    dangerSiren: () => { for (let i = 0; i < 4; i++) { tone(800, 0.15, "square", 0.08, i * 0.15); tone(600, 0.15, "square", 0.08, i * 0.15 + 0.075); } },
-    dangerPop: () => tone(440 + Math.random() * 400, 0.08, "sine", 0.09),
-
-    /* Scratch */
-    scratchTick: () => noise(0.06, 0.05, 0, 3000),
-    scratchLoop: () => noise(0.12, 0.06, 0, 4000),
-    scratchReveal: () => { [659, 784, 1047].forEach((f, i) => tone(f, 0.2, "sine", 0.11, i * 0.1)); },
-
-    /* Envelopes */
-    envOpen:   () => noise(0.35, 0.08, 0, 1800),
-    envAll:    () => { [392, 523, 659, 784].forEach((f, i) => tone(f, 0.25, "sine", 0.1, i * 0.1)); },
-
-    /* Wheel */
-    wheelTick: () => tone(1200, 0.03, "square", 0.05),
-    wheelWin:  () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.18, "triangle", 0.12, i * 0.07)); noise(0.5, 0.07, 0.4, 3500); },
+    click:        () => tone(880, 0.06, "sine", 0.08),
+    pop:          () => tone(660, 0.08, "sine", 0.1, 0, 990),
+    whoosh:       () => noise(0.25, 0.07, 0, 1200),
+    error:        () => { tone(180, 0.12, "sawtooth", 0.1); tone(140, 0.18, "sawtooth", 0.1, 0.1); },
+    popupOpen:    () => { tone(660, 0.08, "sine", 0.1, 0, 990); noise(0.15, 0.06, 0, 2000); },
+    popupClose:   () => tone(500, 0.08, "sine", 0.09, 0, 300),
+    drawerOpen:   () => noise(0.35, 0.09, 0, 1400),
+    drawerClose:  () => noise(0.3, 0.08, 0, 1000),
+    unlock:       () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.18, "sine", 0.11, i * 0.08)); noise(0.4, 0.04, 0.2, 3000); },
+    wrong:        () => { tone(200, 0.15, "square", 0.09); tone(150, 0.2, "square", 0.09, 0.1); },
+    whistle:      () => { tone(2000, 0.15, "sine", 0.12, 0, 2800); tone(2800, 0.25, "sine", 0.12, 0.15, 2400); },
+    jjTick:       () => tone(1047, 0.06, "square", 0.08),
+    jjComplete:   () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, "triangle", 0.12, i * 0.1)); noise(0.5, 0.05, 0.3, 2500); },
+    skipYes:      () => { tone(523, 0.15, "sine", 0.11); tone(392, 0.2, "sine", 0.11, 0.12); tone(294, 0.3, "sine", 0.11, 0.28); },
+    skipNo:       () => { tone(659, 0.1, "triangle", 0.11); tone(880, 0.16, "triangle", 0.11, 0.08); },
+    santaTaunt:   () => { tone(400, 0.1, "sine", 0.1, 0, 250); tone(250, 0.15, "sine", 0.1, 0.08, 400); },
+    santaGun:     () => { noise(0.15, 0.15, 0, 400); noise(0.4, 0.18, 0.25, 300); },
+    santaNext:    () => { [1319, 1568, 1760].forEach((f, i) => tone(f, 0.12, "triangle", 0.08, i * 0.06)); },
+    scanStart:    () => { tone(600, 0.2, "sine", 0.08); tone(800, 0.2, "sine", 0.08, 0.2); tone(1000, 0.2, "sine", 0.08, 0.4); noise(1.5, 0.03, 0, 4000); },
+    scanDone:     () => { tone(1047, 0.2, "sine", 0.12); tone(1319, 0.3, "sine", 0.12, 0.12); },
+    giftTap:      () => { noise(0.12, 0.09, 0, 2500); tone(300, 0.05, "sine", 0.05); },
+    giftOpen:     () => { tone(660, 0.1, "sine", 0.12); [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, "triangle", 0.12, 0.15 + i * 0.08)); noise(0.5, 0.06, 0.4, 3000); },
+    noDodge:      () => tone(700, 0.08, "sine", 0.09, 0, 400),
+    yesYay:       () => { [523, 659, 784].forEach((f, i) => tone(f, 0.2, "sine", 0.11, i * 0.1)); },
+    compFail:     () => { tone(200, 0.1, "sawtooth", 0.08); tone(150, 0.15, "sawtooth", 0.08, 0.08); },
+    compSweet:    () => { [784, 988, 1319].forEach((f, i) => tone(f, 0.18, "sine", 0.1, i * 0.08)); },
+    dangerSiren:  () => { for (let i = 0; i < 4; i++) { tone(800, 0.15, "square", 0.08, i * 0.15); tone(600, 0.15, "square", 0.08, i * 0.15 + 0.075); } },
+    scratchLoop:  () => noise(0.12, 0.06, 0, 4000),
+    scratchReveal:() => { [659, 784, 1047].forEach((f, i) => tone(f, 0.2, "sine", 0.11, i * 0.1)); },
+    envOpen:      () => noise(0.35, 0.08, 0, 1800),
+    envAll:       () => { [392, 523, 659, 784].forEach((f, i) => tone(f, 0.25, "sine", 0.1, i * 0.1)); },
+    wheelTick:    () => tone(1200, 0.03, "square", 0.05),
+    wheelWin:     () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.18, "triangle", 0.12, i * 0.07)); noise(0.5, 0.07, 0.4, 3500); },
     cashRegister: () => { tone(1319, 0.08, "square", 0.1); tone(1760, 0.08, "square", 0.1, 0.06); noise(0.2, 0.08, 0.1, 2500); },
-
-    /* Trap */
-    trapBeep:  () => tone(880, 0.1, "square", 0.12),
-    trapBoom:  () => { noise(0.8, 0.25, 0, 200); noise(0.6, 0.18, 0.1, 600); tone(60, 1.2, "sawtooth", 0.15); },
-    boomBig:   () => { noise(1.2, 0.3, 0, 180); noise(0.9, 0.22, 0.15, 500); tone(50, 1.6, "sawtooth", 0.18); },
-    trapPop:   () => tone(600 + Math.random() * 600, 0.07, "sine", 0.09),
-
-    /* Certificate */
-    certFanfare: () => { [523, 659, 784, 1047, 1047].forEach((f, i) => tone(f, 0.18, "triangle", 0.12, i * 0.13)); tone(1319, 0.5, "triangle", 0.13, 0.75); },
-    cameraClick: () => { noise(0.04, 0.15, 0, 5000); noise(0.06, 0.15, 0.05, 3000); },
-
-    /* Delivery */
-    boxOpen:   () => { noise(0.3, 0.12, 0, 1500); noise(0.2, 0.15, 0.2, 400); },
-    accept:    () => { [523, 659, 784].forEach((f, i) => tone(f, 0.2, "sine", 0.11, i * 0.1)); },
-
-    /* Tic Tac Toe */
-    tttX:      () => tone(880, 0.08, "sine", 0.12),
-    tttO:      () => tone(660, 0.08, "sine", 0.12),
-    tttWin:    () => { [659, 784, 1047].forEach((f, i) => tone(f, 0.15, "sine", 0.11, i * 0.08)); },
-    tttCheat:  () => { for (let i = 0; i < 3; i++) { tone(1000, 0.1, "square", 0.09, i * 0.12); tone(1400, 0.1, "square", 0.09, i * 0.12 + 0.06); } },
-
-    /* Break */
-    waterDrop: () => { tone(880, 0.15, "sine", 0.1, 0, 440); noise(0.3, 0.04, 0.1, 3000); },
-
-    /* Nuisance */
-    bubblePop: (pitch = 1) => tone(600 * pitch, 0.08, "sine", 0.1, 0, 900 * pitch),
-    confetti:  () => { noise(0.3, 0.12, 0, 3000); [659, 784, 1047].forEach((f, i) => tone(f, 0.15, "sine", 0.1, i * 0.06)); },
-    rumble:    () => noise(0.5, 0.15, 0, 150),
-
-    /* Exam */
-    examCorrect: () => tone(1319, 0.15, "sine", 0.13),
-    examWrong:   () => tone(400, 0.15, "sine", 0.11, 0, 250),
-    examPass:    () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, "triangle", 0.12, i * 0.1)); },
-    examFail:    () => { [392, 349, 294, 196].forEach((f, i) => tone(f, 0.3, "sawtooth", 0.1, i * 0.22)); },
-
-    /* Vault */
-    vaultLocked: () => { noise(0.15, 0.12, 0, 400); tone(150, 0.15, "square", 0.1, 0.05); },
-    vaultUnlock: () => { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.25, "triangle", 0.13, i * 0.12)); noise(0.7, 0.08, 0.6, 4000); },
-
-    /* Achievement */
-    achUnlock: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.14, "sine", 0.12, i * 0.09)); noise(0.3, 0.04, 0.3, 4000); }
+    trapBeep:     () => tone(880, 0.1, "square", 0.12),
+    boomBig:      () => { noise(1.2, 0.3, 0, 180); noise(0.9, 0.22, 0.15, 500); tone(50, 1.6, "sawtooth", 0.18); },
+    certFanfare:  () => { [523, 659, 784, 1047, 1047].forEach((f, i) => tone(f, 0.18, "triangle", 0.12, i * 0.13)); tone(1319, 0.5, "triangle", 0.13, 0.75); },
+    cameraClick:  () => { noise(0.04, 0.15, 0, 5000); noise(0.06, 0.15, 0.05, 3000); },
+    boxOpen:      () => { noise(0.3, 0.12, 0, 1500); noise(0.2, 0.15, 0.2, 400); },
+    accept:       () => { [523, 659, 784].forEach((f, i) => tone(f, 0.2, "sine", 0.11, i * 0.1)); },
+    tttX:         () => tone(880, 0.08, "sine", 0.12),
+    tttO:         () => tone(660, 0.08, "sine", 0.12),
+    tttWin:       () => { [659, 784, 1047].forEach((f, i) => tone(f, 0.15, "sine", 0.11, i * 0.08)); },
+    tttCheat:     () => { for (let i = 0; i < 3; i++) { tone(1000, 0.1, "square", 0.09, i * 0.12); tone(1400, 0.1, "square", 0.09, i * 0.12 + 0.06); } },
+    waterDrop:    () => { tone(880, 0.15, "sine", 0.1, 0, 440); noise(0.3, 0.04, 0.1, 3000); },
+    bubblePop:    (pitch = 1) => tone(600 * pitch, 0.08, "sine", 0.1, 0, 900 * pitch),
+    confetti:     () => { noise(0.3, 0.12, 0, 3000); [659, 784, 1047].forEach((f, i) => tone(f, 0.15, "sine", 0.1, i * 0.06)); },
+    rumble:       () => noise(0.5, 0.15, 0, 150),
+    examCorrect:  () => tone(1319, 0.15, "sine", 0.13),
+    examWrong:    () => tone(400, 0.15, "sine", 0.11, 0, 250),
+    examPass:     () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.2, "triangle", 0.12, i * 0.1)); },
+    examFail:     () => { [392, 349, 294, 196].forEach((f, i) => tone(f, 0.3, "sawtooth", 0.1, i * 0.22)); },
+    clockTick:    () => tone(1200, 0.03, "sine", 0.04),
+    clockTock:    () => tone(900, 0.03, "sine", 0.04),
+    countdownTick:() => tone(1400, 0.04, "square", 0.06),
+    vaultLocked:  () => { noise(0.15, 0.12, 0, 400); tone(150, 0.15, "square", 0.1, 0.05); },
+    vaultUnlock:  () => { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, 0.25, "triangle", 0.13, i * 0.12)); noise(0.7, 0.08, 0.6, 4000); },
+    achUnlock:    () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.14, "sine", 0.12, i * 0.09)); noise(0.3, 0.04, 0.3, 4000); }
   };
 
   window.playSound = function (name, arg) {
@@ -2469,12 +2426,17 @@ I'm not going anywhere, Haley. And this is only the beginning.
     bind("skipJumpBtn", "pop");
     bind("skipYesBtn", "skipYes");
     bind("skipNoBtn", "skipNo");
+    // Truth check
+    const jjYes = document.getElementById("jjYesBtn");
+    if (jjYes) jjYes.addEventListener("click", () => window.playSound("yesYay"));
+    const jjNo = document.getElementById("jjNoBtn");
+    if (jjNo) jjNo.addEventListener("click", () => window.playSound("error"));
     // Santa
     bind("prevBtn", "santaTaunt");
     bind("exitBtn", "santaGun");
     bind("nextBtn", "santaNext");
     // Gift
-    bind("giftBox", "giftShake");
+    bind("giftBox", "giftTap");
     // YES
     bind("yesBtn", "yesYay");
     // Compliment
@@ -2501,8 +2463,13 @@ I'm not going anywhere, Haley. And this is only the beginning.
     bind("waBtn", "whoosh");
 
     // Envelopes
+    let envCount = 0;
     document.querySelectorAll(".envelope").forEach(env => {
-      env.addEventListener("click", () => window.playSound("envOpen"));
+      env.addEventListener("click", () => {
+        window.playSound("envOpen");
+        envCount++;
+        if (envCount === 3) window.playSound("envAll");
+      });
     });
 
     // Tic Tac Toe cells
@@ -2523,66 +2490,30 @@ I'm not going anywhere, Haley. And this is only the beginning.
       });
     }
 
-    /* ===== DRAWER SOUNDS ===== */
+    // Drawer open/close
     const drawerBtn = document.getElementById("menuBtn");
-    if (drawerBtn) {
-      drawerBtn.addEventListener("click", () => window.playSound("drawerOpen"));
-    }
+    if (drawerBtn) drawerBtn.addEventListener("click", () => window.playSound("drawerOpen"));
     const drawerClose = document.querySelector(".drawer-close");
-    if (drawerClose) {
-      drawerClose.addEventListener("click", () => window.playSound("drawerClose"));
-    }
+    if (drawerClose) drawerClose.addEventListener("click", () => window.playSound("drawerClose"));
     const drawerBackdrop = document.getElementById("drawerBackdrop");
-    if (drawerBackdrop) {
-      drawerBackdrop.addEventListener("click", () => window.playSound("drawerClose"));
+    if (drawerBackdrop) drawerBackdrop.addEventListener("click", () => window.playSound("drawerClose"));
+
+    // Lock input typing
+    const lockInputEl = document.getElementById("lockInput");
+    if (lockInputEl) lockInputEl.addEventListener("input", () => window.playSound("click"));
+
+    // Scanner (observe scanText changes)
+    const scanTextEl = document.getElementById("scanText");
+    if (scanTextEl) {
+      const scanObs = new MutationObserver(() => {
+        const txt = scanTextEl.textContent;
+        if (txt.includes("Scanning")) window.playSound("scanStart");
+        else if (txt.includes("complete")) window.playSound("scanDone");
+      });
+      scanObs.observe(scanTextEl, { childList: true, subtree: true, characterData: true });
     }
 
-    /* ===== AUTO POPUP SOUND ===== */
-    const popupObserver = new MutationObserver((mutations) => {
-      mutations.forEach((m) => {
-        m.addedNodes.forEach((node) => {
-          if (node.nodeType !== 1) return;
-          if (node.classList && (node.classList.contains("mini-popup") || node.classList.contains("ach-toast"))) {
-            window.playSound("popupOpen");
-          }
-        });
-      });
-    });
-    popupObserver.observe(document.body, { childList: true, subtree: true });
-
-    /* ===== BOOM SOUND ON TRAP ===== */
-    const trapCountdownEl = document.getElementById("countdown");
-    if (trapCountdownEl) {
-      const boomObserver = new MutationObserver(() => {
-        if (trapCountdownEl.innerHTML.includes("BOOM")) {
-          window.playSound("boomBig");
-        }
-      });
-      boomObserver.observe(trapCountdownEl, { childList: true, subtree: true, characterData: true });
-    }
-
-    /* ===== SCRATCH SOUND (continuous while scratching) ===== */
-    const scratchCanvasEl = document.getElementById("scratchCanvas");
-    if (scratchCanvasEl) {
-      let lastScratchTime = 0;
-      scratchCanvasEl.addEventListener("pointermove", (e) => {
-        if (e.buttons === 0 && e.pointerType === "mouse") return;
-        const now = Date.now();
-        if (now - lastScratchTime > 90) {
-          lastScratchTime = now;
-          window.playSound("scratchLoop");
-        }
-      });
-      scratchCanvasEl.addEventListener("touchmove", () => {
-        const now = Date.now();
-        if (now - lastScratchTime > 90) {
-          lastScratchTime = now;
-          window.playSound("scratchLoop");
-        }
-      }, { passive: true });
-    }
-
-    /* ===== GIFT OPEN FANFARE (4th tap) ===== */
+    // Gift open (4th tap)
     const giftBoxEl = document.getElementById("giftBox");
     if (giftBoxEl) {
       let gCount = 0;
@@ -2592,18 +2523,222 @@ I'm not going anywhere, Haley. And this is only the beginning.
       });
     }
 
-    /* ===== WHEEL WIN SOUND ===== */
+    // Scratch reveal
+    const scratchCanvasEl = document.getElementById("scratchCanvas");
+    if (scratchCanvasEl) {
+      let lastScratchTime = 0;
+      const doScratch = () => {
+        const now = Date.now();
+        if (now - lastScratchTime > 90) {
+          lastScratchTime = now;
+          window.playSound("scratchLoop");
+        }
+      };
+      scratchCanvasEl.addEventListener("pointermove", (e) => {
+        if (e.buttons === 0 && e.pointerType === "mouse") return;
+        doScratch();
+      });
+      scratchCanvasEl.addEventListener("touchmove", doScratch, { passive: true });
+      const opObs = new MutationObserver(() => {
+        if (scratchCanvasEl.style.opacity === "0") window.playSound("scratchReveal");
+      });
+      opObs.observe(scratchCanvasEl, { attributes: true, attributeFilter: ["style"] });
+    }
+
+    // Wheel spin loop + win
     const spinBtnEl = document.getElementById("spinBtn");
+    const wheelResEl = document.getElementById("wheelResult");
     if (spinBtnEl) {
-      const wheelWinObserver = new MutationObserver(() => {
-        const res = document.getElementById("wheelResult");
-        if (res && res.textContent.includes("won")) {
-          window.playSound("wheelWin");
+      let spinTimer = null;
+      spinBtnEl.addEventListener("click", () => {
+        let ticks = 0;
+        clearInterval(spinTimer);
+        spinTimer = setInterval(() => {
+          ticks++;
+          if (ticks < 15) window.playSound("wheelTick");
+          else if (ticks % 2 === 0) window.playSound("wheelTick");
+        }, 120);
+        setTimeout(() => { clearInterval(spinTimer); spinTimer = null; }, 4500);
+      });
+    }
+    if (wheelResEl) {
+      const wheelObs = new MutationObserver(() => {
+        if (wheelResEl.textContent.includes("won")) window.playSound("wheelWin");
+      });
+      wheelObs.observe(wheelResEl, { childList: true, subtree: true, characterData: true });
+    }
+    document.addEventListener("click", (e) => {
+      if (e.target.id === "claimRewardBtn") window.playSound("cashRegister");
+      if (e.target.id === "noThanksBtn") window.playSound("click");
+    });
+
+    // Trap countdown beeps + boom
+    const trapCountdownEl = document.getElementById("countdown");
+    if (trapCountdownEl) {
+      const trapObs = new MutationObserver(() => {
+        const t = trapCountdownEl.textContent.trim();
+        if (/^[1-5]$/.test(t)) window.playSound("trapBeep");
+        if (trapCountdownEl.innerHTML.includes("BOOM")) window.playSound("boomBig");
+      });
+      trapObs.observe(trapCountdownEl, { childList: true, subtree: true, characterData: true });
+    }
+
+    // Certificate fanfare on section show
+    const certSec = document.getElementById("s12");
+    if (certSec) {
+      const certObs = new MutationObserver(() => {
+        if (!certSec.classList.contains("hidden")) window.playSound("certFanfare");
+      });
+      certObs.observe(certSec, { attributes: true, attributeFilter: ["class"] });
+    }
+
+    // Delivery charge + cancel
+    const parcelContent = document.getElementById("parcelContent");
+    if (parcelContent) {
+      const pObs = new MutationObserver(() => {
+        if (!parcelContent.classList.contains("hidden")) window.playSound("cashRegister");
+      });
+      pObs.observe(parcelContent, { attributes: true, attributeFilter: ["class"] });
+    }
+    const cancelBtn = document.getElementById("cancelDeliveryBtn");
+    if (cancelBtn) cancelBtn.addEventListener("click", () => window.playSound("error"));
+
+    // TTT cheat detection
+    const cheatObs = new MutationObserver((m) => {
+      m.forEach(mut => mut.addedNodes.forEach(n => {
+        if (n.nodeType === 1 && n.textContent && n.textContent.includes("Cheating detected")) {
+          window.playSound("tttCheat");
+        }
+      }));
+    });
+    cheatObs.observe(document.body, { childList: true, subtree: true });
+
+    // Water break open
+    const breakSec = document.getElementById("s15");
+    if (breakSec) {
+      const bObs = new MutationObserver(() => {
+        if (!breakSec.classList.contains("hidden")) window.playSound("waterDrop");
+      });
+      bObs.observe(breakSec, { attributes: true, attributeFilter: ["class"] });
+    }
+
+    // Reels & Songs whoosh
+    ["s16", "s17", "s18"].forEach(id => {
+      const sec = document.getElementById(id);
+      if (sec) {
+        const obs = new MutationObserver(() => {
+          if (!sec.classList.contains("hidden")) window.playSound("whoosh");
+        });
+        obs.observe(sec, { attributes: true, attributeFilter: ["class"] });
+      }
+    });
+
+    // Exam correct/wrong + result
+    const mcqFeedbackEl = document.getElementById("mcqFeedback");
+    if (mcqFeedbackEl) {
+      const mcqObs = new MutationObserver(() => {
+        const txt = mcqFeedbackEl.textContent;
+        if (txt.includes("Correct")) window.playSound("examCorrect");
+        else if (txt.includes("runs away")) window.playSound("examWrong");
+      });
+      mcqObs.observe(mcqFeedbackEl, { childList: true, subtree: true, characterData: true });
+    }
+    const mcqResultEl = document.getElementById("mcqResult");
+    if (mcqResultEl) {
+      const mcqResObs = new MutationObserver(() => {
+        if (!mcqResultEl.classList.contains("hidden")) {
+          const g = document.getElementById("mcqGrade");
+          if (g && (g.textContent === "A+" || g.textContent === "A")) window.playSound("examPass");
+          else window.playSound("examFail");
         }
       });
-      const resEl = document.getElementById("wheelResult");
-      if (resEl) wheelWinObserver.observe(resEl, { childList: true, subtree: true, characterData: true });
+      mcqResObs.observe(mcqResultEl, { attributes: true, attributeFilter: ["class"] });
     }
+
+    // Vault locked tap
+    const statusEl = document.getElementById("vaultStatus");
+    if (statusEl) {
+      const vObs = new MutationObserver(() => {
+        const icon = document.getElementById("vaultIcon");
+        if (icon && icon.textContent === "🔒") window.playSound("vaultLocked");
+      });
+      vObs.observe(statusEl, { childList: true, subtree: true, characterData: true });
+    }
+
+    // Trophy open/close
+    const achBtnEl = document.getElementById("achBtn");
+    if (achBtnEl) achBtnEl.addEventListener("click", () => window.playSound("pop"));
+    document.querySelectorAll(".ach-close-btn").forEach(b => b.addEventListener("click", () => window.playSound("click")));
+    const achBackdrop = document.getElementById("achModalBackdrop");
+    if (achBackdrop) achBackdrop.addEventListener("click", (e) => {
+      if (e.target === achBackdrop) window.playSound("click");
+    });
+
+    // Friendship timer clock tick
+    const friendSecEl = document.getElementById("tSecs");
+    if (friendSecEl) {
+      let lastS = -1;
+      const fObs = new MutationObserver(() => {
+        const s = parseInt(friendSecEl.textContent, 10);
+        if (!isNaN(s) && s !== lastS) {
+          lastS = s;
+          window.playSound(s % 2 === 0 ? "clockTick" : "clockTock");
+        }
+      });
+      fObs.observe(friendSecEl, { childList: true, characterData: true, subtree: true });
+    }
+
+    // Vault countdown tick
+    const vaultSecsEl = document.getElementById("vSecs");
+    if (vaultSecsEl) {
+      let lastVS = -1;
+      const vSecObs = new MutationObserver(() => {
+        const s = parseInt(vaultSecsEl.textContent, 10);
+        if (!isNaN(s) && s !== lastVS) {
+          lastVS = s;
+          if (s % 5 === 0) window.playSound("countdownTick");
+        }
+      });
+      vSecObs.observe(vaultSecsEl, { childList: true, characterData: true, subtree: true });
+    }
+
+    // New Year countdown (if exists)
+    const nySecsEl = document.getElementById("newYearSecs") || document.getElementById("nySecs");
+    if (nySecsEl) {
+      let lastNy = -1;
+      const nyObs = new MutationObserver(() => {
+        const s = parseInt(nySecsEl.textContent, 10);
+        if (!isNaN(s) && s !== lastNy) {
+          lastNy = s;
+          if (s % 5 === 0) window.playSound("countdownTick");
+        }
+      });
+      nyObs.observe(nySecsEl, { childList: true, characterData: true, subtree: true });
+    }
+
+    // Popup close buttons
+    const popupCloseObs = new MutationObserver((m) => {
+      m.forEach(mut => mut.addedNodes.forEach(n => {
+        if (n.nodeType === 1) {
+          const btn = n.querySelector && n.querySelector("button");
+          if (btn && n.classList && n.classList.contains("mini-popup")) {
+            btn.addEventListener("click", () => window.playSound("popupClose"));
+          }
+        }
+      }));
+    });
+    popupCloseObs.observe(document.body, { childList: true, subtree: true });
+
+    // Auto popup open sound
+    const popupObserver = new MutationObserver((m) => {
+      m.forEach(mut => mut.addedNodes.forEach(n => {
+        if (n.nodeType !== 1) return;
+        if (n.classList && (n.classList.contains("mini-popup") || n.classList.contains("ach-toast"))) {
+          window.playSound("popupOpen");
+        }
+      }));
+    });
+    popupObserver.observe(document.body, { childList: true, subtree: true });
   }
 
   if (document.readyState === "loading") {
